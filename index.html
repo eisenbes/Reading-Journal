@@ -154,7 +154,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div id="coverwrap">
         <label>Cover</label>
         <div id="coverpick" class="finder" hidden></div>
-        <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button></div>
+        <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
         <p class="note" id="covernote">Search finds covers from Open Library and Google Books. You can also take a photo of the book.</p>
       </div>
       <label>Keywords</label>
@@ -194,6 +194,10 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <p class="note" id="acctwho"></p>
       <div class="actions"><button class="btn quiet" type="button" id="copybk">Copy backup of all books</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
       <p class="note" id="bkmsg"></p>
+      <label for="imp">Bring in books from a backup</label>
+      <textarea id="imp" placeholder="Paste a backup here" style="min-height:90px"></textarea>
+      <div class="actions"><button class="btn quiet" type="button" id="impbtn">Add these books</button></div>
+      <p class="note" id="impmsg"></p>
     </details>
   </section>
 
@@ -227,8 +231,8 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 let books={};
 /* Fill these in to turn on sign-in and syncing (Supabase project URL and its public "anon" key). Left empty, books stay on this phone. */
-const SUPABASE_URL='';
-const SUPABASE_KEY='';
+const SUPABASE_URL='https://rwlknbiisjfjvoksewnk.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3bGtuYmlpc2pmanZva3Nld25rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjIzMDQsImV4cCI6MjExMjkzODMwNH0.YJLGWb0h2NmVouLMR8MbPPiY-YwVBArjJw_X8ivLdco';
 let coverUrl='', sb=null, uid=null, signedIn=false;
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
 const imgOf=b=>safeUrl(b.coverUrl);          // id -> book
@@ -394,6 +398,8 @@ window.addEventListener('hashchange',route);
 /* ---------- cover ---------- */
 function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
 $('coverdel').onclick=()=>setCover('');
+$('coverfind').onclick=()=>{const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}pickCovers({title,author:$('f-author').value.trim(),cover:coverUrl,thumb:coverUrl,src:'Current'})};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('resize')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};im.src=u})}
 $('f-cover').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -476,6 +482,15 @@ $('f-find').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 
 /* ---------- backup ---------- */
 $('copybk').onclick=async()=>{const txt=JSON.stringify({exported:new Date().toISOString(),books:sorted(),prefs},null,1);try{await navigator.clipboard.writeText(txt);$('bkmsg').textContent='Copied '+Object.keys(books).length+' books. Paste it into a note or email to yourself to keep it safe.'}catch(e){$('bkmsg').textContent='Copy did not work on this device.'}};
+
+$('impbtn').onclick=()=>{
+  let d;try{d=JSON.parse($('imp').value)}catch(e){$('impmsg').textContent='That does not look like a backup. Copy it again and paste the whole thing.';return}
+  const list=(Array.isArray(d)?d:d.books||[]).filter(b=>b&&b.title);let n=0;
+  for(const b0 of list){const b={...b0,id:String(b0.id||newId())};if(!b.coverUrl&&b.isbn)b.coverUrl='https://covers.openlibrary.org/b/isbn/'+String(b.isbn).replace(/[^0-9Xx]/g,'')+'-L.jpg?default=false';delete b.coverId;books[b.id]=b;pending[b.id]='set';n++}
+  if(d.prefs){prefs={tags:[...new Set([...prefs.tags,...(d.prefs.tags||[])])],warnings:[...new Set([...prefs.warnings,...(d.prefs.warnings||[])])]};savePrefs()}
+  cache();render();drawChips();for(const id of Object.keys(pending))push(id);
+  $('imp').value='';$('impmsg').textContent='Added '+n+' book'+(n===1?'':'s')+'. Open any book and tap Edit, then Find covers, to change its cover.';
+};
 
 /* ---------- account and sync (Supabase) ---------- */
 async function savePrefs(){
