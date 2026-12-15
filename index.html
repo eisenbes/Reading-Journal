@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reading journal</title>
-<meta name="claude:search" content="A personal reading journal for a phone. You log each book you finish with a star rating and your thoughts, see them on a shelf of colored spines grouped by year, and compare years side by side by books read, average rating and pages. Like a private Goodreads or a reading log notebook.">
 <meta name="theme-color" content="#23264f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121326);--ink:light-dark(#1b1c2e,#eceaf6);--soft:light-dark(#5d5f78,#a9abc6);--band:#23264f;--bandink:#f4f2ff;--acc:#ff5a3c;--line:light-dark(#e3e3ee,#2b2d4a);--card:light-dark(#f5f5fa,#1b1d36);--wood:light-dark(#c9b79a,#4a3f33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -126,7 +129,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <section id="v-add">
     <h2 id="formtitle" style="font-size:32px">Add a book</h2>
     <form id="form" autocomplete="off">
-      <div class="finder" id="finder" hidden>
+      <div class="finder" id="finder">
         <label for="f-find" style="margin-top:0">Find the book</label>
         <div class="bar"><input type="search" id="f-find" placeholder="Book name, author or ISBN" enterkeyhint="search"><button type="button" class="btn main" id="findbtn">Search</button></div>
         <div id="hits" aria-live="polite"></div>
@@ -143,11 +146,10 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div><label for="f-isbn">ISBN</label><input type="text" id="f-isbn" inputmode="numeric" placeholder="Optional"></div>
         <div><label for="f-genre">Genre</label><select id="f-genre"><option value="">Not set</option></select></div>
       </div>
-      <div id="coverwrap" hidden>
+      <div id="coverwrap">
         <label>Cover</label>
         <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button></div>
-        <p class="note" id="covernote">Take a photo of the book's cover, or pick a picture you've saved.</p>
-        <p class="note" id="coverlink" hidden><a id="coverhref" href="#" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Get the cover picture</a>: it opens the cover from Open Library. Press and hold the picture, tap Download image, come back, then tap Add cover photo and pick it. If it shows a blank page, there's no cover on file for that ISBN.</p>
+        <p class="note" id="covernote">Search fills in the cover when Open Library has one. You can also take a photo of the book.</p>
       </div>
       <label>Keywords</label>
       <div class="chips" id="tagchips"></div>
@@ -170,7 +172,24 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     </form>
   </section>
 
-  <section id="v-years"><div id="years" class="cmp"></div></section>
+  <section id="v-login">
+    <h2 style="font-size:32px">Sign in</h2>
+    <p>Sign in to keep your journal safe and see it on any device. Your books are private to you.</p>
+    <form id="loginform" autocomplete="on">
+      <label for="l-email">Email</label><input type="email" id="l-email" autocomplete="email" required style="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)">
+      <label for="l-pass">Password</label><input type="password" id="l-pass" autocomplete="current-password" minlength="6" required style="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)">
+      <div class="actions"><button class="btn main" type="submit" id="l-in">Sign in</button><button class="btn quiet" type="button" id="l-up">Create account</button></div>
+      <p class="note" id="l-msg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="v-years"><div id="years" class="cmp"></div>
+    <details id="acct"><summary>Account and backup</summary>
+      <p class="note" id="acctwho"></p>
+      <div class="actions"><button class="btn quiet" type="button" id="copybk">Copy backup of all books</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
+      <p class="note" id="bkmsg"></p>
+    </details>
+  </section>
 
   <section id="v-book"><div id="book" class="detail"></div></section>
 </main>
@@ -201,14 +220,17 @@ const stars=r=>{r=Number(r)||0;return r?'<span class="stars" aria-label="'+r+' o
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 let books={};
-let coverId='', assets=null, sample=null;
-const coverUrl=id=>'/_blob/'+encodeURIComponent(id);          // id -> book
+/* Fill these in to turn on sign-in and syncing (Supabase project URL and its public "anon" key). Left empty, books stay on this phone. */
+const SUPABASE_URL='';
+const SUPABASE_KEY='';
+let coverUrl='', sb=null, uid=null, signedIn=false;
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const imgOf=b=>safeUrl(b.coverUrl);          // id -> book
 let db=null, editing=null, rating=0, lastDeleted=null, toastTimer=null;
 
 function lsGet(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 books=lsGet(KEY,{});
-let col=null, prof=null, profLoaded=false;
 let prefs=lsGet('rj-prefs-v1',{tags:[],warnings:[]}); // this person's own custom keywords and warnings
 let pending=lsGet(PEND,{}); // id -> 'set' | 'del' : changes not yet in the cloud
 function cache(){lsSet(KEY,books);lsSet(PEND,pending)}
@@ -219,11 +241,12 @@ function setSync(t){$('sync').textContent=t}
 
 /* ---------- saving ---------- */
 async function push(id){
-  if(!col)return;
+  if(!sb||!signedIn)return;
   try{
-    if(pending[id]==='del')await col.doc(id).delete();
-    else if(books[id])await col.doc(id).set(books[id]);
+    const res=pending[id]==='del'?await sb.from('books').delete().eq('id',id):books[id]?await sb.from('books').upsert({id,user_id:uid,data:books[id],updated_at:new Date().toISOString()}):{error:null};
+    if(res.error)throw res.error;
     delete pending[id];cache();
+    if(!Object.keys(pending).length)setSync('Saved to your account');
   }catch(e){setSync('Saved on this phone, will sync later')}
 }
 function saveBook(b){books[b.id]=b;pending[b.id]='set';cache();render();push(b.id)}
@@ -231,7 +254,9 @@ function removeBook(id){delete books[id];pending[id]='del';cache();render();push
 
 /* ---------- views ---------- */
 function show(v){
-  if(!['shelf','add','years','book'].includes(v))v='shelf';
+  if(sb&&!signedIn)v='login';
+  if(!['shelf','add','years','book','login'].includes(v))v='shelf';
+  document.querySelector('nav').hidden=v==='login';
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||(v==='book'&&a.dataset.v==='shelf'));
   if(v==='add'&&!editing)resetForm();
@@ -272,7 +297,7 @@ function renderList(){renderKey();
     const g=groups[y],rated=g.filter(b=>b.rating);
     const avg=rated.length?(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1):null;
     return '<div class="yearhead"><h2>'+esc(y)+'</h2><span>'+g.length+' book'+(g.length>1?'s':'')+(avg?' · avg '+avg+'★':'')+'</span></div>'+
-      g.map(b=>'<a class="book'+(b.coverId?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(b.coverId?'<img alt="" loading="lazy" src="'+coverUrl(b.coverId)+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · '+esc(fmtDate(b.date))+'</small></div>'+stars(b.rating)+'</a>').join('');
+      g.map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · '+esc(fmtDate(b.date))+'</small></div>'+stars(b.rating)+'</a>').join('');
   }).join('');
 }
 
@@ -299,7 +324,7 @@ function renderYears(){
 
 function renderBook(id){
   const b=books[id];if(!b)return;
-  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(b.coverId?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+coverUrl(b.coverId)+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+' · finished '+esc(fmtDate(b.date))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(b.genre?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+stars(b.rating)+
+  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+' · finished '+esc(fmtDate(b.date))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(b.genre?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+stars(b.rating)+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
@@ -321,15 +346,6 @@ $('f-genre').insertAdjacentHTML('beforeend',GENRES.map(([g])=>'<option>'+esc(g)+
 const TAGS=['LitRPG','LGBT+','Found family','Romantasy','Enemies to lovers','Slow burn','Cozy','Dark','Dystopian','Time travel','Magic system','Unreliable narrator','Series','Standalone','Audiobook','Book club','Reread'];
 const WARNS=['Violence','Gore','Death of a loved one','Suicide','Self-harm','Sexual content','Sexual assault','Domestic abuse','Child abuse','Drug or alcohol use','Mental illness','Racism','Homophobia or transphobia','Animal harm','War','Pregnancy loss','Eating disorder','Strong language'];
 let tagSel=new Set(), warnSel=new Set(), trimMode=false;
-let prefBusy=false, prefAgain=false;
-async function savePrefs(){
-  lsSet('rj-prefs-v1',prefs);
-  if(!prof||!profLoaded)return;
-  if(prefBusy){prefAgain=true;return}
-  prefBusy=true;
-  try{await prof.set({migrated:true,tags:[...prefs.tags],warnings:[...prefs.warnings]})}catch(e){}
-  prefBusy=false;if(prefAgain){prefAgain=false;savePrefs()}
-}
 function used(k){const u=new Set();for(const b of Object.values(books))for(const t of b[k]||[])u.add(t);return u}
 function drawChips(){
   const draw=(el,base,k,sel,cls)=>{const mine=prefs[k]||[];const all=[...new Set([...base,...mine,...used(k),...sel])];$(el).innerHTML=all.map(t=>{const m=mine.includes(t);return '<button type="button" class="chip'+cls+(m?' mine':'')+(sel.has(t)?' on':'')+(trimMode&&m?' trim':'')+'" aria-pressed="'+sel.has(t)+'" data-t="'+esc(t)+'"'+(m?' data-k="'+k+'"':'')+'>'+esc(t)+'</button>'}).join('')};
@@ -351,13 +367,13 @@ function drawRate(){
   $('rate').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" role="radio" aria-checked="'+(n===rating)+'" aria-label="'+n+' star'+(n>1?'s':'')+'" data-n="'+n+'" class="'+(n<=rating?'on':'')+'">★</button>').join('');
 }
 $('rate').addEventListener('click',e=>{const n=Number(e.target.closest('button')?.dataset.n);if(!n)return;rating=rating===n?0:n;drawRate()});
-function resetForm(){editing=null;rating=0;trimMode=false;tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('hits').innerHTML='';setCover('');coverLink();$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate()}
-function fillForm(b){rating=Number(b.rating)||0;tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';$('f-date').value=b.date||today();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';$('f-genre').value=GCOLOR[b.genre]?b.genre:'';setCover(b.coverId||'');coverLink();$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
+function resetForm(){editing=null;rating=0;trimMode=false;tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate()}
+function fillForm(b){rating=Number(b.rating)||0;tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';$('f-date').value=b.date||today();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';$('f-genre').value=GCOLOR[b.genre]?b.genre:'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
   const old=editing&&books[editing];
-  const b={id:old?old.id:newId(),title,author:$('f-author').value.trim(),date:$('f-date').value||today(),pages:Number($('f-pages').value)||0,isbn:$('f-isbn').value.trim(),genre:$('f-genre').value,tags:[...tagSel],warnings:[...warnSel],coverId,rating,thoughts:$('f-thoughts').value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
+  const b={id:old?old.id:newId(),title,author:$('f-author').value.trim(),date:$('f-date').value||today(),pages:Number($('f-pages').value)||0,isbn:$('f-isbn').value.trim(),genre:$('f-genre').value,tags:[...tagSel],warnings:[...warnSel],coverUrl,rating,thoughts:$('f-thoughts').value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
   saveBook(b);editing=null;location.hash='book-'+b.id;
 });
 $('cancel').onclick=()=>{const id=editing;editing=null;location.hash=id?'book-'+id:'shelf'};
@@ -369,85 +385,108 @@ $('undo').onclick=()=>{if(lastDeleted){saveBook(lastDeleted);location.hash='book
 $('q').addEventListener('input',renderList);
 window.addEventListener('hashchange',route);
 
-/* ---------- cover photo ---------- */
-function coverLink(){const i=$('f-isbn').value.replace(/[^0-9Xx]/g,'');$('coverlink').hidden=!(i.length===10||i.length===13);if(!$('coverlink').hidden)$('coverhref').href='https://covers.openlibrary.org/b/isbn/'+i+'-L.jpg?default=false'}
-$('f-isbn').addEventListener('input',coverLink);
-function setCover(id){coverId=id;const im=$('coverimg');im.hidden=!id;if(id)im.src=coverUrl(id);$('coverdel').hidden=!id;$('coverlbl').firstChild.textContent=id?'Change photo':'Add cover photo'}
+/* ---------- cover ---------- */
+function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
 $('coverdel').onclick=()=>setCover('');
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('resize')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};im.src=u})}
 $('f-cover').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f||!assets)return;
-  $('covernote').textContent='Uploading photo…';
-  try{const blob=await shrink(f);const a=await assets.upload(blob);setCover(a.id);$('covernote').textContent='Cover added. It saves when you save the book.'}
-  catch(err){$('covernote').textContent='That photo could not be added'+(err&&err.message?': '+err.message:'')+'. Try another.'}
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('covernote').textContent='Adding photo…';
+  try{
+    const blob=await shrink(f);
+    if(sb&&signedIn){
+      const path=uid+'/'+newId()+'.jpg';
+      const up=await sb.storage.from('covers').upload(path,blob,{contentType:'image/jpeg'});
+      if(up.error)throw up.error;
+      setCover(sb.storage.from('covers').getPublicUrl(path).data.publicUrl);
+    }else{
+      setCover('');$('covernote').textContent='Photos need sign-in to be saved.';return;
+    }
+    $('covernote').textContent='Cover added. It saves when you save the book.';
+  }catch(err){$('covernote').textContent='That photo could not be added. Try another.'}
 });
 
-/* ---------- find a book ---------- */
+/* ---------- find a book (Open Library) ---------- */
+const SUBJ=[[/litrpg|gamelit/i,null,'LitRPG'],[/lgbt|gay|lesbian|queer|bisexual|transgender/i,null,'LGBT+'],[/romantasy/i,'Sci-fi & fantasy','Romantasy'],[/dystopia/i,'Sci-fi & fantasy','Dystopian'],[/time travel/i,null,'Time travel'],
+ [/science fiction|fantasy|magic|dragons/i,'Sci-fi & fantasy'],[/mystery|thriller|detective|crime|suspense/i,'Mystery & thriller'],[/horror/i,'Horror'],[/romance|love stories/i,'Romance'],[/historical fiction/i,'Historical fiction'],
+ [/biography|memoir|autobiography/i,'Biography & memoir'],[/^history|world war|civil war/i,'History'],[/science|nature|physics|biology/i,'Science & nature'],[/self-help|business|success|leadership|management/i,'Self-help & business'],[/poetry|classic/i,'Poetry & classics'],[/fiction/i,'Literary fiction']];
+function guess(subjects){let genre='';const tags=[];for(const [re,g,t] of SUBJ){if(subjects.some(x=>re.test(x))){if(g&&!genre)genre=g;if(t&&!tags.includes(t))tags.push(t)}}return{genre,tags}}
 let finding=false;
 async function findBook(){
-  const q=$('f-find').value.trim();if(!q||!sample||finding)return;
+  const q=$('f-find').value.trim();if(!q||finding)return;
   finding=true;$('findbtn').disabled=true;$('hits').innerHTML='<p class="note">Searching…</p>';
   try{
-    const lim=await sample.limits().catch(()=>({}));
-    const res=await sample.json('Find published books matching this search: "'+q.replace(/"/g,"'")+'". It may be a title, an author, or an ISBN. Return up to 5 best matches as a JSON array of objects with keys: title (string), author (string, main author), isbn (string, ISBN-13 digits only if known, else ""), pages (number, else 0), year (number, first published, else 0), genre (exactly one of: '+GENRES.map(g=>g[0]).join('; ')+'), tags (array of up to 5 short reader keywords for subgenre, tropes or themes; prefer these when they fit: '+TAGS.join('; ')+'), warnings (array of content warnings readers commonly flag for this book, only ones you are fairly sure of; use this wording when it fits: '+WARNS.join('; ')+'). Only real books. Return just the JSON array.',{webSearch:!!lim.webSearch,modelTier:'quick'});
-    const list=(Array.isArray(res)?res:(res&&res.books)||[]).filter(x=>x&&x.title).slice(0,5);
-    if(!list.length){$('hits').innerHTML='<p class="note">No matches. Try different words, or just type the details below.</p>';return}
-    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'"><b>'+esc(x.title)+'</b><small>'+esc(x.author||'')+(x.year?' · '+esc(x.year):'')+(x.pages?' · '+esc(x.pages)+' pages':'')+(GCOLOR[x.genre]?' · '+esc(x.genre):'')+'</small></button>').join('');
-    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=String(x.title||'');$('f-author').value=String(x.author||'');if(x.pages)$('f-pages').value=Number(x.pages)||'';$('f-isbn').value=String(x.isbn||'').replace(/[^0-9Xx]/g,'');if(GCOLOR[x.genre])$('f-genre').value=x.genre;const clean=a=>(Array.isArray(a)?a:[]).map(t=>String(t).trim().slice(0,40)).filter(Boolean);for(const t of clean(x.tags).slice(0,6))tagSel.add(t);const ws=clean(x.warnings).slice(0,10);for(const t of ws)warnSel.add(t);drawChips();if(ws.length)$('warnnote').textContent='Search suggested the warnings that are selected. Check them, since they may not be complete.';coverLink();$('hits').innerHTML='<p class="note">Filled in. Check it, add your stars and thoughts, then save.</p>'};
-  }catch(err){$('hits').innerHTML='<p class="note">'+(err&&err.code==='rate_limited'?'Search is busy right now. Try again in a minute, or type the details below.':'Search did not work this time. You can type the details below.')+'</p>'}
+    const isbn=q.replace(/[^0-9Xx]/g,'');const byIsbn=(isbn.length===10||isbn.length===13)&&!/[a-wyz]/i.test(q);
+    const url='https://openlibrary.org/search.json?'+new URLSearchParams({[byIsbn?'isbn':'q']:byIsbn?isbn:q,limit:'6',fields:'title,author_name,isbn,number_of_pages_median,first_publish_year,cover_i,subject'});
+    const res=await fetch(url);if(!res.ok)throw new Error('http');
+    const docs=((await res.json()).docs||[]).filter(d=>d&&d.title).slice(0,6);
+    if(!docs.length){$('hits').innerHTML='<p class="note">No matches. Try different words, or just type the details below.</p>';return}
+    const list=docs.map(d=>{const subj=(d.subject||[]).map(String);const g=guess(subj);const isb=(d.isbn||[]).map(String);return{title:String(d.title),author:String((d.author_name||[])[0]||''),isbn:byIsbn?isbn:(isb.find(x=>x.length===13)||isb[0]||''),pages:Number(d.number_of_pages_median)||0,year:Number(d.first_publish_year)||0,cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+Number(d.cover_i)+'-L.jpg':'',thumb:d.cover_i?'https://covers.openlibrary.org/b/id/'+Number(d.cover_i)+'-S.jpg':'',genre:g.genre,tags:g.tags}});
+    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--card);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+'</small></span></button>').join('');
+    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in'+(x.cover?', cover included':'')+'. Check it, add your stars, keywords and thoughts, then save.</p>'};
+  }catch(err){$('hits').innerHTML='<p class="note">Search did not work this time. Check your connection, or type the details below.</p>'}
   finally{finding=false;$('findbtn').disabled=false}
 }
 $('findbtn').onclick=findBook;
 $('f-find').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findBook()}});
-(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){}if(sample)$('finder').hidden=false})();
-(async()=>{try{assets=window.claude?await window.claude.use('assets'):null}catch(e){}if(assets)$('coverwrap').hidden=false})();
 
-/* ---------- cloud sync ---------- */
+/* ---------- backup ---------- */
+$('copybk').onclick=async()=>{const txt=JSON.stringify({exported:new Date().toISOString(),books:sorted(),prefs},null,1);try{await navigator.clipboard.writeText(txt);$('bkmsg').textContent='Copied '+Object.keys(books).length+' books. Paste it into a note or email to yourself to keep it safe.'}catch(e){$('bkmsg').textContent='Copy did not work on this device.'}};
+
+/* ---------- account and sync (Supabase) ---------- */
+async function savePrefs(){
+  lsSet('rj-prefs-v1',prefs);
+  if(!sb||!signedIn)return;
+  try{await sb.from('profiles').upsert({user_id:uid,tags:prefs.tags,warnings:prefs.warnings})}catch(e){}
+}
+async function pull(){
+  if(!sb||!signedIn)return;
+  const [b,p]=await Promise.all([sb.from('books').select('id,data'),sb.from('profiles').select('tags,warnings').eq('user_id',uid).maybeSingle()]);
+  if(b.error){setSync('Saved on this phone, will sync later');return}
+  const next={};for(const row of b.data||[])next[row.id]=row.data;
+  for(const [id,op] of Object.entries(pending)){if(op==='set'&&books[id])next[id]=books[id];if(op==='del')delete next[id]}
+  books=next;cache();
+  if(!p.error){const d=p.data||{};const m={tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])]};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
+  render();drawChips();
+  setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
+  for(const id of Object.keys(pending))push(id);
+}
+async function onSession(session){
+  const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
+  $('acctwho').textContent=session?'Signed in as '+session.user.email:'';
+  if(signedIn&&!was){if(location.hash.slice(1)==='login'||!location.hash)location.hash='shelf';else route();await pull()}
+  if(!signedIn){setSync('');route()}
+}
+function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+
 render();route();
+$('acct').hidden=true;
 setSync(Object.keys(books).length?'Saved on this phone':'');
-let loadTimer=setTimeout(()=>setSync('Offline: saved on this phone'),10000);
 (async()=>{
-  let user=null,uid=null;
-  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
-  try{user=window.claude?await window.claude.use('user'):null;uid=user?await user.id():null}catch(e){uid=null}
-  if(!db||!uid){clearTimeout(loadTimer);setSync('Saved on this phone only');return}
-  prof=db.doc('data/users/'+uid+'/profile');
-  const myCol=prof.collection('books');
-  let moved=false;
-  // One-time move of books saved before each person had a private space (copied, not deleted).
-  try{
-    const p=await prof.get();
-    if(!p.metadata.fromCache&&p.exists&&p.data().migrated)moved=true;
-    else if(!p.metadata.fromCache){
-      const old=await db.collection('books').get();
-      if(!old.metadata.fromCache){
-        for(const d of old.docs)await myCol.doc(d.id).set({...d.data()});
-        const pd=p.exists?p.data():{};
-        await prof.set({migrated:true,tags:[...new Set([...(pd.tags||[]),...prefs.tags])],warnings:[...new Set([...(pd.warnings||[]),...prefs.warnings])]});
-        moved=true;
-      }
-    }
-  }catch(e){}
-  prof.onSnapshot(snap=>{
-    if(snap.metadata.fromCache)return;
-    const d=snap.exists?snap.data():{};
-    const merged={tags:[...new Set([...(d.tags||[]),...(profLoaded?[]:prefs.tags)])],warnings:[...new Set([...(d.warnings||[]),...(profLoaded?[]:prefs.warnings)])]};
-    const grew=!profLoaded&&(merged.tags.length!==(d.tags||[]).length||merged.warnings.length!==(d.warnings||[]).length);
-    prefs=merged;profLoaded=true;lsSet('rj-prefs-v1',prefs);drawChips();
-    if(grew||!d.migrated)savePrefs();
-  },()=>{});
-  col=myCol;
-  col.onSnapshot(snap=>{
-    if(snap.metadata.fromCache)return;
-    clearTimeout(loadTimer);
-    const next={};for(const d of snap.docs)next[d.id]=d.data();
-    if(!moved){for(const id in books)if(!next[id]&&!pending[id])pending[id]='set';moved=true}
-    for(const [id,op] of Object.entries(pending)){if(op==='set'&&books[id])next[id]=books[id];if(op==='del')delete next[id]}
-    books=next;cache();render();
-    setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-    for(const id of Object.keys(pending))push(id).then(()=>{if(!Object.keys(pending).length)setSync('Saved to your account')});
-  },()=>{clearTimeout(loadTimer);setSync('Saved on this phone only')});
+  if(!SUPABASE_URL||!SUPABASE_KEY){setSync('Saved on this phone only');return}
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js')}catch(e){setSync('Offline: saved on this phone');return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  $('acct').hidden=false;
+  const {data}=await sb.auth.getSession();
+  sb.auth.onAuthStateChange((_e,session)=>{onSession(session)});
+  await onSession(data.session);
+  if(!data.session)route();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 })();
+$('loginform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  $('l-msg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('l-email').value.trim(),password:$('l-pass').value});
+  $('l-msg').textContent=error?'That email and password did not match. Try again, or tap Create account.':'';
+});
+$('l-up').onclick=async()=>{
+  if(!sb)return;const email=$('l-email').value.trim(),password=$('l-pass').value;
+  if(!email||password.length<6){$('l-msg').textContent='Enter your email and a password of at least 6 characters.';return}
+  $('l-msg').textContent='Creating your account…';
+  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('l-msg').textContent=error?'Could not create the account: '+error.message:(data.session?'':'Check your email for a link to confirm your account, then come back and sign in.');
+};
+$('signout').onclick=async()=>{if(sb){await sb.auth.signOut();books={};pending={};cache();render()}};
 }
 </script>
 </body>

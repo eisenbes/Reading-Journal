@@ -1,13 +1,21 @@
 # Reading journal
 
-A personal phone app for logging books: rating, thoughts, genre, keywords, trigger warnings, and year-to-year comparison.
+A personal phone app for logging books: star rating, thoughts, genre, keywords, trigger warnings, cover art, and year-to-year comparison.
+
+## How it runs
+
+- `index.html` is the whole app. It is hosted on GitHub Pages.
+- Book search and automatic covers come from [Open Library](https://openlibrary.org) (free, no key).
+- Sign-in and storage use [Supabase](https://supabase.com). The tables and privacy rules are in `supabase/schema.sql`: each person can only read and change their own books, keyword lists and cover photos.
+- If `SUPABASE_URL` / `SUPABASE_KEY` in `index.html` are empty, the app still works, saving books on the phone only.
 
 ## Versions
 
-- **v1** – the first version, built as a Claude artifact. Outside Claude it runs in "saved on this phone only" mode (book search, cover uploads and account sync need Claude).
-
-## How changes are made
-
 - `main` is the live version.
-- Every change goes on its own branch and is proposed as a pull request, with a note on what changed and why.
-- Finished stages are tagged (`v1`, `v2`, ...) so any of them can be restored.
+- Every change is made on its own branch and proposed as a pull request, with a note on what changed and why.
+- Finished stages are kept as `versions/v1`, `versions/v2`, ... branches so any of them can be restored.
+
+| Version | What it is |
+| --- | --- |
+| v1 | First version, built as a Claude artifact |
+| v2 | Standalone website: Open Library search with automatic covers, Supabase sign-in and sync, installable on Android |
