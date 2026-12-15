@@ -62,6 +62,11 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .tags a{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--card);color:inherit;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
 .tags.w a{background:light-dark(#fbe3de,#3a1a16);color:light-dark(#8a2414,#ffb4a6)}
+.covergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding:2px}
+.covergrid button{border:3px solid transparent;border-radius:8px;background:none;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.covergrid button.on{border-color:var(--acc)}
+.covergrid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;background:var(--line)}
+.covergrid small{font-size:11px;color:var(--soft);line-height:1.2;text-align:center;overflow:hidden;max-height:2.4em}
 .finder{background:var(--card);border-radius:12px;padding:12px;margin:12px 0 4px}
 .finder .bar{margin:0;flex-wrap:nowrap}
 .finder input{flex:1}
@@ -148,8 +153,9 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       </div>
       <div id="coverwrap">
         <label>Cover</label>
+        <div id="coverpick" class="finder" hidden></div>
         <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button></div>
-        <p class="note" id="covernote">Search fills in the cover when Open Library has one. You can also take a photo of the book.</p>
+        <p class="note" id="covernote">Search finds covers from Open Library and Google Books. You can also take a photo of the book.</p>
       </div>
       <label>Keywords</label>
       <div class="chips" id="tagchips"></div>
@@ -367,7 +373,7 @@ function drawRate(){
   $('rate').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" role="radio" aria-checked="'+(n===rating)+'" aria-label="'+n+' star'+(n>1?'s':'')+'" data-n="'+n+'" class="'+(n<=rating?'on':'')+'">★</button>').join('');
 }
 $('rate').addEventListener('click',e=>{const n=Number(e.target.closest('button')?.dataset.n);if(!n)return;rating=rating===n?0:n;drawRate()});
-function resetForm(){editing=null;rating=0;trimMode=false;tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate()}
+function resetForm(){editing=null;rating=0;trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate()}
 function fillForm(b){rating=Number(b.rating)||0;tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';$('f-date').value=b.date||today();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';$('f-genre').value=GCOLOR[b.genre]?b.genre:'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
@@ -406,26 +412,64 @@ $('f-cover').addEventListener('change',async e=>{
   }catch(err){$('covernote').textContent='That photo could not be added. Try another.'}
 });
 
-/* ---------- find a book (Open Library) ---------- */
-const SUBJ=[[/litrpg|gamelit/i,null,'LitRPG'],[/lgbt|gay|lesbian|queer|bisexual|transgender/i,null,'LGBT+'],[/romantasy/i,'Sci-fi & fantasy','Romantasy'],[/dystopia/i,'Sci-fi & fantasy','Dystopian'],[/time travel/i,null,'Time travel'],
+/* ---------- find a book (Open Library + Google Books) ---------- */
+const SUBJ=[[/litrpg|gamelit|progression fantasy/i,'Sci-fi & fantasy','LitRPG'],[/lgbt|gay|lesbian|queer|bisexual|transgender/i,null,'LGBT+'],[/romantasy/i,'Sci-fi & fantasy','Romantasy'],[/dystopia/i,'Sci-fi & fantasy','Dystopian'],[/time travel/i,null,'Time travel'],
  [/science fiction|fantasy|magic|dragons/i,'Sci-fi & fantasy'],[/mystery|thriller|detective|crime|suspense/i,'Mystery & thriller'],[/horror/i,'Horror'],[/romance|love stories/i,'Romance'],[/historical fiction/i,'Historical fiction'],
- [/biography|memoir|autobiography/i,'Biography & memoir'],[/^history|world war|civil war/i,'History'],[/science|nature|physics|biology/i,'Science & nature'],[/self-help|business|success|leadership|management/i,'Self-help & business'],[/poetry|classic/i,'Poetry & classics'],[/fiction/i,'Literary fiction']];
+ [/biography|memoir|autobiography/i,'Biography & memoir'],[/^history|world war|civil war/i,'History'],[/science|nature|physics|biology/i,'Science & nature'],[/self-help|business|success|leadership|management/i,'Self-help & business'],[/poetry|classic/i,'Poetry & classics']];
 function guess(subjects){let genre='';const tags=[];for(const [re,g,t] of SUBJ){if(subjects.some(x=>re.test(x))){if(g&&!genre)genre=g;if(t&&!tags.includes(t))tags.push(t)}}return{genre,tags}}
 let finding=false;
+const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const https=u=>String(u||'').replace(/^http:\/\//,'https://');
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json()}
+async function searchOL(q,isbn){
+  const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({[isbn?'isbn':'q']:isbn||q,limit:'6',fields:'key,title,author_name,isbn,number_of_pages_median,first_publish_year,cover_i,subject'}));
+  return (d.docs||[]).filter(x=>x&&x.title).map(x=>{const g=guess((x.subject||[]).map(String));const isb=(x.isbn||[]).map(String);return{src:'Open Library',work:String(x.key||''),title:String(x.title),author:String((x.author_name||[])[0]||''),isbn:isbn||isb.find(i=>i.length===13)||isb[0]||'',pages:Number(x.number_of_pages_median)||0,year:Number(x.first_publish_year)||0,cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+Number(x.cover_i)+'-L.jpg':'',thumb:x.cover_i?'https://covers.openlibrary.org/b/id/'+Number(x.cover_i)+'-S.jpg':'',genre:g.genre,tags:g.tags}});
+}
+function gbItem(v){const i=v.volumeInfo||{};const ids=i.industryIdentifiers||[];const im=i.imageLinks||{};const g=guess([...(i.categories||[]),String(i.subtitle||'')].map(String));const th=https(im.thumbnail||im.smallThumbnail||'');
+  return{src:'Google Books',title:String(i.title||'')+(i.subtitle&&!/^a novel$/i.test(i.subtitle)?': '+i.subtitle:''),author:String((i.authors||[])[0]||''),isbn:String((ids.find(x=>x.type==='ISBN_13')||ids.find(x=>x.type==='ISBN_10')||{}).identifier||''),pages:Number(i.pageCount)||0,year:Number(String(i.publishedDate||'').slice(0,4))||0,cover:th?th.replace('&edge=curl',''):'',thumb:th,genre:g.genre,tags:g.tags}}
+async function searchGB(q,isbn){
+  const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:isbn?'isbn:'+isbn:q,maxResults:'6',printType:'books'}));
+  return (d.items||[]).map(gbItem).filter(x=>x.title);
+}
 async function findBook(){
   const q=$('f-find').value.trim();if(!q||finding)return;
   finding=true;$('findbtn').disabled=true;$('hits').innerHTML='<p class="note">Searching…</p>';
   try{
-    const isbn=q.replace(/[^0-9Xx]/g,'');const byIsbn=(isbn.length===10||isbn.length===13)&&!/[a-wyz]/i.test(q);
-    const url='https://openlibrary.org/search.json?'+new URLSearchParams({[byIsbn?'isbn':'q']:byIsbn?isbn:q,limit:'6',fields:'title,author_name,isbn,number_of_pages_median,first_publish_year,cover_i,subject'});
-    const res=await fetch(url);if(!res.ok)throw new Error('http');
-    const docs=((await res.json()).docs||[]).filter(d=>d&&d.title).slice(0,6);
-    if(!docs.length){$('hits').innerHTML='<p class="note">No matches. Try different words, or just type the details below.</p>';return}
-    const list=docs.map(d=>{const subj=(d.subject||[]).map(String);const g=guess(subj);const isb=(d.isbn||[]).map(String);return{title:String(d.title),author:String((d.author_name||[])[0]||''),isbn:byIsbn?isbn:(isb.find(x=>x.length===13)||isb[0]||''),pages:Number(d.number_of_pages_median)||0,year:Number(d.first_publish_year)||0,cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+Number(d.cover_i)+'-L.jpg':'',thumb:d.cover_i?'https://covers.openlibrary.org/b/id/'+Number(d.cover_i)+'-S.jpg':'',genre:g.genre,tags:g.tags}});
-    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--card);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+'</small></span></button>').join('');
-    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in'+(x.cover?', cover included':'')+'. Check it, add your stars, keywords and thoughts, then save.</p>'};
+    const isbn0=q.replace(/[^0-9Xx]/g,'');const isbn=(isbn0.length===10||isbn0.length===13)&&!/[a-wyz]/i.test(q)?isbn0:'';
+    const [ol,gb]=await Promise.allSettled([searchOL(q,isbn),searchGB(q,isbn)]);
+    const all=[],seen=new Set();
+    const a=ol.status==='fulfilled'?ol.value:[],g=gb.status==='fulfilled'?gb.value:[];
+    for(let i=0;i<Math.max(a.length,g.length);i++)for(const x of [a[i],g[i]]){if(!x)continue;const k=norm(x.title).slice(0,40)+'|'+norm(x.author);if(seen.has(k)){const y=all.find(z=>norm(z.title).slice(0,40)+'|'+norm(z.author)===k);if(y){y.pages||=x.pages;y.isbn||=x.isbn;y.genre||=x.genre;y.tags=[...new Set([...y.tags,...x.tags])];if(!y.cover){y.cover=x.cover;y.thumb=x.thumb}}continue}seen.add(k);all.push(x)}
+    const list=all.slice(0,8);
+    if(!list.length){$('hits').innerHTML='<p class="note">'+(ol.status==='rejected'&&gb.status==='rejected'?'Search did not work this time. Check your connection, or type the details below.':'No matches. Try different words, or just type the details below.')+'</p>';return}
+    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--line);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+' · '+esc(x.src)+'</small></span></button>').join('');
+    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
   }catch(err){$('hits').innerHTML='<p class="note">Search did not work this time. Check your connection, or type the details below.</p>'}
   finally{finding=false;$('findbtn').disabled=false}
+}
+
+/* ---------- pick a cover ---------- */
+let pickRun=0;
+async function pickCovers(x){
+  const run=++pickRun,box=$('coverpick');
+  box.hidden=false;box.innerHTML='<p class="note">Looking for covers…</p>';
+  const found=[],seen=new Set();
+  const add=(big,small,label)=>{if(!big||seen.has(big))return;seen.add(big);found.push({big,small:small||big,label})};
+  if(x.cover)add(x.cover,x.thumb,x.src);
+  const jobs=[];
+  const work=x.work||'';
+  const olWork=work?Promise.resolve(work):getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:x.title,author:x.author,limit:'1',fields:'key'})).then(d=>String((d.docs||[])[0]?.key||'')).catch(()=>'');
+  jobs.push(olWork.then(k=>/^\/works\/OL\d+W$/.test(k)?getJSON('https://openlibrary.org'+k+'/editions.json?limit=60'):null).then(d=>{for(const e of (d&&d.entries)||[])for(const c of e.covers||[])if(Number(c)>0)add('https://covers.openlibrary.org/b/id/'+Number(c)+'-L.jpg','https://covers.openlibrary.org/b/id/'+Number(c)+'-M.jpg',[e.publish_date,e.publishers&&e.publishers[0]].filter(Boolean).join(' · ')||'Open Library')}).catch(()=>{}));
+  jobs.push(getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:'intitle:'+x.title.split(':')[0]+(x.author?' inauthor:'+x.author:''),maxResults:'20',printType:'books'})).then(d=>{for(const v of d.items||[]){const y=gbItem(v);if(y.cover&&norm(y.title).includes(norm(x.title.split(':')[0]).slice(0,30)))add(y.cover,y.thumb,'Google Books'+(y.year?' · '+y.year:''))}}).catch(()=>{}));
+  await Promise.all(jobs);
+  if(run!==pickRun)return;
+  const list=found.slice(0,30);
+  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can add your own photo.</p>';return}
+  box.innerHTML='<p style="font-weight:600;margin:0 0 6px">Pick a cover <span class="note">('+list.length+' found)</span></p><div class="covergrid">'+list.map((c,i)=>'<button type="button" data-i="'+i+'" class="'+(c.big===coverUrl?'on':'')+'" aria-label="Cover '+(i+1)+(c.label?', '+esc(c.label):'')+'"><img alt="" loading="lazy" src="'+esc(c.small)+'"><small>'+esc(c.label||'')+'</small></button>').join('')+'</div><div class="actions" style="margin-top:8px"><button type="button" class="btn quiet" id="nocover">No cover</button></div>';
+  box.querySelector('.covergrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;setCover(list[b.dataset.i].big);for(const o of box.querySelectorAll('.covergrid button'))o.classList.toggle('on',o===b)};
+  $('nocover').onclick=()=>{setCover('');for(const o of box.querySelectorAll('.covergrid button'))o.classList.remove('on')};
+  // hide covers that turn out to be blank placeholders
+  for(const im of box.querySelectorAll('.covergrid img'))im.onload=()=>{if(im.naturalWidth<=1)im.closest('button').hidden=true};
 }
 $('findbtn').onclick=findBook;
 $('f-find').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findBook()}});
