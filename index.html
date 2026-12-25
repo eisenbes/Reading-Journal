@@ -141,6 +141,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <section id="v-shelf">
     <div class="bar"><input type="search" id="q" placeholder="Search title, author, genre or thoughts" aria-label="Search books"></div>
     <div class="key" id="key"></div>
+    <div class="finder" id="fillbox" hidden><p style="margin:0 0 8px" id="filltxt"></p><div class="actions" style="margin-top:0"><button type="button" class="btn main" id="fillbtn">Fill in genres</button></div></div>
     <div id="list"></div>
   </section>
 
@@ -333,7 +334,37 @@ function renderKey(){
   if(used.has(''))items.push(['No genre yet',NOGENRE]);
   $('key').innerHTML=items.length>1||(items.length&&items[0][0]!=='No genre yet')?items.map(([g,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+esc(g)+'</span>').join(''):'';
 }
-function renderList(){renderKey();
+let filling=false;
+function renderFill(){
+  if(filling)return;
+  const n=Object.values(books).filter(b=>!GCOLOR[b.genre]).length;
+  $('fillbox').hidden=!n;
+  if(n)$('filltxt').textContent=n+' book'+(n===1?' has':'s have')+' no genre yet, so '+(n===1?'it shows':'they show')+' in grey. The app can look '+(n===1?'it':'them')+' up for you, or you can open a book and pick one.';
+}
+async function lookupGenre(b){
+  const isbn=String(b.isbn||'').replace(/[^0-9Xx]/g,'');
+  const subj=[];
+  try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams(isbn?{isbn,fields:'subject',limit:'1'}:{title:b.title,author:b.author||'',fields:'subject',limit:'1'}));for(const x of d.docs||[])subj.push(...(x.subject||[]).map(String))}catch(e){}
+  let g=guess(subj);
+  if(!g.genre){try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:isbn?'isbn:'+isbn:'intitle:'+b.title.split(/[:(]/)[0]+(b.author?' inauthor:'+b.author:''),maxResults:'3',printType:'books'}));const cats=[];for(const v of d.items||[])cats.push(...((v.volumeInfo||{}).categories||[]).map(String));g=guess([...subj,...cats])}catch(e){}}
+  return g;
+}
+async function fillGenres(){
+  if(filling)return;filling=true;$('fillbtn').disabled=true;
+  const todo=Object.values(books).filter(b=>!GCOLOR[b.genre]);let done=0,found=0;
+  const step=async()=>{while(todo.length){const b=todo.shift();const g=await lookupGenre(b);done++;
+    if(g.genre&&books[b.id]&&!GCOLOR[books[b.id].genre]){const tags=[...new Set([...(books[b.id].tags||[]),...g.tags])];books[b.id]={...books[b.id],genre:g.genre,tags,updated:Date.now()};pending[b.id]='set';found++}
+    $('filltxt').textContent='Looking up genres… '+done+' of '+(done+todo.length)+' checked, '+found+' found.';
+    if(done%20===0){cache();renderShelf();renderKey()}}};
+  await Promise.all([step(),step(),step()]);
+  cache();filling=false;$('fillbtn').disabled=false;render();pushAll();
+  const left=Object.values(books).filter(b=>!GCOLOR[b.genre]).length;
+  $('fillbox').hidden=false;
+  $('filltxt').textContent='Done. Found a genre for '+found+' book'+(found===1?'':'s')+'.'+(left?' '+left+(left===1?' still has none and stays':' still have none and stay')+' grey. Open '+(left===1?'it':'one')+' to pick its genre.':'');
+  $('fillbtn').hidden=!left;$('fillbtn').textContent='Try again';
+}
+$('fillbtn').onclick=fillGenres;
+function renderList(){renderKey();renderFill();
   const q=$('q').value.trim().toLowerCase();
   const all=sorted().filter(b=>!q||[b.title,b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
@@ -374,13 +405,14 @@ function renderYears(){
 
 function renderBook(id){
   const b=books[id];if(!b)return;
-  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(b.genre?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+stars(b.rating)+
+  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(GCOLOR[b.genre]?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'<div style="margin:0 0 12px;max-width:320px"><label for="qgenre" style="margin-top:0">Pick a genre</label><select id="qgenre"><option value="">No genre yet</option>'+GENRES.map(([g])=>'<option>'+esc(g)+'</option>').join('')+'</select></div>')+stars(b.rating)+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
     '<div class="actions" style="clear:both"><button class="btn main" id="edit" type="button">Edit</button><button class="btn danger" id="del" type="button">Delete</button></div>';
   if(b.thoughts)$('book').querySelector('.thoughts').textContent=b.thoughts;
   $('edit').onclick=()=>{editing=id;fillForm(b);location.hash='add'};
+  if($('qgenre'))$('qgenre').onchange=e=>{const g=e.target.value;if(!GCOLOR[g])return;saveBook({...books[id],genre:g,updated:Date.now()});toast('Genre set to '+g)};
   $('del').onclick=()=>{lastDeleted={...b};removeBook(id);toast('Deleted “'+b.title+'”');location.hash='shelf'};
 }
 

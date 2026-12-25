@@ -21,3 +21,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v2 | Standalone website: Open Library search with automatic covers, Supabase sign-in and sync, installable on Android |
 | v3 | Audiobooks: "Read or listened" choice, headphones and CD stack on the shelf, read vs listened by year |
 | v4 | Import from Goodreads (library export CSV) |
+| v5 | Fill in genres (Open Library + Google Books lookup), pick a genre on a grey book |
