@@ -14,7 +14,8 @@ create policy "own books" on public.books for all to authenticated
 create table if not exists public.profiles (
   user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
   tags jsonb not null default '[]',
-  warnings jsonb not null default '[]'
+  warnings jsonb not null default '[]',
+  genres jsonb not null default '[]'
 );
 alter table public.profiles enable row level security;
 create policy "own profile" on public.profiles for all to authenticated
