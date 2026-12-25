@@ -25,3 +25,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v6 | Shelf shows one year at a time; 24 genres; 5x5 genre grid with "Other" for your own genres |
 | v7 | Goodreads books with no "date read" go under "No date" instead of the year you added them; better genre lookup (series, cleaner titles) |
 | v8 | "Fill in ISBNs and covers" box on the Shelf page finds missing ISBNs, covers and page counts by title and author |
+| v9 | The shelf is a bookcase that grows a shelf at a time through the year; series lie flat together; ‹ › to flip between years; Library of every year on the Years page |

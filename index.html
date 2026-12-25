@@ -30,7 +30,8 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .spine span{overflow:hidden;text-overflow:ellipsis;max-height:100%}
 .shelfrow{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
 .shelfrow .shelf{flex:1;margin-top:0}
-.listen{flex:none;width:136px;height:170px;display:flex;flex-direction:column;align-items:center;position:relative}
+.listen{flex:1;display:flex;flex-direction:row;align-items:flex-start;gap:10px;position:relative}
+.listen .cds{flex:1;max-width:240px;margin-top:22px}
 .listen svg{flex:none;width:96px;height:78px}
 .cds{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:2px}
 .cd{display:flex;align-items:center;gap:6px;height:20px;border-radius:3px;padding:0 6px 0 3px;color:#fff;font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
@@ -40,8 +41,36 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
 .seg button{border:0;background:none;min-height:44px;padding:8px 16px;font-weight:600}
 .seg button.on{background:var(--band);color:#fff}
-@media(max-width:380px){.listen{width:112px}}
+
 .ledge{height:12px;background:var(--wood);margin:0 -16px}
+/* bookcase */
+.yearnav{display:flex;align-items:center;gap:6px;margin-top:4px}
+.yearnav button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;width:34px;height:34px;font-size:18px;line-height:1}
+.yearnav button:disabled{opacity:.3}
+.yearnav b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:24px;min-width:4ch;text-align:center}
+.casewrap{margin-top:12px;padding-bottom:16px}
+.case{position:relative;margin:0 auto}
+.case .back{position:absolute;inset:0;background:linear-gradient(90deg,#2b1b10,#3b2616 50%,#2b1b10);border-radius:2px}
+.case .side{position:absolute;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#7a4f2c,#9b6a3d 40%,#6b4426);z-index:2}
+.case .side.l{left:0}.case .side.r{right:0}
+.case .crown{position:absolute;left:-6px;right:-6px;top:0;height:16px;background:linear-gradient(#a8743f,#7a4f2c);border-radius:3px 3px 0 0;z-index:3;box-shadow:0 3px 0 #5a381d}
+.case .plinth{position:absolute;left:-4px;right:-4px;bottom:0;height:14px;background:linear-gradient(#7a4f2c,#5a381d);z-index:3}
+.case .row{position:absolute;left:0;right:0;display:flex;align-items:flex-end;gap:2px;z-index:1}
+.case .plank{position:absolute;left:0;right:0;height:10px;background:linear-gradient(#b07a45,#83552f);box-shadow:0 3px 4px rgba(0,0,0,.35);z-index:2}
+.case .bracket{position:absolute;top:10px;width:10px;height:22px;background:#6b4426;clip-path:polygon(0 0,100% 0,0 100%);z-index:2}
+.case a{color:#fff;text-decoration:none}
+.case .bk{flex:none;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;padding:5px 0;font-size:11px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.12)}
+.case .bk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%}
+.case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
+.case .flat{display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.case .flat span{overflow:hidden;text-overflow:ellipsis}
+.case .empty{position:absolute;left:0;right:0;text-align:center;color:#c9c8ec;font-size:14px;padding:0 12px}
+.case.mini .bk span,.case.mini .flat span{visibility:hidden}
+.library{display:grid;align-items:end;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin:10px 0 6px}
+.library button{background:none;border:0;padding:0;text-align:center;color:inherit}
+.library .mini{overflow:hidden;margin:0 auto}
+.library small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
+.library b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:20px}
 .empty-shelf{color:#c9c8ec;align-self:center;font-size:15px;writing-mode:horizontal-tb}
 main{padding:16px}
 section{display:none}section.on{display:block}
@@ -141,7 +170,9 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 <header><div class="wrap">
   <div class="top"><h1>Reading journal</h1><span class="sync" id="sync">Loading…</span></div>
   <p class="sub" id="sub">Your shelf for this year</p>
-  <div class="shelfrow"><div class="shelf" id="shelf"></div><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
+  <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button></div>
+  <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
+  <div class="casewrap"><div id="shelf"></div></div>
 </div><div class="ledge"></div></header>
 
 <main class="wrap">
@@ -336,18 +367,71 @@ function route(){
   show(h||'shelf');
 }
 
+/* ---------- the bookcase ---------- */
+let shelfYear=String(new Date().getFullYear());
+const SH=128,PL=10; // shelf height and plank thickness
+const seriesNo=b=>{const m=String(b.title||'').match(/#\s*([\d.]+)\)\s*$/);return m?Number(m[1]):0};
+function caseItems(list){
+  // list is oldest first; books from one series sit together where the first one landed
+  const out=[],grp={};
+  for(const b of list){const k=seriesOf(b);
+    if(k&&grp[k]){grp[k].books.push(b);continue}
+    const it={books:[b]};if(k)grp[k]=it;out.push(it)}
+  const items=[];
+  for(const it of out){const bs=it.books.sort((a,c)=>seriesNo(a)-seriesNo(c)||(a.date||'').localeCompare(c.date||''));
+    if(bs.length>=3){for(let i=0;i<bs.length;i+=4)items.push({flat:bs.slice(i,i+4)})}
+    else for(const b of bs)items.push({b})}
+  return items;
+}
+const spineW=b=>{const p=Number(b.pages)||0;return p?Math.round(17+Math.min(p,900)/900*15):22};
+const spineH=b=>Math.min(SH-6,74+(Number(b.rating)||2.5)*9);
+const flatW=b=>{const p=Number(b.pages)||0;return 84+(p?Math.min(p,900)/900*16:6)};
+function caseHTML(list,W,mini){
+  const items=caseItems(list);
+  const shelves=[[]];let used=0,inner=W-24;
+  for(const it of items){const w=it.flat?Math.max(...it.flat.map(flatW))+6:spineW(it.b);
+    if(used&&used+w+2>inner){shelves.push([]);used=0}
+    shelves[shelves.length-1].push(it);used+=w+2}
+  const n=shelves.length,framed=n>=2,grand=n>=4;
+  const top=framed?(grand?16:8):0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
+  const bk=b=>'<a class="bk" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
+  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(b=>'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
+  let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
+  if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div>'+(grand?'<div class="crown"></div><div class="plinth"></div>':'');
+  shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
+    h+='<div class="row" style="top:'+y+'px;height:'+SH+'px;padding:0 12px">'+row.map(it=>it.flat?fl(it.flat):bk(it.b)).join('')+'</div>'+
+      '<div class="plank" style="top:'+(y+SH)+'px'+(framed?'':';left:4px;right:4px')+'"></div>'+
+      (framed?'':'<div class="bracket" style="top:'+(y+SH+PL)+'px;left:22px"></div><div class="bracket" style="top:'+(y+SH+PL)+'px;right:22px;transform:scaleX(-1)"></div>')});
+  if(!list.length&&!mini)h+='<p class="empty" style="top:'+(SH/2-20)+'px">Finish a book and it lands here. Fill a shelf and the next one appears.</p>';
+  return{html:h+'</div>',H,n};
+}
+function caseYears(){const ys=ysort([...new Set(Object.values(books).filter(b=>!isAudio(b)).map(yearOf))]).filter(y=>y!==NODATE);const t=String(new Date().getFullYear());if(!ys.includes(t))ys.unshift(t);return ys}
 function renderShelf(){
-  const y=String(new Date().getFullYear());
+  const ys=caseYears();
+  const y=ys.includes(shelfYear)?shelfYear:ys[0];
   const yearList=sorted().filter(b=>yearOf(b)===y).reverse();
   const list=yearList.filter(b=>!isAudio(b)),aud=yearList.filter(isAudio).reverse();
-  const el=$('shelf');
-  $('sub').textContent=yearList.length?y+': '+list.length+' read'+(aud.length?', '+aud.length+' listened':'')+' so far':'Your '+y+' shelf is empty';
+  $('ylabel').textContent=y;
+  const i=ys.indexOf(y);$('yprev').disabled=i>=ys.length-1;$('ynext').disabled=i<=0;
+  const cur=y===String(new Date().getFullYear());
+  $('sub').textContent=yearList.length?list.length+' read'+(aud.length?', '+aud.length+' listened':'')+(cur?' so far this year':' in '+y):(cur?'Your shelf for this year is empty':'Nothing logged in '+y);
   const MAXCD=aud.length>4?3:4;
-  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" title="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs</p>')+'</div>';
-  if(!list.length){el.innerHTML='<p class="empty-shelf">Finish a book and it lands here as a spine. Taller spines are higher rated.</p>';return}
-  el.innerHTML=list.map(b=>'<a class="spine" href="#book-'+esc(b.id)+'" style="height:'+(60+(Number(b.rating)||2)*20)+'px;background:'+bookColor(b)+'" title="'+esc(b.title)+'"><span>'+esc(b.title)+'</span></a>').join('');
+  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" title="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
+  const W=Math.min(560,Math.max(260,$('shelf').parentElement.clientWidth||340));
+  $('shelf').innerHTML=caseHTML(list,W,false).html;
 }
-
+function goYear(d){const ys=caseYears();const i=ys.indexOf(ys.includes(shelfYear)?shelfYear:ys[0]);const j=Math.min(ys.length-1,Math.max(0,i+d));shelfYear=ys[j];renderShelf();renderList()}
+$('yprev').onclick=()=>goYear(1);$('ynext').onclick=()=>goYear(-1);
+let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{renderShelf();renderYears()},200)});
+function libraryHTML(){
+  const ys=caseYears().filter(y=>Object.values(books).some(b=>yearOf(b)===y&&!isAudio(b)));
+  if(!ys.length)return '';
+  const LW=520,MW=150,sc=MW/LW;
+  return '<h3>Library</h3><p class="note" style="margin:4px 0 0">Every year gets its own bookcase. Tap one to open it.</p><div class="library">'+ys.map(y=>{
+    const list=sorted().filter(b=>yearOf(b)===y&&!isAudio(b)).reverse();const c=caseHTML(list,LW,true);
+    return '<button type="button" data-ly="'+esc(y)+'" aria-label="Open the '+esc(y)+' bookcase, '+list.length+' books"><div class="mini" style="width:'+MW+'px;height:'+Math.ceil(c.H*sc)+'px"><div style="transform:scale('+sc+');transform-origin:0 0;pointer-events:none">'+c.html+'</div></div><b>'+esc(y)+'</b><small>'+list.length+' book'+(list.length===1?'':'s')+'</small></button>'}).join('')+'</div>';
+}
+$('years').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;shelfYear=b.dataset.ly;location.hash='shelf';renderShelf();renderList();scrollTo(0,0)});
 function renderKey(){
   const used=new Set(Object.values(books).map(b=>b.genre||''));
   const items=[...new Set([...allGenres(),...used])].filter(g=>g&&used.has(g)).map(g=>[g,genreColor(g)]);
@@ -445,8 +529,7 @@ async function fillIsbns(){
   $('isbntxt').textContent='Done. Added '+isb+' ISBN'+(isb===1?'':'s')+' and '+cov+' cover'+(cov===1?'':'s')+'.'+(left?' '+left+(left===1?' book still has':' books still have')+' no match. To fix one by hand, open it, tap Edit, then Find covers.':'');
 }
 $('isbnbtn').onclick=fillIsbns;
-let shelfYear=String(new Date().getFullYear());
-$('yearbar').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){shelfYear=b.dataset.y;renderList()}});
+$('yearbar').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){shelfYear=b.dataset.y;renderList();renderShelf()}});
 function renderList(){renderKey();renderFill();
   const q=$('q').value.trim().toLowerCase();
   const all=sorted().filter(b=>!q||[b.title,b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
@@ -483,7 +566,7 @@ function renderYears(){
   else head='<em>'+cur.n+'</em> book'+(cur.n>1?'s':'')+' in '+esc(cur.y);
   const maxN=Math.max(...st.map(s=>s.n)),maxP=Math.max(...st.map(s=>s.pages));
   const rows=(f,max,fmt)=>st.map((s,i)=>'<div class="cmprow"><span>'+esc(s.y)+'</span><div class="track"><div class="fill'+(i===0?' cur':'')+'" style="width:'+(max?Math.max(2,f(s)/max*100):0)+'%"></div></div><span class="v">'+fmt(s)+'</span></div>').join('');
-  $('years').innerHTML='<p class="big">'+head+'</p>'+(undated?'<p class="note">'+undated+' book'+(undated===1?' has':'s have')+' no read date, so '+(undated===1?'it is':'they are')+' left out here. Find them on the Shelf page under <b>No date</b>.</p>':'')+
+  $('years').innerHTML='<p class="big">'+head+'</p>'+libraryHTML()+(undated?'<p class="note">'+undated+' book'+(undated===1?' has':'s have')+' no read date, so '+(undated===1?'it is':'they are')+' left out here. Find them on the Shelf page under <b>No date</b>.</p>':'')+
     '<h3>Books read</h3>'+rows(s=>s.n,maxN,s=>s.n)+
     (all.some(isAudio)?'<h3>Read and listened</h3>'+st.map(s=>{const a=by[s.y].filter(isAudio).length,rd=s.n-a;return '<div class="cmprow"><span>'+esc(s.y)+'</span><div class="stackbar"><div style="width:'+(rd/s.n*100)+'%;background:var(--band)"></div><div style="width:'+(a/s.n*100)+'%;background:var(--acc)"></div></div><span class="v">'+s.n+'</span></div>'}).join('')+'<p class="key"><span><i class="dot" style="background:var(--band)"></i>Read</span><span><i class="dot" style="background:var(--acc)"></i>Audiobook</span></p>':'')+
     '<h3>Average rating</h3>'+rows(s=>s.avg,5,s=>s.avg?s.avg.toFixed(1)+'★':'–')+
@@ -522,7 +605,7 @@ function drawGrid(id){
 }
 function setGenre(id,g){if(!books[id]||!g)return;saveBook({...books[id],genre:g,updated:Date.now()});toast('Genre set to '+g)}
 function render(){
-  renderShelf();renderList();renderYears();
+  renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
 }
 
