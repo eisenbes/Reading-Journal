@@ -24,3 +24,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v5 | Fill in genres (Open Library + Google Books lookup), pick a genre on a grey book |
 | v6 | Shelf shows one year at a time; 24 genres; 5x5 genre grid with "Other" for your own genres |
 | v7 | Goodreads books with no "date read" go under "No date" instead of the year you added them; better genre lookup (series, cleaner titles) |
+| v8 | "Fill in ISBNs and covers" box on the Shelf page finds missing ISBNs, covers and page counts by title and author |

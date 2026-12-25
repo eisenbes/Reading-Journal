@@ -150,6 +150,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     <div class="chips yearbar scroll" id="yearbar" style="flex-wrap:nowrap;margin:0 0 10px;padding-bottom:4px"></div>
     <div class="key" id="key"></div>
     <div class="finder" id="fillbox" hidden><p style="margin:0 0 8px" id="filltxt"></p><div class="actions" style="margin-top:0"><button type="button" class="btn main" id="fillbtn">Fill in genres</button></div></div>
+    <div class="finder" id="isbnbox" hidden><p style="margin:0 0 8px" id="isbntxt"></p><div class="actions" style="margin-top:0"><button type="button" class="btn main" id="isbnbtn">Fill in ISBNs and covers</button></div></div>
     <div id="list"></div>
   </section>
 
@@ -355,6 +356,7 @@ function renderKey(){
 }
 let filling=false;
 function renderFill(){
+  renderIsbnBox();
   if(filling)return;
   const n=Object.values(books).filter(b=>!hasGenre(b)).length;
   $('fillbox').hidden=!n;
@@ -396,6 +398,53 @@ async function fillGenres(){
   $('fillbtn').hidden=!left;$('fillbtn').textContent='Try again';
 }
 $('fillbtn').onclick=fillGenres;
+
+/* ---------- fill in missing ISBNs and covers ---------- */
+let isbnRun=false,isbnTried=new Set();
+const needsIsbn=b=>!String(b.isbn||'').replace(/[^0-9Xx]/g,'')||!b.coverUrl;
+function renderIsbnBox(){
+  if(isbnRun)return;
+  const n=Object.values(books).filter(b=>needsIsbn(b)&&!isbnTried.has(b.id)).length;
+  $('isbnbox').hidden=!n;
+  if(n)$('isbntxt').textContent=n+' book'+(n===1?' is':'s are')+' missing an ISBN or cover. The app can search Open Library and Google Books by title and author and fill in what is missing. Nothing you entered is changed.';
+}
+const sameBook=(b,title,author)=>{const a=norm(cleanTitle(b.title)),t=norm(cleanTitle(title));if(!a||!t)return false;
+  const tm=t.startsWith(a.slice(0,25))||a.startsWith(t.slice(0,25));
+  const last=norm(b.author).split(' ').pop();return tm&&(!last||norm(author).includes(last))};
+async function lookupIsbn(b){
+  const t=cleanTitle(b.title),au=String(b.author||'');const out={};
+  try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:t,author:au,limit:'5',fields:'title,author_name,isbn,cover_i,number_of_pages_median'}));
+    for(const x of d.docs||[]){if(!sameBook(b,String(x.title||''),String((x.author_name||[])[0]||'')))continue;
+      const isb=(x.isbn||[]).map(String).filter(i=>/^(97[89]\d{10}|\d{9}[\dX])$/i.test(i));
+      if(!out.isbn&&isb.length)out.isbn=isb.find(i=>i.length===13)||isb[0];
+      if(!out.cover&&x.cover_i)out.cover='https://covers.openlibrary.org/b/id/'+Number(x.cover_i)+'-L.jpg';
+      if(!out.pages&&x.number_of_pages_median)out.pages=Number(x.number_of_pages_median);
+      if(out.isbn&&out.cover)break}}catch(e){}
+  if(!out.isbn||!out.cover){try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:'intitle:'+t+(au?' inauthor:'+au:''),maxResults:'5',printType:'books'}));
+    for(const v of d.items||[]){const y=gbItem(v);if(!sameBook(b,y.title,y.author))continue;
+      if(!out.isbn&&y.isbn)out.isbn=y.isbn;if(!out.cover&&y.cover)out.cover=y.cover;if(!out.pages&&y.pages)out.pages=y.pages;
+      if(out.isbn&&out.cover)break}}catch(e){}}
+  return out;
+}
+async function fillIsbns(){
+  if(isbnRun)return;isbnRun=true;$('isbnbtn').disabled=true;
+  const todo=Object.values(books).filter(b=>needsIsbn(b)&&!isbnTried.has(b.id));let done=0,isb=0,cov=0;
+  const step=async()=>{while(todo.length){const b=todo.shift();const r=await lookupIsbn(b);done++;isbnTried.add(b.id);
+    const cur=books[b.id];
+    if(cur){const ch={};
+      if(r.isbn&&!String(cur.isbn||'').replace(/[^0-9Xx]/g,'')){ch.isbn=r.isbn;isb++}
+      if(r.cover&&!cur.coverUrl){ch.coverUrl=r.cover;cov++}
+      if(r.pages&&!Number(cur.pages))ch.pages=r.pages;
+      if(Object.keys(ch).length){books[b.id]={...cur,...ch,updated:Date.now()};pending[b.id]='set'}}
+    $('isbntxt').textContent='Searching… '+done+' of '+(done+todo.length)+' checked. Found '+isb+' ISBN'+(isb===1?'':'s')+' and '+cov+' cover'+(cov===1?'':'s')+'.';
+    if(done%20===0)cache()}};
+  await Promise.all([step(),step(),step()]);
+  cache();isbnRun=false;$('isbnbtn').disabled=false;render();pushAll();
+  const left=Object.values(books).filter(needsIsbn).length;
+  $('isbnbox').hidden=false;$('isbnbtn').hidden=true;
+  $('isbntxt').textContent='Done. Added '+isb+' ISBN'+(isb===1?'':'s')+' and '+cov+' cover'+(cov===1?'':'s')+'.'+(left?' '+left+(left===1?' book still has':' books still have')+' no match. To fix one by hand, open it, tap Edit, then Find covers.':'');
+}
+$('isbnbtn').onclick=fillIsbns;
 let shelfYear=String(new Date().getFullYear());
 $('yearbar').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){shelfYear=b.dataset.y;renderList()}});
 function renderList(){renderKey();renderFill();
