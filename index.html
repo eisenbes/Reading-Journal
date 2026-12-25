@@ -205,6 +205,15 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   </section>
 
   <section id="v-years"><div id="years" class="cmp"></div>
+    <details id="grbox"><summary>Import from Goodreads</summary>
+      <ol class="note" style="padding-inline-start:1.2em">
+        <li>On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> (bottom left).</li>
+        <li>Tap <b>Export Library</b>, wait for the link, and download the file. It is named like <i>goodreads_library_export.csv</i>.</li>
+        <li>Choose that file below. You'll see what will be added before anything is saved.</li>
+      </ol>
+      <label class="btn quiet filebtn">Choose Goodreads file<input type="file" id="grfile" accept=".csv,text/csv"></label>
+      <div id="grprev" aria-live="polite"></div>
+    </details>
     <details id="acct"><summary>Account and backup</summary>
       <p class="note" id="acctwho"></p>
       <div class="actions"><button class="btn quiet" type="button" id="copybk">Copy backup of all books</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
@@ -276,6 +285,16 @@ async function push(id){
     if(!Object.keys(pending).length)setSync('Saved to your account');
   }catch(e){setSync('Saved on this phone, will sync later')}
 }
+async function pushAll(){
+  if(!sb||!signedIn)return;
+  const ids=Object.keys(pending),sets=ids.filter(id=>pending[id]==='set'&&books[id]),dels=ids.filter(id=>pending[id]==='del');
+  try{
+    for(let i=0;i<sets.length;i+=200){const chunk=sets.slice(i,i+200);const res=await sb.from('books').upsert(chunk.map(id=>({id,user_id:uid,data:books[id],updated_at:new Date().toISOString()})));if(res.error)throw res.error;for(const id of chunk)if(pending[id]==='set')delete pending[id]}
+    if(dels.length){const res=await sb.from('books').delete().in('id',dels);if(res.error)throw res.error;for(const id of dels)if(pending[id]==='del')delete pending[id]}
+    for(const id of ids)if(pending[id]&&!books[id]&&pending[id]==='set')delete pending[id];
+    cache();setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
+  }catch(e){setSync('Saved on this phone, will sync later')}
+}
 function saveBook(b){books[b.id]=b;pending[b.id]='set';cache();render();push(b.id)}
 function removeBook(id){delete books[id];pending[id]='del';cache();render();push(id)}
 
@@ -318,7 +337,7 @@ function renderList(){renderKey();
   const q=$('q').value.trim().toLowerCase();
   const all=sorted().filter(b=>!q||[b.title,b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
-    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your journal</h2><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
+    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your journal</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
     return;
   }
   if(!all.length){$('list').innerHTML='<p class="note">No books match that search.</p>';return}
@@ -513,9 +532,65 @@ $('impbtn').onclick=()=>{
   const list=(Array.isArray(d)?d:d.books||[]).filter(b=>b&&b.title);let n=0;
   for(const b0 of list){const b={...b0,id:String(b0.id||newId())};if(!b.coverUrl&&b.isbn)b.coverUrl='https://covers.openlibrary.org/b/isbn/'+String(b.isbn).replace(/[^0-9Xx]/g,'')+'-L.jpg?default=false';delete b.coverId;books[b.id]=b;pending[b.id]='set';n++}
   if(d.prefs){prefs={tags:[...new Set([...prefs.tags,...(d.prefs.tags||[])])],warnings:[...new Set([...prefs.warnings,...(d.prefs.warnings||[])])]};savePrefs()}
-  cache();render();drawChips();for(const id of Object.keys(pending))push(id);
+  cache();render();drawChips();pushAll();
   $('imp').value='';$('impmsg').textContent='Added '+n+' book'+(n===1?'':'s')+'. Open any book and tap Edit, then Find covers, to change its cover.';
 };
+
+/* ---------- Goodreads import ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const head=(rows.shift()||[]).map(h=>h.trim().replace(/^\uFEFF/,''));
+  return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+const grDate=d=>{const m=String(d||'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
+const grText=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").trim();
+const SYS_SHELVES=['read','to-read','currently-reading','favorites'];
+let grBooks=[];
+function grMap(r){
+  const isbn=(r['ISBN13']||r['ISBN']||'').replace(/[^0-9Xx]/g,'');
+  const shelves=(r['Bookshelves']||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const binding=r['Binding']||'';
+  const audio=/audio/i.test(binding)||shelves.some(x=>/audio/i.test(x));
+  const dRead=grDate(r['Date Read']),dAdd=grDate(r['Date Added']);
+  const tags=shelves.filter(x=>!SYS_SHELVES.includes(x.toLowerCase())&&!/audio/i.test(x)).map(x=>x.replace(/-/g,' ').slice(0,40));
+  if(shelves.some(x=>x.toLowerCase()==='favorites'))tags.push('Favorite');
+  const thoughts=[grText(r['My Review']),grText(r['Private Notes'])].filter(Boolean).join('\n\n');
+  const g=guess([...shelves,...tags]);
+  const known=[...TAGS,...prefs.tags],seenT=new Set(),tagsOut=[];
+  for(const t of [...tags,...g.tags]){const k=t.toLowerCase().replace(/[\s-]+/g,'');if(seenT.has(k))continue;seenT.add(k);tagsOut.push(known.find(x=>x.toLowerCase().replace(/[\s-]+/g,'')===k)||t)}
+  return{id:'gr-'+(r['Book Id']||newId()),title:r['Title']||'',author:r['Author']||'',date:dRead||dAdd||today(),dateGuessed:!dRead,pages:Number(r['Number of Pages'])||0,isbn,genre:g.genre,tags:tagsOut,warnings:[],rating:Math.min(5,Math.max(0,Number(r['My Rating'])||0)),thoughts,format:audio?'audio':'book',coverUrl:isbn?'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false':'',created:Date.now(),updated:Date.now(),source:'goodreads'};
+}
+$('grfile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let rows;try{rows=parseCSV(await f.text())}catch(err){$('grprev').innerHTML='<p class="note">That file could not be read.</p>';return}
+  if(!rows.length||!('Title' in rows[0])||!('Exclusive Shelf' in rows[0])){$('grprev').innerHTML='<p class="note">This does not look like a Goodreads export. Make sure you picked the file from Export Library.</p>';return}
+  const read=rows.filter(r=>(r['Exclusive Shelf']||'').toLowerCase()==='read');
+  const other=rows.length-read.length;
+  const key=b=>norm(b.title).slice(0,40)+'|'+norm(b.author);
+  const have=new Set(Object.values(books).map(key));
+  const mapped=read.map(grMap).filter(b=>b.title);
+  grBooks=mapped.filter(b=>!books[b.id]&&!have.has(key(b)));
+  const dup=mapped.length-grBooks.length,nodate=grBooks.filter(b=>b.dateGuessed).length,aud=grBooks.filter(b=>b.format==='audio').length;
+  const years={};for(const b of grBooks)years[yearOf(b)]=(years[yearOf(b)]||0)+1;
+  $('grprev').innerHTML='<div class="finder"><p style="margin:0 0 6px"><b>'+grBooks.length+' book'+(grBooks.length===1?'':'s')+' ready to add</b></p>'+
+    '<p class="note" style="margin:0">'+Object.keys(years).sort().reverse().map(y=>esc(y)+': '+years[y]).join(' · ')+'</p>'+
+    '<ul class="note" style="padding-inline-start:1.2em;margin:8px 0">'+
+    (aud?'<li>'+aud+' marked as audiobooks</li>':'')+
+    (dup?'<li>'+dup+' skipped because they are already in your journal</li>':'')+
+    (other?'<li>'+other+' on your to-read or currently-reading shelves left out</li>':'')+
+    (nodate?'<li>'+nodate+' have no "date read" on Goodreads, so they use the date you added them</li>':'')+
+    '<li>Your Goodreads shelves become keywords, and your reviews become your thoughts</li></ul>'+
+    (grBooks.length?'<div class="actions"><button type="button" class="btn main" id="grgo">Add '+grBooks.length+' books</button></div>':'')+'</div>';
+  if(grBooks.length)$('grgo').onclick=()=>{
+    for(const b of grBooks){const {dateGuessed,...clean}=b;books[b.id]=clean;pending[b.id]='set'}
+    const n=grBooks.length;grBooks=[];cache();render();pushAll();
+    $('grprev').innerHTML='<p class="note">Added '+n+' books from Goodreads. Covers fill in where Open Library has them. To change one, open the book, tap Edit, then Find covers.</p>';
+  };
+});
 
 /* ---------- account and sync (Supabase) ---------- */
 async function savePrefs(){
@@ -533,7 +608,7 @@ async function pull(){
   if(!p.error){const d=p.data||{};const m={tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])]};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
   render();drawChips();
   setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  for(const id of Object.keys(pending))push(id);
+  pushAll();
 }
 async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
