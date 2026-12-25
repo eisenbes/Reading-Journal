@@ -20,3 +20,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v1 | First version, built as a Claude artifact |
 | v2 | Standalone website: Open Library search with automatic covers, Supabase sign-in and sync, installable on Android |
 | v3 | Audiobooks: "Read or listened" choice, headphones and CD stack on the shelf, read vs listened by year |
+| v4 | Import from Goodreads (library export CSV) |
