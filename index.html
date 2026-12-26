@@ -202,8 +202,26 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .datepick input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .yeargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .yeargrid .btn{padding:10px 4px}
+.serline{margin:0 0 10px}.serline a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:36px}
+.serrow{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:10px;padding:10px 14px;margin:8px 0;min-height:52px;color:inherit;text-decoration:none}
+.serrow small{color:var(--soft);flex:none}
+.inser{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:center}
+.inser>b{text-align:center;font-size:16px;overflow-wrap:anywhere;line-height:1.15}
+.inser .missing{display:flex;align-items:center;min-height:52px;margin:8px 0;padding:8px 14px;border:2px dashed var(--soft);border-radius:10px;color:var(--soft);text-decoration:none}
+.sersug{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.sersug>b,.sersug>small{display:block;line-height:1.3}.sersug small{color:var(--soft)}
+.serin{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;margin-top:8px}
+.serpick{display:flex;gap:12px;align-items:center;font-weight:400;margin:0;padding:8px 2px;min-height:52px;border-bottom:1px solid var(--line);line-height:1.3}
+.serpick input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.serpick b,.serpick small{display:block}.serpick small{color:var(--soft)}
+.serorder{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.serorder input{text-align:center;padding:10px 4px}
+.serorder b,.serorder small{display:block;line-height:1.3}
+.serorder .mv{display:flex}
+.serorder .mv button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1}
+.serorder .mv button:disabled{opacity:.25}
 .toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6}
-.onform .toast{bottom:160px}
+.onform .toast,.onsort .toast{bottom:160px}
 .toast.on{display:flex}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px}
 details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
@@ -247,6 +265,13 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <input type="text" id="f-title" required>
       <label for="f-author">Author</label>
       <input type="text" id="f-author">
+      <div class="row2" style="grid-template-columns:minmax(0,1fr) 6.5em">
+        <div><label for="f-series">Series</label><input type="text" id="f-series" list="serieslist" placeholder="Leave blank if none"></div>
+        <div><label for="f-sno">Number</label><input type="text" id="f-sno" inputmode="decimal" placeholder="Like 3"></div>
+      </div>
+      <datalist id="serieslist"></datalist>
+      <p class="note" id="f-snote" aria-live="polite"></p>
+      <button type="button" class="linkbtn" id="f-slook">Look up the series</button>
       <div class="row2">
         <div><label for="f-status">Status</label><select id="f-status"><option value="read">Finished</option><option value="reading">Reading now</option><option value="want">Want to read</option><option value="dnf">Did not finish</option></select></div>
         <div id="slot1"><div id="w-date"><label for="f-date" id="l-date">Finished on</label><input type="date" id="f-date"><p class="note" id="f-dnote" hidden></p></div></div>
@@ -291,6 +316,10 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-dates"><h2 style="font-size:32px">Date my books</h2><div id="dates"></div></section>
 
+  <section id="v-series"><div id="series"></div></section>
+
+  <section id="v-sortseries"><h2 style="font-size:32px;margin-bottom:12px">Sort my series</h2><div id="sorter"></div></section>
+
   <section id="v-login">
     <h2 style="font-size:32px">Sign in</h2>
     <p>Sign in to keep your journal safe and see it on any device. Your books are private to you.</p>
@@ -314,6 +343,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   </section>
 
   <section id="v-years"><div id="goals"></div><div id="years" class="cmp"></div>
+    <div class="finder" id="seriesbox" style="margin-top:24px" hidden><p style="margin:0 0 8px" id="seriestxt"></p><a class="btn quiet linkbox" style="color:inherit" href="#sortseries">Sort my series</a></div>
     <details id="grbox"><summary>Import from Goodreads</summary>
       <ol class="note" style="padding-inline-start:1.2em">
         <li>On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> (bottom left).</li>
@@ -452,19 +482,21 @@ function removeBook(id){delete books[id];pending[id]='del';cache();render();push
 /* ---------- views ---------- */
 function show(v){
   if(sb&&!signedIn)v='login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass';
-  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');
+  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||(v==='book'&&a.dataset.v==='shelf'));
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||((v==='book'||v==='series')&&a.dataset.v==='shelf')||(v==='sortseries'&&a.dataset.v==='years'));
   if(v==='add'&&!editing)resetForm();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
+  if(v==='sortseries')renderSorter();
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
+  if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
   if(h!=='add')editing=null;
   show(h||'shelf');
 }
@@ -472,17 +504,48 @@ function route(){
 /* ---------- the bookcase ---------- */
 let shelfYear=String(new Date().getFullYear());
 const SH=128,PL=10; // shelf height and plank thickness
+/* A book's series comes from its own Series and Number boxes (`series`, `seriesNo`). Until those are filled in, it is read from the title.
+   `series:''` means someone said it is not in a series, so the title is not used. */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+const NUM='(\\d{1,3}(?:\\.\\d+)?|'+Object.keys(NUMW).join('|')+'|[ivx]+)(?![\\p{L}\\p{N}])';
+const VOL='(?:book|bk\\.?|volume|vol\\.?|part|no\\.?)\\s*';
+function toNo(v){v=String(v).toLowerCase();if(/^\d/.test(v))return Number(v);if(NUMW[v])return NUMW[v];
+  const d=[...v].map(c=>({i:1,v:5,x:10}[c]));return d.reduce((t,n,i)=>t+(n<(d[i+1]||0)?-n:n),0)}
+const seriesKey=n=>String(n||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^the (?=.)/,'').replace(/(.) series$/,'$1')||String(n||'').trim().toLowerCase();
+/* "3", "2.5" or "1-3" for a box set. Blank is fine: the book is in the series without a number. */
+function parseNo(v){v=String(v??'').trim();if(!v)return{from:0,to:0,no:''};
+  const m=v.match(/^#?\s*(\d{1,4}(?:\.\d+)?)(?:\s*[-–]\s*(\d{1,4}(?:\.\d+)?))?$/);if(!m)return null;
+  const from=Number(m[1]),to=Number(m[2]||m[1]);return to<from?null:{from,to,no:from+(to>from?'-'+to:'')}}
+const seriesEntry=(name,from,to=from)=>({name,key:seriesKey(name),from,to,no:from+(to>from?'-'+to:'')});
+const TITLE_SERIES=[ // tried in order, for titles without Goodreads' "(Series, #3)"
+  [new RegExp('\\(([^()]+?),?\\s+'+VOL+NUM+'\\s*\\)\\s*$','iu')], // (The Nameless Republic Book 2)
+  [/\(([^()]+),\s*(\d{1,3})\)\s*$/],                              // (Agent Pendergast Series, 16)
+  [/\[([^\[\]]+?)\s+(\d{1,3})\]\s*$/],                            // [Jujutsu Kaisen 4]
+  [new RegExp('^(.+?)[,:]?\\s+(?:volume|vol\\.?)\\s*'+NUM,'iu')], // Attack on Titan, Vol. 12
+  [new RegExp('(?:^|[^\\p{L}\\p{N}])book\\s+'+NUM+'\\s+(?:of|in)\\s+(?:the\\s+)?([^()]+?)\\s*$','iu'),1], // Book One of the Sporestone Chronicles
+  [new RegExp(':\\s*([^:]+?),?\\s+book\\s+'+NUM+'\\s*$','iu')],   // The Dwarves: The Dwarves Series, book 1
+  [/^(.+?),?\s+#(\d{1,3})$/]];                                    // Saga #4
 /* Goodreads puts the series at the end of a title: "(Harry Bosch, #3; Harry Bosch Universe, #3)" or "(Shannara, #1-3)". The first one is the main series. */
+function titleSeries(title){
+  const t=String(title||'').trim(),l=[],m=t.match(/\(([^()]*#[^()]*)\)\s*$/);
+  if(m)for(const part of m[1].split(';')){const x=part.match(/^\s*(.+?),?\s*#\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?)|\/\d+)?\s*$/);if(x)l.push(seriesEntry(x[1],Number(x[2]),Number(x[3]||x[2])))}
+  if(!l.length)for(const [re,flip] of TITLE_SERIES){const x=t.match(re);if(!x)continue;
+    const name=x[flip?2:1].replace(/\s+series$/i,'').replace(/[\s,:;–-]+$/,'').trim();if(name){l.push(seriesEntry(name,toNo(x[flip?1:2])));break}}
+  return l;
+}
 const seriesCache=new Map();
 function seriesList(b){
-  const t=String(b.title||'');let l=seriesCache.get(t);if(l)return l;l=[];
-  const m=t.match(/\(([^()]*#[^()]*)\)\s*$/);
-  if(m)for(const part of m[1].split(';')){const x=part.match(/^\s*(.+?),?\s*#\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*$/);if(x)l.push({name:x[1],key:x[1].toLowerCase(),from:Number(x[2]),to:Number(x[3]||x[2])})}
-  seriesCache.set(t,l);return l;
+  const own=b.series!==undefined,t=String(b.title||''),ck=own?t+'\n'+b.series+'\n'+(b.seriesNo??''):t;
+  let l=seriesCache.get(ck);if(l)return l;
+  l=titleSeries(t);
+  if(own){const name=String(b.series).trim();
+    if(!name)l=[];else{const n=parseNo(b.seriesNo)||parseNo(''),k=seriesKey(name);l=[{name,key:k,...n},...l.slice(1).filter(x=>x.key!==k)]}}
+  seriesCache.set(ck,l);return l;
 }
 const seriesOf=b=>seriesList(b)[0]?.key||'';
 const seriesName=b=>seriesList(b)[0]?.name||'';
-const seriesNo=b=>seriesList(b)[0]?.from||0;
+const noSort=x=>x&&x.no!==''?x.from:1e6; // books without a number go last
+const seriesNo=b=>noSort(seriesList(b)[0]);
 const wholeNos=x=>{const o=[];for(let n=Math.ceil(x.from);n<=x.to&&o.length<100;n++)if(n>0)o.push(n);return o}; // #2.5 is an extra, never a gap
 /* For each series: the numbers read (in any year, undated, or listened to), and books saved but not read yet. */
 function seriesInfo(){
@@ -567,9 +630,10 @@ function renderShelf(){
 }
 /* tapping a missing book opens the form, ready to look it up; saving adds the series and number to the title */
 let nextGap=null,gapFor=null;
-$('shelf').addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
+for(const id of ['shelf','list','series'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
 function applyGap(){
   gapFor=nextGap;nextGap=null;$('gapnote').hidden=!gapFor;if(!gapFor)return;
+  setSeriesBoxes({name:gapFor.name,no:String(gapFor.n)});serTouched=true;
   $('formtitle').textContent=gapFor.name+' #'+gapFor.n;
   $('gapnote').textContent='Pick the book from the search results, or type its title. It will be saved as #'+gapFor.n+' in '+gapFor.name+'. If you have already read it, change Status to Finished.'+(gapFor.to>gapFor.n?' Numbers '+gapFor.n+' to '+gapFor.to+' are all missing, so add them one at a time.':'');
   $('f-status').value='want';drawStatus();$('f-author').value=gapFor.author;$('f-find').value=gapFor.name+' '+gapFor.author;findBook();
@@ -757,7 +821,7 @@ const groupOf=b=>isRead(b)?yearOf(b):STATUS[b.status];
 function renderList(){renderKey();renderFill();renderNow();
   const q=$('q').value.trim().toLowerCase();
   renderStat(q);
-  const all=[...allReads(),...Object.values(books).filter(b=>!isRead(b))].sort(byDate).filter(b=>!q||[b.title,b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
+  const all=[...allReads(),...Object.values(books).filter(b=>!isRead(b))].sort(byDate).filter(b=>!q||[b.title,...seriesList(b).map(x=>x.name),b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
     $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your journal</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
     return;
@@ -767,17 +831,244 @@ function renderList(){renderKey();renderFill();renderNow();
   if(!years.includes(shelfYear))shelfYear=thisY;
   const other=!q&&statTab!=='read';$('yearbar').hidden=other;
   $('yearbar').innerHTML=q?'<span class="note">Searching all years</span>':years.map(y=>'<button type="button" class="chip'+(y===shelfYear?' on':'')+'" data-y="'+esc(y)+'" aria-pressed="'+(y===shelfYear)+'">'+esc(y)+'</button>').join('');
-  const shown=q?all:other?Object.values(books).filter(b=>statTab==='reading'?isReading(b):b.status===statTab).sort((a,b)=>(b.started||'').localeCompare(a.started||'')||(b.created||0)-(a.created||0)):all.filter(b=>isRead(b)&&yearOf(b)===shelfYear);
+  const found=q?seriesHits(q):{html:'',keys:[]};
+  const shown=q?all.filter(b=>!seriesList(b).some(x=>found.keys.includes(x.key))):other?Object.values(books).filter(b=>statTab==='reading'?isReading(b):b.status===statTab).sort((a,b)=>(b.started||'').localeCompare(a.started||'')||(b.created||0)-(a.created||0)):all.filter(b=>isRead(b)&&yearOf(b)===shelfYear);
   if(!shown.length&&other){$('list').innerHTML='<p class="note">'+{reading:'No book on the go. Open a book and tap <b>Start reading</b>, or add one and set its status to Reading now.',want:'Nothing here yet. Tap <b>Add book</b> and set its status to Want to read.',dnf:'Books you stop partway go here. They are left out of your year counts.'}[statTab]+'</p>';return}
+  if(!shown.length&&found.html){$('list').innerHTML=found.html;return}
   if(!shown.length){$('list').innerHTML='<p class="note">'+(q?'No books match that search.':'No books logged for '+esc(shelfYear)+' yet.')+'</p>';return}
   const groups={};for(const b of shown)(groups[other?STATUS[statTab]:groupOf(b)]??=[]).push(b);
-  $('list').innerHTML=ysort(Object.keys(groups)).map(y=>{
+  $('list').innerHTML=found.html+ysort(Object.keys(groups)).map(y=>{
     const g=groups[y],rated=g.filter(b=>b.rating);
     const avg=rated.length?(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1):null;
     return '<div class="yearhead"><h2>'+esc(y)+'</h2><span>'+g.length+' book'+(g.length>1?'s':'')+(avg?' · avg '+avg+'★':'')+'</span></div>'+
       g.map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · '+esc(shownDate(b))+(b.isReread?' · Reread':'')+(isAudio(b)?' · Audiobook':'')+'</small></div>'+(b.status==='want'?'':stars(b.rating))+'</a>').join('');
   }).join('');
 }
+
+/* ---------- series: pages, search and the boxes on the form ---------- */
+const seriesHash=h=>{try{return decodeURIComponent(h.slice(7))}catch(e){return ''}};
+const seriesHref=k=>'#series-'+encodeURIComponent(k);
+const inSeries=k=>Object.values(books).filter(b=>seriesList(b).some(x=>x.key===k));
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const seriesLinks=b=>{const l=seriesList(b);return l.length?'<p class="serline">'+l.map(x=>'<a href="'+esc(seriesHref(x.key))+'">'+esc(x.name)+(x.no?' #'+esc(x.no):'')+' ›</a>').join('<br>')+'</p>':''};
+/* every series: how many books are here, and how many numbers are missing */
+function allSeries(){
+  const info=seriesInfo(),count={};
+  for(const b of Object.values(books))for(const x of seriesList(b))count[x.key]=(count[x.key]||0)+1;
+  return Object.keys(info).map(k=>({k,name:info[k].name,n:count[k],info:info[k]})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+const missingIn=s=>seriesGaps(s).filter(g=>!g.book);
+const missingCount=s=>missingIn(s).reduce((t,g)=>t+g.to-g.n+1,0);
+const seriesCount=x=>{const m=missingCount(x.info);return plural(x.n,'book')+(m?', '+m+' missing':'')};
+const seriesRow=x=>'<a class="serrow" href="'+esc(seriesHref(x.k))+'"><b>'+esc(x.name)+'</b><small>'+seriesCount(x)+'</small></a>';
+/* the whole series in order, every year together, with dashed boxes for the numbers not here */
+function seriesHTML(k){
+  const info=seriesInfo()[k];if(!info)return '';
+  const rows=inSeries(k).map(b=>({b,x:seriesList(b).find(y=>y.key===k)})).map(({b,x})=>({b,no:x.no,n:noSort(x)}));
+  for(const g of missingIn(info))rows.push({g,no:g.n+(g.to>g.n?'–'+g.to:''),n:g.n});
+  rows.sort((a,c)=>a.n-c.n||(a.b?.date||'').localeCompare(c.b?.date||''));
+  return rows.map(({b,g,no})=>'<div class="inser"><b>'+(no?esc(no):'–')+'</b>'+(g?'<a class="missing" href="#add" data-gap="'+esc(k)+'" data-n="'+g.n+'" data-to="'+g.to+'">'+(g.to>g.n?'Missing. Tap to add one':'Missing. Tap to add it')+'</a>':
+    '<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(!isRead(b)?shownDate(b):b.noReadDate?'read, no date':fmtDate(b.date))+(isAudio(b)?' · Audiobook':'')+'</small></div>'+(b.status==='want'?'':stars(b.rating))+'</a>')+'</div>').join('');
+}
+function seriesHits(q){
+  if(q.length<2)return{html:'',keys:[]};
+  const k=seriesKey(q),hits=allSeries().filter(x=>x.name.toLowerCase().includes(q)||(k&&x.k.includes(k)));
+  const one=hits.length===1?hits[0]:hits.find(x=>x.k===k);
+  if(!hits.length)return{html:'',keys:[]};
+  const rest=hits.filter(x=>x!==one);
+  return{keys:one?[one.k]:[],html:(one?'<div class="yearhead"><h2><a href="'+esc(seriesHref(one.k))+'" style="color:inherit;text-decoration:none">'+esc(one.name)+'</a></h2><span>'+seriesCount(one)+'</span></div>'+seriesHTML(one.k):'')+
+    (rest.length?'<div class="yearhead"><h2>'+(one?'More series':'Series')+'</h2><span>'+rest.length+' found</span></div>'+rest.slice(0,8).map(seriesRow).join('')+(rest.length>8?'<p class="note">Keep typing to narrow these down.</p>':''):'')};
+}
+function renderSeries(k){
+  const list=inSeries(k),back='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>';
+  if(!list.length){$('series').innerHTML=back+'<p>No books are in this series any more. <a href="#sortseries" style="color:inherit">See all my series</a></p>';return}
+  const x=allSeries().find(y=>y.k===k),rated=list.filter(b=>Number(b.rating)&&b.status!=='want'),authors=[...new Set(list.map(b=>b.author).filter(Boolean))],read=list.filter(isRead).length;
+  $('series').innerHTML=back+'<h2 style="font-size:clamp(28px,8vw,40px);margin-top:6px">'+esc(x.name)+'</h2><p class="note" style="font-size:15px">'+(authors.length?esc(authors.slice(0,2).join(', '))+(authors.length>2?' and others':'')+' · ':'')+read+' read'+(list.length>read?' · '+(list.length-read)+' not finished':'')+(missingCount(x.info)?' · '+missingCount(x.info)+' missing':'')+(rated.length?' · avg '+(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1)+'★':'')+'</p>'+
+    seriesHTML(k)+'<div class="actions">'+(list.some(b=>seriesOf(b)===k)?'<button type="button" class="btn quiet" data-editseries="1">Rename or renumber</button>':'')+'<a class="btn quiet linkbox" style="color:inherit" href="#sortseries" data-allseries="1">All my series</a></div>';
+}
+$('series').addEventListener('click',e=>{const k=seriesHash(location.hash.slice(1));
+  if(e.target.closest('[data-allseries]')){serEdit=null;serTab='all'}
+  else if(e.target.closest('[data-editseries]')){startOrder(inSeries(k).filter(b=>seriesOf(b)===k).map(b=>b.id),k);location.hash='sortseries'}});
+
+/* Boxes on the form. They follow the title until someone types in them. */
+let serTouched=false,serAsk=0;
+function setSeriesBoxes(x){serAsk++;$('f-series').value=x?.name||'';$('f-sno').value=x?.no||'';$('f-snote').textContent='';drawSeriesNames()}
+function drawSeriesNames(){$('serieslist').innerHTML=allSeries().map(x=>'<option value="'+esc(x.name)+'">').join('')}
+/* write the boxes to a book: '' only where the title would otherwise put it in a series */
+function putSeries(b,name,no){
+  delete b.seriesNo;
+  if(name){b.series=name;if(no)b.seriesNo=no}
+  else if(titleSeries(b.title).length||b.series==='')b.series='';else delete b.series;
+}
+const seriesFromTitle=()=>{if(!serTouched)setSeriesBoxes(titleSeries($('f-title').value)[0])};
+$('f-title').addEventListener('change',seriesFromTitle);
+for(const id of ['f-series','f-sno'])$(id).addEventListener('input',()=>{serTouched=true;serAsk++;$('f-snote').textContent=''});
+async function seriesForForm(){
+  const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
+  const ask=++serAsk;$('f-snote').textContent='Looking up the series…';
+  const r=await lookupSeries({id:editing||'',title,author:$('f-author').value.trim(),isbn:$('f-isbn').value.trim()});
+  if(ask!==serAsk)return; // the form moved on, or someone typed while it looked
+  if(!r.s){$('f-snote').textContent=r.failed?'The lookup did not work this time. Check your connection, or type the series yourself.':'No series found. If it is in one, type the name and number yourself.';return}
+  $('f-series').value=r.s;$('f-sno').value=r.n;$('f-snote').textContent='Suggested by '+r.src+'. Change it if it is wrong.';
+}
+$('f-slook').onclick=()=>{serTouched=true;seriesForForm()};
+/* runs after a search result has filled in the title */
+$('form').addEventListener('click',e=>{if(!e.target.closest('.hit')||serTouched)return;seriesFromTitle();if(!$('f-series').value)seriesForForm()});
+
+/* ---------- looking a series up ---------- */
+const splitNo=t=>{const x=String(t||'').match(/^(.*?\p{L}.*?)\s+(\d{1,3})(?=\s*(?::|\(|$))/u);return x?{base:x[1].trim(),n:x[2]}:null}; // "He Who Fights with Monsters 3: A LitRPG Adventure"
+/* No internet needed: the same author has books called "Name", "Name 2" and "Name 3", or one of them is already in a series called "Name" */
+function shelfNames(){
+  const at={};
+  for(const b of Object.values(books)){const au=norm(b.author),x=splitNo(b.title),add=(k,name,no)=>{const e=at[au+'|'+k]??={name,ids:new Set(),nos:new Set()};e.ids.add(b.id);if(no)e.nos.add(Number(no))};
+    if(seriesOf(b)){const y=seriesList(b)[0];add(y.key,y.name,y.no)}else if(x)add(seriesKey(x.base),x.base,x.n);else add(seriesKey(cleanTitle(b.title)),cleanTitle(b.title),'')}
+  return at;
+}
+function seriesFromShelf(b,at=shelfNames()){
+  const x=splitNo(b.title),name=x?x.base:cleanTitle(b.title),e=at[norm(b.author)+'|'+seriesKey(name)];
+  if(!e||!norm(b.author)||![...e.ids].some(id=>id!==b.id)||!e.nos.size)return null;
+  if(!x&&e.nos.has(1))return null; // two copies of book one, most likely
+  return{s:e.name,n:x?x.n:'1',src:'your other books'};
+}
+/* library records write "Dune chronicles ; bk. 2" or "Discworld, 12" */
+function looseSeries(t){
+  t=String(t||'').replace(/[\[\]()]/g,' ').replace(/\s+/g,' ').trim();
+  const x=t.match(/^(.+?)[\s,;:.–-]*(?:#|\b(?:book|bk|volume|vol|v|no|number)\b\.?)?\s*(\d{1,3}(?:\.\d+)?)$/i),name=(x?x[1]:t).replace(/[\s,;:.–-]+$/,'');
+  return name?{s:name,n:x?x[2]:''}:null;
+}
+async function lookupSeries(b){
+  const here=titleSeries(b.title)[0]||null;if(here)return{s:here.name,n:here.no,src:'the title'};
+  const mine=seriesFromShelf(b);if(mine)return mine;
+  const t=cleanTitle(b.title),au=String(b.author||''),isbn=String(b.isbn||'').replace(/[^0-9Xx]/g,'');let ok=0,half=null;
+  const tidy=(s,n,src)=>{s=String(s||'').trim();n=parseNo(n)?.no||'';if(!s||seriesKey(s)===seriesKey(au))return null;const r={s,n,src};if(n)return r;half??=r;return null};
+  /* 1. Open Library: its series records, then what is printed on this edition */
+  try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:t,author:au,limit:'5',fields:'title,author_name,series_name,series_position'}));ok++;
+    for(const x of d.docs||[]){if(!sameBook(b,String(x.title||''),(x.author_name||[]).join(' ')))continue;
+      const r=tidy([].concat(x.series_name||[])[0],[].concat(x.series_position||[])[0],'Open Library');if(r)return r}}catch(e){}
+  if(isbn){try{const d=await getJSON('https://openlibrary.org/isbn/'+isbn+'.json');ok++;
+    for(const x of [].concat(d.series||[])){const y=typeof x==='string'?looseSeries(x):null,r=y&&tidy(y.s,y.n,'Open Library');if(r)return r}}catch(e){}}
+  /* 2. Wikidata, which knows many well known series and manga */
+  try{const r=await wikidataSeries(b,t);ok++;const y=r&&tidy(r.s,r.n,'Wikidata');if(y)return y}catch(e){}
+  /* 3. Google Books, where self-published books often carry the series in the title */
+  try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:'intitle:'+t+(au?' inauthor:'+au:''),maxResults:'5',printType:'books'}));ok++;
+    for(const v of d.items||[]){const y=gbItem(v);if(!sameBook(b,y.title,y.author))continue;const x=titleSeries(y.title)[0],r=x&&tidy(x.name,x.no,'Google Books');if(r)return r}}catch(e){}
+  return half||{failed:!ok};
+}
+async function wikidataSeries(b,t){
+  const last=norm(b.author).split(' ').pop();if(!last)return null; // without an author any book of that name would match
+  const q='SELECT ?itemLabel ?seriesLabel ?n ?authorLabel WHERE{SERVICE wikibase:mwapi{bd:serviceParam wikibase:endpoint "www.wikidata.org";wikibase:api "EntitySearch";mwapi:search '+JSON.stringify(t)+';mwapi:language "en".?item wikibase:apiOutputItem mwapi:item.}?item p:P179 ?st.?st ps:P179 ?series.OPTIONAL{?st pq:P1545 ?n}?item wdt:P50 ?author.SERVICE wikibase:label{bd:serviceParam wikibase:language "en,mul"}}LIMIT 20';
+  const d=await getJSON('https://query.wikidata.org/sparql?'+new URLSearchParams({query:q,format:'json'}));
+  const rows=(d.results?.bindings||[]).map(x=>({title:x.itemLabel?.value||'',s:x.seriesLabel?.value||'',n:x.n?.value||'',au:x.authorLabel?.value||''})).filter(x=>norm(x.au).split(' ').includes(last)&&sameBook(b,x.title,x.au)&&!/^Q\d+$/.test(x.s));
+  return rows.find(x=>x.n)||rows[0]||null;
+}
+
+/* ---------- sort my series ---------- */
+/* serFound remembers, on this device, what the lookup said for each book: a suggestion, or 0 for nothing found. Books only change when someone accepts. */
+let serTab='',serEdit=null,serPick=new Set(),serQ='',serEvery=false,serRun=null,serFound=lsGet('rj-series-v1',{});
+const needsSeries=b=>b.series===undefined&&!seriesList(b).length;
+const lone=()=>Object.values(books).filter(needsSeries);
+const byAuthor=(a,b)=>String(a.author||'').localeCompare(String(b.author||''))||seriesOf(a).localeCompare(seriesOf(b))||seriesNo(a)-seriesNo(b)||a.title.localeCompare(b.title,undefined,{numeric:true});
+function renderSeriesBox(){
+  const n=allSeries().length,l=lone().length;$('seriesbox').hidden=!Object.keys(books).length;
+  $('seriestxt').textContent=n+' series in your journal'+(l?', and '+plural(l,'book')+' not in one.':'.');
+}
+function suggestions(){ // what is waiting for a yes or no, one series after another
+  const out=[],at=shelfNames();for(const b of lone()){const f=serFound[b.id]||seriesFromShelf(b,at);if(f&&f.s)out.push({b,f})}
+  return out.sort((x,y)=>seriesKey(x.f.s).localeCompare(seriesKey(y.f.s))||(Number(x.f.n)||1e6)-(Number(y.f.n)||1e6));
+}
+function renderSorter(){
+  if(serEdit){renderOrder();return}
+  const tab=serTab||(Object.keys(books).length&&lone().length?'find':'all');
+  const tabs='<div class="seg" role="group" aria-label="Ways to sort">'+[['find','Suggestions'],['pick','Pick books'],['all','My series']].map(([k,l])=>'<button type="button" data-tab="'+k+'" aria-pressed="'+(k===tab)+'" class="'+(k===tab?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  $('sorter').innerHTML=tabs+(tab==='find'?findHTML():tab==='pick'?pickHTML():allHTML());
+  if(tab==='pick')drawPicks();
+}
+function findHTML(){
+  const sug=suggestions(),todo=lone().filter(b=>serFound[b.id]===undefined),none=lone().filter(b=>serFound[b.id]===0).length;
+  return '<div class="finder">'+(serRun?'<p style="margin:0 0 8px" id="serprog">'+serProg()+'</p><button type="button" class="btn quiet" data-stop="1">Stop</button>':
+    todo.length?'<p style="margin:0 0 8px">'+plural(todo.length,'book')+' '+(todo.length===1?'is':'are')+' not in a series yet. The app can look each one up online and suggest a series. Nothing changes until you say so.</p><button type="button" class="btn main" data-look="1">Look for series</button>':
+    '<p style="margin:0">'+(none?plural(none,'book')+' had no series online. Many are probably standalone. For the rest, use <b>Pick books</b>.':sug.length?'Everything has been looked up.':'Every book here has been sorted.')+'</p>'+(none?'<button type="button" class="linkbtn" data-relook="1">Look those up again</button>':''))+'</div>'+
+    (sug.length>1?'<div class="actions" style="margin-top:12px"><button type="button" class="btn quiet" data-useall="1">Accept all '+sug.length+' suggestions</button></div>':'')+
+    sug.map(({b,f})=>'<div class="sersug" data-id="'+esc(b.id)+'"><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · suggested by '+esc(f.src)+'</small><div class="serin"><input type="text" data-f="s" aria-label="Series" list="serieslist" value="'+esc(f.s)+'"><input type="text" data-f="n" aria-label="Number" inputmode="decimal" placeholder="No." value="'+esc(f.n)+'"></div><div class="actions" style="margin-top:10px"><button type="button" class="btn main" data-use="1">Accept</button><button type="button" class="btn quiet" data-nope="1">Not in a series</button></div></div>').join('');
+}
+function pickHTML(){
+  return '<p class="note" style="margin:12px 0">Tick the books that belong together, then name the series and put them in order.</p><input type="search" id="serq" placeholder="Find by title, author or series" aria-label="Find books to pick" value="'+esc(serQ)+'">'+
+    '<label class="tick" style="margin:10px 0"><input type="checkbox" id="serevery"'+(serEvery?' checked':'')+'><span>Also show books already in a series</span></label><div id="serpicks"></div>'+
+    '<div class="actions formbar"><button type="button" class="btn main" id="sernext" data-next="1"></button><button type="button" class="btn quiet" id="serclear" data-unpick="1">Clear</button></div>';
+}
+function drawPicks(){
+  for(const id of serPick)if(!books[id])serPick.delete(id);
+  const q=serQ.trim().toLowerCase(),list=Object.values(books).filter(b=>serPick.has(b.id)||((serEvery||!seriesList(b).length)&&(!q||[b.title,b.author,seriesName(b)].join(' ').toLowerCase().includes(q)))).sort((a,b)=>serPick.has(b.id)-serPick.has(a.id)||byAuthor(a,b));
+  $('serpicks').innerHTML=list.slice(0,200).map(b=>'<label class="serpick"><input type="checkbox" data-pick="'+esc(b.id)+'"'+(serPick.has(b.id)?' checked':'')+'><span><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+(seriesOf(b)?' · '+esc(seriesName(b)):'')+'</small></span></label>').join('')+(list.length>200?'<p class="note">'+(list.length-200)+' more. Search above to find them.</p>':list.length?'':'<p class="note">No books match.</p>');
+  drawPickCount();
+}
+function drawPickCount(){$('sernext').textContent=serPick.size?'Next, with '+plural(serPick.size,'book'):'Pick some books';$('sernext').disabled=!serPick.size;$('serclear').hidden=!serPick.size}
+function allHTML(){const l=allSeries();return '<p class="note" style="margin:12px 0">'+(l.length?'Tap a series to see it in order.':'No series yet. Use Suggestions or Pick books to start one.')+'</p>'+l.map(seriesRow).join('')}
+/* step two of Pick books: one name for the series, and a number for each place in the order */
+function startOrder(ids,k){
+  const at=shelfNames(),guess=b=>seriesList(b)[0]?.no||splitNo(b.title)?.n||seriesFromShelf(b,at)?.n||'';
+  const list=ids.map(id=>books[id]).filter(Boolean).sort((a,b)=>(parseFloat(guess(a))||1e6)-(parseFloat(guess(b))||1e6)||String(a.date||'').localeCompare(String(b.date||''))||a.title.localeCompare(b.title));
+  const names={};for(const b of list)if(seriesOf(b))(names[seriesOf(b)]??={n:0,name:seriesName(b)}).n++;
+  const none=!k&&!list.some(guess);
+  serEdit={from:k||'',name:Object.values(names).sort((a,b)=>b.n-a.n)[0]?.name||'',msg:'',rows:list.map((b,i)=>({id:b.id,n:none?String(i+1):guess(b)}))};
+}
+function renderOrder(){
+  serEdit.rows=serEdit.rows.filter(x=>books[x.id]);const r=serEdit.rows;
+  $('sorter').innerHTML='<label for="sername" style="margin-top:0">Name of the series</label><input type="text" id="sername" list="serieslist" value="'+esc(serEdit.name)+'"><p class="note">'+(serEdit.from?'To join it to another series, type that series’ name.':'Use the name of a series you already have to add these to it.')+'</p>'+
+    '<p class="note" style="margin-top:14px">Use the arrows to move a book up or down. The numbers stay in place. In-between books can be 2.5, and a box set can be 1-3.</p>'+
+    r.map((x,i)=>{const b=books[x.id];return '<div class="serorder"><input type="text" data-no="'+i+'" inputmode="decimal" placeholder="No." aria-label="Number for '+esc(b.title)+'" value="'+esc(x.n)+'"><div><b>'+esc(b.title)+'</b><button type="button" class="linkbtn" data-out="'+i+'" style="font-size:13px;font-weight:400;color:var(--soft)">Leave out</button></div><div class="mv"><button type="button" data-up="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button type="button" data-down="'+i+'" aria-label="Move down"'+(i<r.length-1?'':' disabled')+'>↓</button></div></div>'}).join('')+
+    '<button type="button" class="linkbtn" data-count="1">Number them 1, 2, 3 in this order</button><p class="note" id="sermsg" role="status">'+esc(serEdit.msg)+'</p>'+
+    '<div class="actions formbar"><button type="button" class="btn main" data-saveorder="1"'+(r.length?'':' disabled')+'>Save series</button><button type="button" class="btn quiet" data-cancel="1">Cancel</button></div>';
+}
+function setSeriesMany(list,msg){ // list of [book, name, number]; '' for a name means not in a series
+  const old=list.map(([b])=>b);
+  saveMany(list.map(([b,name,no])=>{const c={...b,updated:Date.now()};if(name)putSeries(c,name,no);else{c.series='';delete c.seriesNo}return c}));
+  drawSeriesNames();toast(msg,()=>{saveMany(old.filter(b=>books[b.id]).map(b=>({...b,updated:Date.now()})));drawSeriesNames()});
+}
+function saveOrder(){
+  const e=serEdit,name=e.name.trim().replace(/\s+/g,' '),bad=e.rows.findIndex(x=>!parseNo(x.n));
+  if(!name){e.msg='Type a name for the series first.';renderOrder();$('sername').focus();return}
+  if(bad>=0){e.msg='“'+e.rows[bad].n+'” is not a number this can use. Try 3, 2.5, or 1-3 for a box set.';renderOrder();$('sorter').querySelector('[data-no="'+bad+'"]').focus();return}
+  serEdit=null;serPick.clear();serTab='';
+  setSeriesMany(e.rows.map(x=>[books[x.id],name,parseNo(x.n).no]),'Saved '+plural(e.rows.length,'book')+' in '+name);
+  location.hash=seriesHref(seriesKey(name));
+}
+const serProg=()=>'Looking… '+serRun.done+' of '+serRun.all+' checked, '+serRun.found+' found.';
+async function lookSeries(){
+  if(serRun)return;
+  const todo=lone().filter(b=>serFound[b.id]===undefined),run=serRun={done:0,found:0,all:todo.length,stop:false};let failed=0;
+  renderSorter();
+  const step=async()=>{while(todo.length&&!run.stop){const b=todo.shift(),r=await lookupSeries(b);
+    if(r.failed){if(++failed>=5)run.stop=true;continue} // offline: leave the rest for another time
+    failed=0;run.done++;if(r.s)run.found++;serFound[b.id]=r.s?{s:r.s,n:r.n,src:r.src}:0;
+    if($('serprog'))$('serprog').textContent=serProg();if(run.done%10===0)lsSet('rj-series-v1',serFound)}};
+  await Promise.all([step(),step(),step()]);
+  serRun=null;lsSet('rj-series-v1',serFound);
+  if(location.hash==='#sortseries'&&!serEdit)renderSorter();
+  toast(failed>=5?'The lookup stopped because it could not connect. Try again later.':'Checked '+plural(run.done,'book')+' and found '+run.found+' in a series');
+}
+$('sorter').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,box=t.closest('.sersug'),b=box&&books[box.dataset.id];
+  if(d.tab){serTab=d.tab;renderSorter()}
+  else if(d.look)lookSeries();
+  else if(d.stop)serRun.stop=true;
+  else if(d.relook){for(const k in serFound)if(serFound[k]===0)delete serFound[k];lookSeries()}
+  else if(d.use&&b){const f=serFound[b.id]||seriesFromShelf(b),n=parseNo(f.n);if(!f.s.trim()||!n){toast(n?'Type a series name first':'The number should look like 3, 2.5 or 1-3');return}setSeriesMany([[b,f.s.trim(),n.no]],'Added to '+f.s.trim())}
+  else if(d.nope&&b)setSeriesMany([[b,'','']],'Marked as not in a series');
+  else if(d.useall){const l=suggestions().filter(({f})=>f.s.trim()&&parseNo(f.n));setSeriesMany(l.map(({b,f})=>[b,f.s.trim(),parseNo(f.n).no]),'Added '+plural(l.length,'book')+' to their series')}
+  else if(d.next){startOrder([...serPick]);renderSorter();scrollTo(0,0)}
+  else if(d.unpick){serPick.clear();drawPicks()}
+  else if(d.cancel){const k=serEdit.from;serEdit=null;if(k)location.hash=seriesHref(k);else renderSorter()}
+  else if(d.saveorder)saveOrder();
+  else if(d.count){serEdit.rows.forEach((x,i)=>x.n=String(i+1));renderOrder()}
+  else if(d.out){serPick.delete(serEdit.rows[d.out].id);serEdit.rows.splice(d.out,1);renderOrder()}
+  else if(d.up||d.down){const i=+(d.up||d.down),j=d.up?i-1:i+1,r=serEdit.rows;[r[i].id,r[j].id]=[r[j].id,r[i].id];renderOrder();$('sorter').querySelector('[data-'+(d.up?'up':'down')+'="'+j+'"]')?.focus()}});
+$('sorter').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='serq'){serQ=t.value;drawPicks()}
+  else if(t.id==='serevery'){serEvery=t.checked;drawPicks()}
+  else if(d.pick){t.checked?serPick.add(d.pick):serPick.delete(d.pick);drawPickCount()}
+  else if(t.id==='sername')serEdit.name=t.value;
+  else if(d.no)serEdit.rows[d.no].n=t.value;
+  else if(d.f){const id=t.closest('.sersug').dataset.id;serFound[id]={...(serFound[id]||seriesFromShelf(books[id])),[d.f]:t.value}}});
 
 /* ---------- yearly goal ---------- */
 const goalOf=y=>Number((prefs.goals||{})[y])||0;
@@ -803,7 +1094,7 @@ $('goals').addEventListener('click',e=>{const d=e.target.closest('button')?.data
   if(d.gedit){goalEdit=d.gedit;renderGoals();$('goal-'+d.gedit).focus()}else if(d.gcancel){goalEdit=null;renderGoals()}else if(d.gclear)setGoal(d.gclear,0)});
 
 function renderYears(){
-  renderGoals();
+  renderGoals();renderSeriesBox();
   const all=allReads();
   if(!all.length){$('years').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>Once you have logged a few books, this page compares your years: how many you read, how you rated them, and pages turned.</p>';return}
   const by={};for(const b of all)if(!b.noReadDate)(by[yearOf(b)]??=[]).push(b);
@@ -829,7 +1120,7 @@ function renderYears(){
 
 function renderBook(id){
   const b=books[id];if(!b)return;statTab=statusOf(b);if(isRead(b))shelfYear=yearOf(b);const reads=readsOf(b);
-  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
+  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
@@ -875,6 +1166,8 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
+  if(h.startsWith('series-'))renderSeries(seriesHash(h));
+  if(h==='sortseries'&&!$('sorter').contains(document.activeElement?.closest?.('input')))renderSorter(); // not while someone is typing
 }
 
 /* ---------- form ---------- */
@@ -915,18 +1208,21 @@ function drawStatus(){const v=$('f-status').value;
   (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want';
   $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
 $('f-status').onchange=()=>{if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
-function resetForm(){genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();applyGap()}
-function fillForm(b){gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
+function resetForm(){genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
+function fillForm(b){gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
-  let title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
-  if(gapFor&&!editing&&!/#\s*\d/.test(title))title+=' ('+gapFor.name+', #'+gapFor.n+')';
+  const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
+  const sname=$('f-series').value.trim().replace(/\s+/g,' '),sno=parseNo($('f-sno').value);
+  if(!sno){$('f-snote').textContent='The number should look like 3, 2.5, or 1-3 for a box set.';$('f-sno').focus();return}
+  if(!sname&&sno.no){$('f-snote').textContent='Type the name of the series too, or clear the number.';$('f-series').focus();return}
   const old=editing&&books[editing];
   const status=$('f-status').value,dated=status==='read'||status==='dnf',start=$('f-start').value;
   const again=!!old&&isRead(old)&&status==='reading'&&$('f-again').checked; // a finished book being read again keeps its place in its year
   const keepNoDate=!!(old&&old.noReadDate&&!$('f-date').value);
   const keepYear=!!(old&&!old.noReadDate&&yearOnly(old.date)&&!$('f-date').value);
   const b={...(old||{}),id:old?old.id:newId(),title,author:$('f-author').value.trim(),date:!dated?(old&&old.date)||'':keepNoDate||keepYear?old.date:($('f-date').value||today()),pages:Number($('f-pages').value)||0,isbn:$('f-isbn').value.trim(),genre:$('f-genre').value,format,tags:[...tagSel],warnings:[...warnSel],coverUrl,rating,thoughts:$('f-thoughts').value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
+  putSeries(b,sname,sno.no);
   if(again){b.again=start||today()}else{if(status==='read')delete b.status;else b.status=status;if(start&&status!=='want')b.started=start;else if(status!=='want')delete b.started}
   if(old&&isRead(old)&&status==='reading'&&!again){b.date='';delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
   if(dated&&old&&old.noReadDate&&!keepNoDate){b.added=addedOf(old);delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
