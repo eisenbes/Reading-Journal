@@ -15,8 +15,11 @@ create table if not exists public.profiles (
   user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
   tags jsonb not null default '[]',
   warnings jsonb not null default '[]',
-  genres jsonb not null default '[]'
+  genres jsonb not null default '[]',
+  goals jsonb not null default '{}'
 );
+-- v11: yearly goals, for databases made before it
+alter table public.profiles add column if not exists goals jsonb not null default '{}';
 alter table public.profiles enable row level security;
 create policy "own profile" on public.profiles for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

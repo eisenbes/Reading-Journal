@@ -27,3 +27,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v8 | "Fill in ISBNs and covers" box on the Shelf page finds missing ISBNs, covers and page counts by title and author |
 | v9 | The shelf is a bookcase that grows a shelf at a time through the year; series lie flat together; ‹ › to flip between years; Library of every year on the Years page |
 | v10 | Backup file you can download and restore, password reset by email, loads any number of books; bookcase on the Shelf page only, with rating and thoughts higher on the form; "Date my books" gives undated books a year |
+| v11 | Want to read, Reading now and Did not finish; rereads; quarter-star ratings; yearly goal; series pile together with dashed outlines for missing books; every bookcase of two or more shelves has a top |
