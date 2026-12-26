@@ -32,3 +32,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v13 | "Find a copy" on books you want to read: links to search libraries (Libby, OverDrive, WorldCat), independent bookstores and the larger chains |
 | v14 | "Date my books": quick buttons near the top for books without a date |
 | v15 | Every book has its own Series and Number; searching for a series shows all of it in order with the missing numbers; "Sort my series" suggests series online, or lets you pick books and number them together |
+| v16 | "Tidy up" page for dates, ISBNs and covers, genres and series, each with a count; the Shelf page keeps one slim line that you can hide |
