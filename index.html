@@ -146,6 +146,8 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .btn.danger{border-color:var(--acc);color:var(--acc)}
 .rate{display:flex;gap:4px}
 .rate button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:var(--line);padding:0}
+.tick{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.tick input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
 .raterow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .step{display:flex;align-items:center;gap:4px}
 .step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:22px;line-height:1}
@@ -249,6 +251,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div><label for="f-status">Status</label><select id="f-status"><option value="read">Finished</option><option value="reading">Reading now</option><option value="want">Want to read</option><option value="dnf">Did not finish</option></select></div>
         <div id="slot1"><div id="w-date"><label for="f-date" id="l-date">Finished on</label><input type="date" id="f-date"><p class="note" id="f-dnote" hidden></p></div></div>
       </div>
+      <label id="w-again" class="tick" hidden><input type="checkbox" id="f-again" checked><span>I finished this before and am rereading it. Untick if it was marked finished by mistake.</span></label>
       <div id="w-rate"><label id="ratelbl">Your rating</label>
       <div class="raterow"><div class="rate" id="rate" role="group" aria-labelledby="ratelbl"></div><div class="step"><button type="button" id="rminus" aria-label="A quarter star less">−</button><output id="rval"></output><button type="button" id="rplus" aria-label="A quarter star more">+</button></div></div><p class="note" id="ratenote">Tap a star, then − or + for quarter stars.</p></div>
       <label for="f-thoughts">Thoughts</label>
@@ -374,7 +377,7 @@ const allReads=()=>Object.values(books).flatMap(readsOf);
 const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0);
 /* the day a book was added on Goodreads; undated imports made before v10 kept it in `date` */
 const addedOf=b=>b.added??(b.noReadDate?b.date||'':'');
-const shownDate=b=>b.status==='want'?'want to read':b.status==='reading'?'reading'+(b.started?' since '+fmtDate(b.started):' now'):b.status==='dnf'?'stopped '+fmtDate(b.date):b.noReadDate?'no read date':fmtDate(b.date);
+const shownDate=b=>b.status==='want'?'want to read':b.status==='reading'?'reading'+(b.started?' since '+fmtDate(b.started):' now'):b.status==='dnf'?'stopped '+fmtDate(b.date):b.noReadDate?(b.addedLater?'added after reading, no date':'no read date'):fmtDate(b.date);
 const GENRES=[['Literary fiction','#3a3f9e'],['Mystery & thriller','#d7263d'],['Sci-fi & fantasy','#7b3fc4'],['LitRPG & progression','#f26b1d'],['Romance','#e0609b'],['Historical fiction','#b5651d'],['Horror','#2b2b2b'],['Biography & memoir','#e0a400'],['History','#7a5c3a'],['Science & nature','#16867a'],['Self-help & business','#2f6fd6'],['Poetry & classics','#5c7c2e'],
  ['Urban fantasy','#4338ca'],['Young adult','#00a3c4'],['Contemporary fiction','#a0527a'],['Graphic novels & manga','#4b5563'],['Humor','#9e9d24'],['True crime','#7f1d1d'],['Politics & society','#1e40af'],['Religion & spirituality','#5b4b8a'],['Health & wellness','#2e7d32'],['Travel & adventure','#0284c7'],['Cooking & food','#c2410c'],["Children's",'#14b8a6']];
 const LEGACY={'Other':'#6b6f86'};
@@ -637,6 +640,7 @@ $('fillbtn').onclick=fillGenres;
 
 /* ---------- date my books: give undated books a year, one tap each ---------- */
 let dateCur=null,dateAll=false,dateOff=new Set(),dateLater=new Set(),dateLast=null; // book shown, whole series chosen, books left out of it, books put off for now, last answer (for Undo)
+/* `addedLater`: read before it was added here, date unknown. It counts as read in its series but in no year. `dateSkip`: do not ask about this book again. */
 const undated=()=>Object.values(books).filter(b=>isRead(b)&&b.noReadDate&&!b.dateSkip);
 function dateQueue(){ // big series first, kept together and in order, then everything else by author
   const size={};for(const b of Object.values(books)){const k=seriesOf(b);if(k)size[k]=(size[k]||0)+1}
@@ -651,12 +655,12 @@ function dateHints(b){ // books already dated, from the same series or else the 
   return['Same author, already dated',au?dated.filter(x=>norm(x.author)===au).sort((x,y)=>y.date.localeCompare(x.date)):[]];
 }
 function renderDates(){
-  const queue=dateQueue(),skipped=Object.values(books).filter(b=>isRead(b)&&b.noReadDate&&b.dateSkip).length;
+  const queue=dateQueue(),skipped=Object.values(books).filter(b=>isRead(b)&&b.noReadDate&&b.dateSkip&&!b.addedLater).length;
   if(!books[dateCur]||!books[dateCur].noReadDate)dateCur=null;
   if(!dateCur&&queue.length){dateCur=queue[0].id;dateAll=false;dateOff.clear()}
   const b=books[dateCur];
   const last=dateLast?'<p class="datelast" role="status"><span>'+esc(dateLast.msg)+'</span><button type="button" class="linkbtn" data-undo="1">Undo</button></p>':'';
-  if(!b){$('dates').innerHTML=last+'<p>'+(skipped?'That is all of them, apart from '+countBooks(skipped)+' you did not remember.':'Every book in your journal has a date.')+'</p><div class="actions">'+(skipped?'<button type="button" class="btn quiet" data-again="1">Go through those again</button>':'')+'<a class="btn main linkbox" href="#years">See my years</a></div>';return}
+  if(!b){$('dates').innerHTML=last+'<p>'+(skipped?'That is all of them, apart from '+countBooks(skipped)+' you did not remember.':'Every book in your journal has a date, or a note that you read it before adding it.')+'</p><div class="actions">'+(skipped?'<button type="button" class="btn quiet" data-again="1">Go through those again</button>':'')+'<a class="btn main linkbox" href="#years">See my years</a></div>';return}
   const added=addedOf(b),same=added?Object.values(books).filter(x=>addedOf(x)===added).length:0;
   const gr=(b.id.match(/(?:^|-)gr-(\d+)$/)||[])[1],group=dateGroup(b),[hintName,hints]=dateHints(b),now=new Date().getFullYear();
   $('dates').innerHTML='<p class="note" style="margin:4px 0 12px">'+countBooks(queue.length)+' left. Stop any time, your answers are saved as you go.</p>'+last+
@@ -667,7 +671,7 @@ function renderDates(){
       (dateAll?'<fieldset class="datepick"><legend>'+esc(seriesName(b))+': untick any you read in a different year</legend>'+group.map(x=>'<label><input type="checkbox" data-in="'+esc(x.id)+'"'+(dateOff.has(x.id)?'':' checked')+'>'+esc(x.title.replace(/\s*\([^)]*#\s*([\d.]+)\)\s*$/,' (#$1)'))+'</label>').join('')+'</fieldset>':''):'')+
     '<h3 style="font-size:22px;margin:18px 0 8px">What year did you finish '+(dateAll?'them':'it')+'?</h3><div class="yeargrid">'+Array.from({length:16},(_,i)=>'<button type="button" class="btn quiet" data-year="'+(now-i)+'">'+(now-i)+'</button>').join('')+'</div>'+
     '<form class="tagadd" id="yearform"><input type="number" id="otheryear" inputmode="numeric" min="1900" max="'+now+'" placeholder="An earlier year" aria-label="An earlier year" required><button class="btn quiet" type="submit">Use year</button></form>'+
-    '<div class="actions"><button type="button" class="btn quiet" data-forget="1">Don’t remember</button><button type="button" class="btn quiet" data-later="1">Skip for now</button></div>';
+    '<div class="actions"><button type="button" class="btn quiet" data-before="1">Added after reading, no date</button><button type="button" class="btn quiet" data-forget="1">Don’t remember</button><button type="button" class="btn quiet" data-later="1">Skip for now</button></div><p class="note"><b>Added after reading, no date</b> keeps the book out of every year, but it still counts as read in its series.</p>';
 }
 const dateTargets=()=>{const b=books[dateCur];return !b?[]:dateAll?dateGroup(b).filter(x=>!dateOff.has(x.id)):[b]};
 function saveMany(list){dropToast();for(const b of list){books[b.id]=b;pending[b.id]='set'}cache();render();pushAll()}
@@ -677,14 +681,15 @@ function dateDone(change,msg){
   dateLast={msg:(old.length===1?'“'+(cleanTitle(old[0].title)||old[0].title)+'”':countBooks(old.length))+' '+msg,undo(){dateCur=at;dateAll=all;saveMany(old.map(b=>({...b,updated:Date.now()})))}};
   saveMany(old.map(b=>({...change(b),updated:Date.now()})));scrollTo(0,0);
 }
-const setYear=y=>dateDone(b=>{const c={...b,added:addedOf(b),date:String(y)};delete c.noReadDate;delete c.dateSkip;return c},'filed under '+y);
+const setYear=y=>dateDone(b=>{const c={...b,added:addedOf(b),date:String(y)};delete c.noReadDate;delete c.dateSkip;delete c.addedLater;return c},'filed under '+y);
 $('dates').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.undo){const u=dateLast;dateLast=null;u.undo()}
   else if(d.year)setYear(d.year);
   else if(d.all){dateAll=d.all==='1';renderDates()}
+  else if(d.before)dateDone(b=>({...b,dateSkip:true,addedLater:true}),'marked as added after reading, no date');
   else if(d.forget)dateDone(b=>({...b,dateSkip:true}),'left under No date');
   else if(d.later){for(const b of dateTargets())dateLater.add(b.id);dateCur=null;renderDates();scrollTo(0,0)}
-  else if(d.again){dateLater.clear();saveMany(Object.values(books).filter(b=>b.noReadDate&&b.dateSkip).map(b=>{const c={...b,updated:Date.now()};delete c.dateSkip;return c}))}});
+  else if(d.again){dateLater.clear();saveMany(Object.values(books).filter(b=>b.noReadDate&&b.dateSkip&&!b.addedLater).map(b=>{const c={...b,updated:Date.now()};delete c.dateSkip;return c}))}});
 $('dates').addEventListener('change',e=>{const id=e.target.dataset.in;if(id)e.target.checked?dateOff.delete(id):dateOff.add(id)});
 $('dates').addEventListener('submit',e=>{e.preventDefault();setYear(Number($('otheryear').value))});
 
@@ -827,7 +832,7 @@ function renderBook(id){
   $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
-    (isRead(b)&&b.noReadDate?'<p class="note">Goodreads had no read date for this book, so it is not counted in any year.'+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
+    (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
     '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>';
   if(b.thoughts)$('book').querySelector('.thoughts').textContent=b.thoughts;
   if($('setyear'))$('setyear').onclick=()=>{dateCur=id;dateAll=false;dateOff.clear()};
@@ -907,22 +912,24 @@ const nudge=d=>{rating=Math.min(5,Math.max(0,rating+d));drawRate()};
 $('rminus').onclick=()=>nudge(-.25);$('rplus').onclick=()=>nudge(.25);
 function drawStatus(){const v=$('f-status').value;
   $('w-date').hidden=v==='want'||v==='reading';$('l-date').textContent=v==='dnf'?'Stopped on':'Finished on';
-  (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want'}
+  (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want';
+  $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
 $('f-status').onchange=()=>{if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
 function resetForm(){genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();applyGap()}
-function fillForm(b){gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
+function fillForm(b){gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate()}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   let title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
   if(gapFor&&!editing&&!/#\s*\d/.test(title))title+=' ('+gapFor.name+', #'+gapFor.n+')';
   const old=editing&&books[editing];
   const status=$('f-status').value,dated=status==='read'||status==='dnf',start=$('f-start').value;
-  const again=!!old&&isRead(old)&&status==='reading'; // a finished book being read again keeps its place in its year
+  const again=!!old&&isRead(old)&&status==='reading'&&$('f-again').checked; // a finished book being read again keeps its place in its year
   const keepNoDate=!!(old&&old.noReadDate&&!$('f-date').value);
   const keepYear=!!(old&&!old.noReadDate&&yearOnly(old.date)&&!$('f-date').value);
   const b={...(old||{}),id:old?old.id:newId(),title,author:$('f-author').value.trim(),date:!dated?(old&&old.date)||'':keepNoDate||keepYear?old.date:($('f-date').value||today()),pages:Number($('f-pages').value)||0,isbn:$('f-isbn').value.trim(),genre:$('f-genre').value,format,tags:[...tagSel],warnings:[...warnSel],coverUrl,rating,thoughts:$('f-thoughts').value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
   if(again){b.again=start||today()}else{if(status==='read')delete b.status;else b.status=status;if(start&&status!=='want')b.started=start;else if(status!=='want')delete b.started}
-  if(dated&&old&&old.noReadDate&&!keepNoDate){b.added=addedOf(old);delete b.noReadDate;delete b.dateSkip}
+  if(old&&isRead(old)&&status==='reading'&&!again){b.date='';delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
+  if(dated&&old&&old.noReadDate&&!keepNoDate){b.added=addedOf(old);delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
   saveBook(b);editing=null;location.hash='book-'+b.id;
 });
 $('cancel').onclick=()=>{const id=editing;editing=null;location.hash=id?'book-'+id:'shelf'};
