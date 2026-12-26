@@ -29,3 +29,6 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v10 | Backup file you can download and restore, password reset by email, loads any number of books; bookcase on the Shelf page only, with rating and thoughts higher on the form; "Date my books" gives undated books a year |
 | v11 | Want to read, Reading now and Did not finish; rereads; quarter-star ratings; yearly goal; series pile together with dashed outlines for missing books; every bookcase of two or more shelves has a top |
 | v12 | Spines are as thick as the book is long: a 100-page book is thin, a 1,000-page book is clearly thicker, standing or lying in a series pile. On a computer, pointing at a book shows its cover |
+| v13 | "Find a copy" on books you want to read: links to search libraries (Libby, OverDrive, WorldCat), independent bookstores and the larger chains |
+| v14 | "Date my books": quick buttons near the top for books without a date |
+| v15 | Every book has its own Series and Number; searching for a series shows all of it in order with the missing numbers; "Sort my series" suggests series online, or lets you pick books and number them together |
