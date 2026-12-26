@@ -937,30 +937,43 @@ function looseSeries(t){
   const x=t.match(/^(.+?)[\s,;:.–-]*(?:#|\b(?:book|bk|volume|vol|v|no|number)\b\.?)?\s*(\d{1,3}(?:\.\d+)?)$/i),name=(x?x[1]:t).replace(/[\s,;:.–-]+$/,'');
   return name?{s:name,n:x?x[2]:''}:null;
 }
+/* How surely a search result is this very book: "Dune Messiah" and "Dune: House Corrino" both turn up for "Dune", but only "Dune" is a 3 */
+function closeness(b,title,author){
+  const last=norm(b.author).split(' ').pop();if(last&&!norm(author).split(' ').includes(last))return 0;
+  const mine=[norm(b.title),norm(cleanTitle(b.title))],parts=String(title||'').split(':').map(norm);if(!mine[1])return 0;
+  const n=mine.includes(norm(title))?3:parts.length>1&&mine.includes(parts[parts.length-1])?2:mine.includes(parts[0])?1:0;
+  return n&&n+(norm(b.author)===norm(author)?.5:0);
+}
+const closest=(b,rows)=>rows.map(x=>({...x,c:closeness(b,x.title,x.author)})).filter(x=>x.c).sort((x,y)=>y.c-x.c);
 async function lookupSeries(b){
   const here=titleSeries(b.title)[0]||null;if(here)return{s:here.name,n:here.no,src:'the title'};
   const mine=seriesFromShelf(b);if(mine)return mine;
   const t=cleanTitle(b.title),au=String(b.author||''),isbn=String(b.isbn||'').replace(/[^0-9Xx]/g,'');let ok=0,half=null;
   const tidy=(s,n,src)=>{s=String(s||'').trim();n=parseNo(n)?.no||'';if(!s||seriesKey(s)===seriesKey(au))return null;const r={s,n,src};if(n)return r;half??=r;return null};
   /* 1. Open Library: its series records, then what is printed on this edition */
-  try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:t,author:au,limit:'5',fields:'title,author_name,series_name,series_position'}));ok++;
-    for(const x of d.docs||[]){if(!sameBook(b,String(x.title||''),(x.author_name||[]).join(' ')))continue;
-      const r=tidy([].concat(x.series_name||[])[0],[].concat(x.series_position||[])[0],'Open Library');if(r)return r}}catch(e){}
+  let numbered=null;
+  try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:t,author:au,limit:'10',fields:'title,author_name,series_name,series_position'}));ok++;
+    const rows=(d.docs||[]).map(x=>({title:String(x.title||''),author:(x.author_name||[]).join(' '),s:[].concat(x.series_name||[])[0],n:[].concat(x.series_position||[])[0]}));
+    for(const x of closest(b,rows)){const r=tidy(x.s,x.n,'Open Library');if(r)return r}
+    // no series on record, but the same author also wrote "Name 2" and "Name 3"
+    const own=splitNo(b.title),base=seriesKey(own?.base||t),last=norm(au).split(' ').pop();
+    if(last&&rows.some(x=>{const y=splitNo(x.title);return y&&y.n!==own?.n&&seriesKey(y.base)===base&&norm(x.author).split(' ').includes(last)}))numbered={s:own?.base||t,n:own?.n||'1',src:'Open Library'}}catch(e){}
   if(isbn){try{const d=await getJSON('https://openlibrary.org/isbn/'+isbn+'.json');ok++;
     for(const x of [].concat(d.series||[])){const y=typeof x==='string'?looseSeries(x):null,r=y&&tidy(y.s,y.n,'Open Library');if(r)return r}}catch(e){}}
   /* 2. Wikidata, which knows many well known series and manga */
   try{const r=await wikidataSeries(b,t);ok++;const y=r&&tidy(r.s,r.n,'Wikidata');if(y)return y}catch(e){}
+  if(numbered)return numbered;
   /* 3. Google Books, where self-published books often carry the series in the title */
   try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:'intitle:'+t+(au?' inauthor:'+au:''),maxResults:'5',printType:'books'}));ok++;
-    for(const v of d.items||[]){const y=gbItem(v);if(!sameBook(b,y.title,y.author))continue;const x=titleSeries(y.title)[0],r=x&&tidy(x.name,x.no,'Google Books');if(r)return r}}catch(e){}
+    for(const v of d.items||[]){const y=gbItem(v);if(!closeness(b,y.title,y.author))continue;const x=titleSeries(y.title)[0],r=x&&tidy(x.name,x.no,'Google Books');if(r)return r}}catch(e){}
   return half||{failed:!ok};
 }
 async function wikidataSeries(b,t){
-  const last=norm(b.author).split(' ').pop();if(!last)return null; // without an author any book of that name would match
+  if(!norm(b.author))return null; // without an author any book of that name would match
   const q='SELECT ?itemLabel ?seriesLabel ?n ?authorLabel WHERE{SERVICE wikibase:mwapi{bd:serviceParam wikibase:endpoint "www.wikidata.org";wikibase:api "EntitySearch";mwapi:search '+JSON.stringify(t)+';mwapi:language "en".?item wikibase:apiOutputItem mwapi:item.}?item p:P179 ?st.?st ps:P179 ?series.OPTIONAL{?st pq:P1545 ?n}?item wdt:P50 ?author.SERVICE wikibase:label{bd:serviceParam wikibase:language "en,mul"}}LIMIT 20';
   const d=await getJSON('https://query.wikidata.org/sparql?'+new URLSearchParams({query:q,format:'json'}));
-  const rows=(d.results?.bindings||[]).map(x=>({title:x.itemLabel?.value||'',s:x.seriesLabel?.value||'',n:x.n?.value||'',au:x.authorLabel?.value||''})).filter(x=>norm(x.au).split(' ').includes(last)&&sameBook(b,x.title,x.au)&&!/^Q\d+$/.test(x.s));
-  return rows.find(x=>x.n)||rows[0]||null;
+  const rows=(d.results?.bindings||[]).map(x=>({title:x.itemLabel?.value||'',s:x.seriesLabel?.value||'',n:x.n?.value||'',author:x.authorLabel?.value||''})).filter(x=>x.s&&!/^Q\d+$/.test(x.s));
+  const l=closest(b,rows);return l.find(x=>x.n&&x.c===l[0].c)||l[0]||null;
 }
 
 /* ---------- sort my series ---------- */
