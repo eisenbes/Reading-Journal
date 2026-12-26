@@ -202,6 +202,13 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .datepick input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .yeargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .yeargrid .btn{padding:10px 4px}
+.toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6}
+.onform .toast{bottom:160px}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.sync{font-size:12px;color:#c9c8ec;white-space:nowrap}
 .serline{margin:0 0 10px}.serline a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:36px}
 .serrow{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:10px;padding:10px 14px;margin:8px 0;min-height:52px;color:inherit;text-decoration:none}
 .serrow small{color:var(--soft);flex:none}
@@ -220,13 +227,7 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .serorder .mv{display:flex}
 .serorder .mv button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1}
 .serorder .mv button:disabled{opacity:.25}
-.toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6}
-.onform .toast,.onsort .toast{bottom:160px}
-.toast.on{display:flex}
-.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px}
-details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
-summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
-.sync{font-size:12px;color:#c9c8ec;white-space:nowrap}
+.onsort .toast{bottom:160px}
 @media(prefers-reduced-motion:no-preference){.spine{transition:height .3s}}
 </style>
 </head>
