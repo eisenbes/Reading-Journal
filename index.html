@@ -209,6 +209,7 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .sync{font-size:12px;color:#c9c8ec;white-space:nowrap}
+.searching #datebox,.searching #fillbox,.searching #isbnbox{display:none}
 .serline{margin:0 0 10px}.serline a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:36px}
 .serrow{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:10px;padding:10px 14px;margin:8px 0;min-height:52px;color:inherit;text-decoration:none}
 .serrow small{color:var(--soft);flex:none}
@@ -822,6 +823,7 @@ const groupOf=b=>isRead(b)?yearOf(b):STATUS[b.status];
 function renderList(){renderKey();renderFill();renderNow();
   const q=$('q').value.trim().toLowerCase();
   renderStat(q);
+  document.body.classList.toggle('searching',!!q); // results come first while searching
   const all=[...allReads(),...Object.values(books).filter(b=>!isRead(b))].sort(byDate).filter(b=>!q||[b.title,...seriesList(b).map(x=>x.name),b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
     $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your journal</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
@@ -973,7 +975,7 @@ async function wikidataSeries(b,t){
   const q='SELECT ?itemLabel ?seriesLabel ?n ?authorLabel WHERE{SERVICE wikibase:mwapi{bd:serviceParam wikibase:endpoint "www.wikidata.org";wikibase:api "EntitySearch";mwapi:search '+JSON.stringify(t)+';mwapi:language "en".?item wikibase:apiOutputItem mwapi:item.}?item p:P179 ?st.?st ps:P179 ?series.OPTIONAL{?st pq:P1545 ?n}?item wdt:P50 ?author.SERVICE wikibase:label{bd:serviceParam wikibase:language "en,mul"}}LIMIT 20';
   const d=await getJSON('https://query.wikidata.org/sparql?'+new URLSearchParams({query:q,format:'json'}));
   const rows=(d.results?.bindings||[]).map(x=>({title:x.itemLabel?.value||'',s:x.seriesLabel?.value||'',n:x.n?.value||'',author:x.authorLabel?.value||''})).filter(x=>x.s&&!/^Q\d+$/.test(x.s));
-  const l=closest(b,rows);return l.find(x=>x.n&&x.c===l[0].c)||l[0]||null;
+  const l=closest(b,rows);return l.find(x=>x.n)||null; // without a number it is often a publisher's line, not a story
 }
 
 /* ---------- sort my series ---------- */
