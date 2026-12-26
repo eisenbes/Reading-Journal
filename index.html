@@ -65,13 +65,18 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .case .bk{flex:none;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;padding:5px 0;font-size:11px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.12)}
 .case .bk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%}
 .case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
-.case .flat{display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.case .flat{flex:none;display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
 .case .flat span{overflow:hidden;text-overflow:ellipsis}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
 .case.mini .gap{border:4px dashed #a39a90}
 .gapkey{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#c9c8ec}
 .gapkey i{flex:none;width:20px;height:12px;border:1.5px dashed rgba(255,255,255,.6);border-radius:2px}
+.peek{position:fixed;z-index:50;width:160px;pointer-events:none;background:var(--card);color:var(--ink);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.3}
+.peek .cov{position:relative;height:216px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:#fff;font-weight:600}
+.peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card)}
+.peek b,.peek small{display:block;overflow-wrap:anywhere}
+.peek b{margin-top:6px}.peek small{color:var(--soft);font-size:12px}
 .case .empty{position:absolute;left:0;right:0;text-align:center;color:#c9c8ec;font-size:14px;padding:0 12px}
 .case.mini .bk span,.case.mini .flat span{visibility:hidden}
 .library{display:grid;align-items:end;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin:10px 0 6px}
@@ -505,6 +510,17 @@ function seriesGaps(s){
   return out;
 }
 const PILE=8; // most books in one lying stack
+/* thickness follows page count but not in proportion: 100 pages is as thin as a readable title allows, 1,000 is about 2.5 times that */
+const thick=(b,thin,big,none)=>{const p=Number(b.pages)||0;return p?Math.round(thin+(Math.min(Math.max(p,100),1400)-100)/900*(big-thin)):none};
+const spineW=b=>thick(b,17,42,24);
+const flatH=x=>x.gap?15:thick(x.b,13,25,17);
+function piles(bs){
+  // split a series into as few stacks as fit the shelf, then even them out so the last one isn't a lone book
+  const cut=max=>{const out=[[]];let h=0;for(const x of bs){const t=flatH(x),last=out[out.length-1];if(last.length&&(last.length>=PILE||h+t>max)){out.push([x]);h=t}else{last.push(x);h+=t}}return out};
+  const best=cut(SH-6);let even=best;
+  for(let m=SH-7;m>30;m--){const c=cut(m);if(c.length>best.length)break;even=c}
+  return even;
+}
 function caseItems(list){
   // list is oldest first; books from one series sit together where the first one landed
   const out=[],grp={},info=seriesInfo();
@@ -518,16 +534,15 @@ function caseItems(list){
       const here=new Set(it.books.flatMap(b=>seriesList(b).filter(x=>x.key===it.k).flatMap(wholeNos))),s=info[it.k];
       if(s)for(const g of seriesGaps(s))if(here.has(g.below)||here.has(g.above))bs.push({gap:{...g,k:it.k,name:s.name},n:g.n})}
     bs.sort((a,c)=>a.n-c.n||(a.b?.date||'').localeCompare(c.b?.date||''));
-    if(bs.length>=3){for(let i=0;i<bs.length;i+=PILE)items.push({flat:bs.slice(i,i+PILE)})}
+    if(bs.length>=3){for(const flat of piles(bs))items.push({flat})}
     else for(const x of bs)items.push(x)}
   return items;
 }
 const gapNo=g=>'#'+g.n+(g.to>g.n?'–'+g.to:'');
 function gapHTML(g,cls,style){
   const t=g.book?g.name+' '+gapNo(g)+', not read yet: '+cleanTitle(g.book.title):'Missing: '+g.name+' '+gapNo(g);
-  return '<a class="'+cls+' gap" href="'+(g.book?'#book-'+esc(g.book.id):'#add')+'"'+(g.book?'':' data-gap="'+esc(g.k)+'" data-n="'+g.n+'" data-to="'+g.to+'"')+' title="'+esc(t)+'" aria-label="'+esc(t)+'" style="'+style+'"><span>'+gapNo(g)+(g.book&&cls==='flat'?' '+esc(cleanTitle(g.book.title)):'')+'</span></a>';
+  return '<a class="'+cls+' gap" href="'+(g.book?'#book-'+esc(g.book.id):'#add')+'"'+(g.book?'':' data-gap="'+esc(g.k)+'" data-n="'+g.n+'" data-to="'+g.to+'" title="'+esc(t)+'"')+' aria-label="'+esc(t)+'" style="'+style+'"><span>'+gapNo(g)+(g.book&&cls==='flat'?' '+esc(cleanTitle(g.book.title)):'')+'</span></a>';
 }
-const spineW=b=>{const p=Number(b.pages)||0;return p?Math.round(17+Math.min(p,900)/900*15):22};
 const spineH=b=>Math.min(SH-6,74+(Number(b.rating)||2.5)*9);
 const flatW=b=>{const p=Number(b.pages)||0;return 84+(p?Math.min(p,900)/900*16:6)};
 function caseHTML(list,W,mini){
@@ -538,8 +553,8 @@ function caseHTML(list,W,mini){
     shelves[shelves.length-1].push(it);used+=w+2}
   const n=shelves.length,framed=n>=2,grand=n>=4;
   const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
-  const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
-  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
+  const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
+  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+flatW(b)+'px;height:'+flatH({b})+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
   let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
   if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div><div class="crown"></div>'+(grand?'<div class="plinth"></div>':'');
   shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
@@ -551,6 +566,7 @@ function caseHTML(list,W,mini){
 }
 function caseYears(){const ys=ysort([...new Set(allReads().filter(b=>!isAudio(b)).map(yearOf))]).filter(y=>y!==NODATE);const t=String(new Date().getFullYear());if(!ys.includes(t))ys.unshift(t);return ys}
 function renderShelf(){
+  hidePeek();
   const ys=caseYears();
   const y=ys.includes(shelfYear)?shelfYear:ys[0];
   const yearList=allReads().sort(byDate).filter(b=>yearOf(b)===y).reverse();
@@ -560,11 +576,35 @@ function renderShelf(){
   const cur=y===String(new Date().getFullYear());
   $('sub').textContent=yearList.length?list.length+' read'+(aud.length?', '+aud.length+' listened':'')+(cur?' so far this year':' in '+y)+(goalOf(y)?' · goal '+goalOf(y):''):(cur?'Your shelf for this year is empty':'Nothing logged in '+y);
   const MAXCD=aud.length>4?3:4;
-  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" title="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
+  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
   const W=Math.min(560,Math.max(260,$('shelf').parentElement.clientWidth||340));
   const c=caseHTML(list,W,false).html;
   $('shelf').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
 }
+/* with a mouse, pointing at a book shows its cover; touch screens just open the book */
+const peek=document.createElement('div');peek.className='peek';peek.hidden=true;peek.setAttribute('aria-hidden','true');document.body.append(peek);
+let peekAt=null;
+const hidePeek=()=>{peekAt=null;peek.hidden=true;peek.textContent=''};
+function showPeek(a){
+  const b=books[a.getAttribute('href').slice(6)];if(!b)return hidePeek();
+  peekAt=a;
+  const url=imgOf(b);
+  peek.innerHTML='<div class="cov" style="background:'+bookColor(b)+'"><span>'+(url?'Loading cover…':'No cover yet')+'</span></div><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(b.author?'<small>'+esc(b.author)+'</small>':'')+(a.classList.contains('gap')?'<small>Not read yet</small>':'');
+  if(url){const cov=peek.firstChild,img=new Image(),none=()=>{img.hidden=true;cov.firstChild.textContent='No cover yet'};
+    img.alt='';img.hidden=true;img.onerror=none;img.onload=()=>{if(img.naturalWidth<10)none();else img.hidden=false};
+    cov.append(img);img.src=url}
+  peek.hidden=false;
+  // beside the book, so its spine and the shelves above and below stay visible
+  const r=a.getBoundingClientRect(),w=peek.offsetWidth,h=peek.offsetHeight,gap=8,vw=document.documentElement.clientWidth;
+  const left=r.right+gap+w<=vw-gap?r.right+gap:r.left-gap-w>=gap?r.left-gap-w:Math.max(gap,vw-w-gap);
+  peek.style.left=left+'px';
+  peek.style.top=Math.max(gap,Math.min(innerHeight-h-gap,r.top+r.height/2-h/2))+'px';
+}
+for(const id of ['shelf','listen']){
+  $(id).addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('a[href^="#book-"]');if(!a)hidePeek();else if(a!==peekAt)showPeek(a)});
+  $(id).addEventListener('pointerleave',hidePeek);
+}
+addEventListener('scroll',hidePeek,{passive:true});addEventListener('hashchange',hidePeek);
 /* tapping a missing book opens the form, ready to look it up; saving adds the series and number to the title */
 let nextGap=null,gapFor=null;
 $('shelf').addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
