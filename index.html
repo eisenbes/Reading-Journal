@@ -65,13 +65,18 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .case .bk{flex:none;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;padding:5px 0;font-size:11px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.12)}
 .case .bk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%}
 .case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
-.case .flat{display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.case .flat{flex:none;display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
 .case .flat span{overflow:hidden;text-overflow:ellipsis}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
 .case.mini .gap{border:4px dashed #a39a90}
 .gapkey{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#c9c8ec}
 .gapkey i{flex:none;width:20px;height:12px;border:1.5px dashed rgba(255,255,255,.6);border-radius:2px}
+.peek{position:fixed;z-index:50;width:160px;pointer-events:none;background:var(--card);color:var(--ink);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.3}
+.peek .cov{position:relative;height:216px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:#fff;font-weight:600}
+.peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card)}
+.peek b,.peek small{display:block;overflow-wrap:anywhere}
+.peek b{margin-top:6px}.peek small{color:var(--soft);font-size:12px}
 .case .empty{position:absolute;left:0;right:0;text-align:center;color:#c9c8ec;font-size:14px;padding:0 12px}
 .case.mini .bk span,.case.mini .flat span{visibility:hidden}
 .library{display:grid;align-items:end;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin:10px 0 6px}
@@ -193,6 +198,8 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .datecard small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
 .datecard dd a{color:inherit;display:inline-block}
 .datelast{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:10px;padding:2px 14px;margin:0 0 14px;font-size:15px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.quick .chip{min-height:44px;padding:6px 12px;font-size:14px;font-weight:600}
 .datehint{background:var(--card);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:14px}
 .datehint>span{display:flex;justify-content:space-between;gap:12px}
 .datehint>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -202,6 +209,14 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .datepick input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .yeargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .yeargrid .btn{padding:10px 4px}
+.getit{background:var(--card);border-radius:12px;padding:14px;margin:18px 0 4px;clear:both}
+.getit h3{font-size:22px}
+.getit summary{justify-content:space-between}.getit summary::after{content:"▾";color:var(--soft)}.getit[open] summary::after{content:"▴"}
+details.getit{border:0;padding:4px 14px}details.getit[open]{padding-bottom:14px}.getit summary+div h4:first-child{margin-top:4px}
+.getit h4{font-size:15px;margin:16px 0 0}
+.getit a.get{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:8px;min-height:52px;color:inherit;text-decoration:none;line-height:1.3}
+.getit a.get b,.getit a.get small{display:block}.getit a.get small{color:var(--soft);font-size:13px}
+.getit a.get::after{content:"↗";color:var(--soft)}
 .toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6}
 .onform .toast{bottom:160px}
 .toast.on{display:flex}
@@ -263,6 +278,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div class="bar"><input type="search" id="f-find" placeholder="Book name, author or ISBN" enterkeyhint="search"><button type="button" class="btn main" id="findbtn">Search</button></div>
         <div id="hits" aria-live="polite"></div>
       </div>
+      <details id="formfind" class="getit" hidden><summary>Find a copy to borrow or buy</summary><div id="formget"></div></details>
       <label for="f-title">Title</label>
       <input type="text" id="f-title" required>
       <label for="f-author">Author</label>
@@ -496,6 +512,7 @@ function show(v){
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 function route(){
+  libEdit=false;
   const h=location.hash.slice(1);
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
   if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
@@ -570,6 +587,17 @@ function seriesGaps(s){
   return out;
 }
 const PILE=8; // most books in one lying stack
+/* thickness follows page count but not in proportion: 100 pages is as thin as a readable title allows, 1,000 is about 2.5 times that */
+const thick=(b,thin,big,none)=>{const p=Number(b.pages)||0;return p?Math.round(thin+(Math.min(Math.max(p,100),1400)-100)/900*(big-thin)):none};
+const spineW=b=>thick(b,17,42,24);
+const flatH=x=>x.gap?15:thick(x.b,13,25,17);
+function piles(bs){
+  // split a series into as few stacks as fit the shelf, then even them out so the last one isn't a lone book
+  const cut=max=>{const out=[[]];let h=0;for(const x of bs){const t=flatH(x),last=out[out.length-1];if(last.length&&(last.length>=PILE||h+t>max)){out.push([x]);h=t}else{last.push(x);h+=t}}return out};
+  const best=cut(SH-6);let even=best;
+  for(let m=SH-7;m>30;m--){const c=cut(m);if(c.length>best.length)break;even=c}
+  return even;
+}
 function caseItems(list){
   // list is oldest first; books from one series sit together where the first one landed
   const out=[],grp={},info=seriesInfo();
@@ -583,16 +611,15 @@ function caseItems(list){
       const here=new Set(it.books.flatMap(b=>seriesList(b).filter(x=>x.key===it.k).flatMap(wholeNos))),s=info[it.k];
       if(s)for(const g of seriesGaps(s))if(here.has(g.below)||here.has(g.above))bs.push({gap:{...g,k:it.k,name:s.name},n:g.n})}
     bs.sort((a,c)=>a.n-c.n||(a.b?.date||'').localeCompare(c.b?.date||''));
-    if(bs.length>=3){for(let i=0;i<bs.length;i+=PILE)items.push({flat:bs.slice(i,i+PILE)})}
+    if(bs.length>=3){for(const flat of piles(bs))items.push({flat})}
     else for(const x of bs)items.push(x)}
   return items;
 }
 const gapNo=g=>'#'+g.n+(g.to>g.n?'–'+g.to:'');
 function gapHTML(g,cls,style){
   const t=g.book?g.name+' '+gapNo(g)+', not read yet: '+cleanTitle(g.book.title):'Missing: '+g.name+' '+gapNo(g);
-  return '<a class="'+cls+' gap" href="'+(g.book?'#book-'+esc(g.book.id):'#add')+'"'+(g.book?'':' data-gap="'+esc(g.k)+'" data-n="'+g.n+'" data-to="'+g.to+'"')+' title="'+esc(t)+'" aria-label="'+esc(t)+'" style="'+style+'"><span>'+gapNo(g)+(g.book&&cls==='flat'?' '+esc(cleanTitle(g.book.title)):'')+'</span></a>';
+  return '<a class="'+cls+' gap" href="'+(g.book?'#book-'+esc(g.book.id):'#add')+'"'+(g.book?'':' data-gap="'+esc(g.k)+'" data-n="'+g.n+'" data-to="'+g.to+'" title="'+esc(t)+'"')+' aria-label="'+esc(t)+'" style="'+style+'"><span>'+gapNo(g)+(g.book&&cls==='flat'?' '+esc(cleanTitle(g.book.title)):'')+'</span></a>';
 }
-const spineW=b=>{const p=Number(b.pages)||0;return p?Math.round(17+Math.min(p,900)/900*15):22};
 const spineH=b=>Math.min(SH-6,74+(Number(b.rating)||2.5)*9);
 const flatW=b=>{const p=Number(b.pages)||0;return 84+(p?Math.min(p,900)/900*16:6)};
 function caseHTML(list,W,mini){
@@ -603,8 +630,8 @@ function caseHTML(list,W,mini){
     shelves[shelves.length-1].push(it);used+=w+2}
   const n=shelves.length,framed=n>=2,grand=n>=4;
   const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
-  const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
-  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
+  const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
+  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+flatW(b)+'px;height:'+flatH({b})+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
   let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
   if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div><div class="crown"></div>'+(grand?'<div class="plinth"></div>':'');
   shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
@@ -616,6 +643,7 @@ function caseHTML(list,W,mini){
 }
 function caseYears(){const ys=ysort([...new Set(allReads().filter(b=>!isAudio(b)).map(yearOf))]).filter(y=>y!==NODATE);const t=String(new Date().getFullYear());if(!ys.includes(t))ys.unshift(t);return ys}
 function renderShelf(){
+  hidePeek();
   const ys=caseYears();
   const y=ys.includes(shelfYear)?shelfYear:ys[0];
   const yearList=allReads().sort(byDate).filter(b=>yearOf(b)===y).reverse();
@@ -625,11 +653,35 @@ function renderShelf(){
   const cur=y===String(new Date().getFullYear());
   $('sub').textContent=yearList.length?list.length+' read'+(aud.length?', '+aud.length+' listened':'')+(cur?' so far this year':' in '+y)+(goalOf(y)?' · goal '+goalOf(y):''):(cur?'Your shelf for this year is empty':'Nothing logged in '+y);
   const MAXCD=aud.length>4?3:4;
-  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" title="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
+  $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
   const W=Math.min(560,Math.max(260,$('shelf').parentElement.clientWidth||340));
   const c=caseHTML(list,W,false).html;
   $('shelf').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
 }
+/* with a mouse, pointing at a book shows its cover; touch screens just open the book */
+const peek=document.createElement('div');peek.className='peek';peek.hidden=true;peek.setAttribute('aria-hidden','true');document.body.append(peek);
+let peekAt=null;
+const hidePeek=()=>{peekAt=null;peek.hidden=true;peek.textContent=''};
+function showPeek(a){
+  const b=books[a.getAttribute('href').slice(6)];if(!b)return hidePeek();
+  peekAt=a;
+  const url=imgOf(b);
+  peek.innerHTML='<div class="cov" style="background:'+bookColor(b)+'"><span>'+(url?'Loading cover…':'No cover yet')+'</span></div><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(b.author?'<small>'+esc(b.author)+'</small>':'')+(a.classList.contains('gap')?'<small>Not read yet</small>':'');
+  if(url){const cov=peek.firstChild,img=new Image(),none=()=>{img.hidden=true;cov.firstChild.textContent='No cover yet'};
+    img.alt='';img.hidden=true;img.onerror=none;img.onload=()=>{if(img.naturalWidth<10)none();else img.hidden=false};
+    cov.append(img);img.src=url}
+  peek.hidden=false;
+  // beside the book, so its spine and the shelves above and below stay visible
+  const r=a.getBoundingClientRect(),w=peek.offsetWidth,h=peek.offsetHeight,gap=8,vw=document.documentElement.clientWidth;
+  const left=r.right+gap+w<=vw-gap?r.right+gap:r.left-gap-w>=gap?r.left-gap-w:Math.max(gap,vw-w-gap);
+  peek.style.left=left+'px';
+  peek.style.top=Math.max(gap,Math.min(innerHeight-h-gap,r.top+r.height/2-h/2))+'px';
+}
+for(const id of ['shelf','listen']){
+  $(id).addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('a[href^="#book-"]');if(!a)hidePeek();else if(a!==peekAt)showPeek(a)});
+  $(id).addEventListener('pointerleave',hidePeek);
+}
+addEventListener('scroll',hidePeek,{passive:true});addEventListener('hashchange',hidePeek);
 /* tapping a missing book opens the form, ready to look it up; saving adds the series and number to the title */
 let nextGap=null,gapFor=null;
 for(const id of ['shelf','list','series'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
@@ -638,7 +690,7 @@ function applyGap(){
   setSeriesBoxes({name:gapFor.name,no:String(gapFor.n)});serTouched=true;
   $('formtitle').textContent=gapFor.name+' #'+gapFor.n;
   $('gapnote').textContent='Pick the book from the search results, or type its title. It will be saved as #'+gapFor.n+' in '+gapFor.name+'. If you have already read it, change Status to Finished.'+(gapFor.to>gapFor.n?' Numbers '+gapFor.n+' to '+gapFor.to+' are all missing, so add them one at a time.':'');
-  $('f-status').value='want';drawStatus();$('f-author').value=gapFor.author;$('f-find').value=gapFor.name+' '+gapFor.author;findBook();
+  $('formfind').open=false;$('f-status').value='want';drawStatus();$('f-author').value=gapFor.author;drawFormGet();$('f-find').value=gapFor.name+' '+gapFor.author;findBook();
 }
 function goYear(d){const ys=caseYears();const i=ys.indexOf(ys.includes(shelfYear)?shelfYear:ys[0]);const j=Math.min(ys.length-1,Math.max(0,i+d));shelfYear=ys[j];renderShelf();renderList()}
 $('yprev').onclick=()=>goYear(1);$('ynext').onclick=()=>goYear(-1);
@@ -729,12 +781,13 @@ function renderDates(){
   if(!b){$('dates').innerHTML=last+'<p>'+(skipped?'That is all of them, apart from '+countBooks(skipped)+' you did not remember.':'Every book in your journal has a date, or a note that you read it before adding it.')+'</p><div class="actions">'+(skipped?'<button type="button" class="btn quiet" data-again="1">Go through those again</button>':'')+'<a class="btn main linkbox" href="#years">See my years</a></div>';return}
   const added=addedOf(b),same=added?Object.values(books).filter(x=>addedOf(x)===added).length:0;
   const gr=(b.id.match(/(?:^|-)gr-(\d+)$/)||[])[1],group=dateGroup(b),[hintName,hints]=dateHints(b),now=new Date().getFullYear();
-  $('dates').innerHTML='<p class="note" style="margin:4px 0 12px">'+countBooks(queue.length)+' left. Stop any time, your answers are saved as you go.</p>'+last+
+  $('dates').innerHTML='<p class="note" style="margin:4px 0 12px">'+countBooks(queue.length)+' left. Answers save as you go.</p>'+
+    '<div class="quick" role="group" aria-label="No date for this book"><button type="button" class="chip" data-before="1">Added after, no date</button><button type="button" class="chip" data-forget="1">Don’t remember</button><button type="button" class="chip" data-later="1">Skip</button></div>'+(dateAll?'<p class="note" style="margin:-4px 0 12px">These buttons apply to every ticked book.</p>':'')+last+
     '<div class="datecard">'+(imgOf(b)?'<img alt="" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><a class="dt" href="#book-'+esc(b.id)+'">'+esc(b.title)+'</a><p class="note" style="margin:2px 0 8px">'+esc(b.author||'Unknown author')+'</p>'+
     '<dl><dt>Date added</dt><dd>'+(added?esc(fmtDate(added)):'Not known')+(same>4?'<small>'+same+' books share this date, so it may be when you filled in Goodreads.</small>':'')+'</dd><dt>Date started</dt><dd>'+(b.started?esc(fmtDate(b.started)):gr?'Not in the Goodreads file <a href="https://www.goodreads.com/book/show/'+gr+'" target="_blank" rel="noopener">Look on Goodreads</a>':'Not known')+'</dd></dl></div></div>'+
-    (hints.length?'<p class="datehint"><b>'+hintName+'</b>'+hints.slice(0,5).map(x=>'<span><span>'+esc(x.title)+'</span><b>'+esc(yearOf(x))+'</b></span>').join('')+(hints.length>5?'<small>and '+(hints.length-5)+' more</small>':'')+'</p>':'')+
     (group.length>1?'<div class="seg" role="radiogroup" aria-label="Which books to date" style="margin-top:14px"><button type="button" role="radio" aria-checked="'+!dateAll+'" class="'+(dateAll?'':'on')+'" data-all="0">Just this book</button><button type="button" role="radio" aria-checked="'+dateAll+'" class="'+(dateAll?'on':'')+'" data-all="1">'+group.length+' in this series</button></div>'+
       (dateAll?'<fieldset class="datepick"><legend>'+esc(seriesName(b))+': untick any you read in a different year</legend>'+group.map(x=>'<label><input type="checkbox" data-in="'+esc(x.id)+'"'+(dateOff.has(x.id)?'':' checked')+'>'+esc(x.title.replace(/\s*\([^)]*#\s*([\d.]+)\)\s*$/,' (#$1)'))+'</label>').join('')+'</fieldset>':''):'')+
+    (hints.length?'<p class="datehint"><b>'+hintName+'</b>'+hints.slice(0,5).map(x=>'<span><span>'+esc(x.title)+'</span><b>'+esc(yearOf(x))+'</b></span>').join('')+(hints.length>5?'<small>and '+(hints.length-5)+' more</small>':'')+'</p>':'')+
     '<h3 style="font-size:22px;margin:18px 0 8px">What year did you finish '+(dateAll?'them':'it')+'?</h3><div class="yeargrid">'+Array.from({length:16},(_,i)=>'<button type="button" class="btn quiet" data-year="'+(now-i)+'">'+(now-i)+'</button>').join('')+'</div>'+
     '<form class="tagadd" id="yearform"><input type="number" id="otheryear" inputmode="numeric" min="1900" max="'+now+'" placeholder="An earlier year" aria-label="An earlier year" required><button class="btn quiet" type="submit">Use year</button></form>'+
     '<div class="actions"><button type="button" class="btn quiet" data-before="1">Added after reading, no date</button><button type="button" class="btn quiet" data-forget="1">Don’t remember</button><button type="button" class="btn quiet" data-later="1">Skip for now</button></div><p class="note"><b>Added after reading, no date</b> keeps the book out of every year, but it still counts as read in its series.</p>';
@@ -1140,7 +1193,7 @@ function renderBook(id){
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
-    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>';
+    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>'+(b.status==='want'?'<div class="getit"><h3>Find a copy</h3><div class="getlinks">'+getHTML(b.title,b.author)+'</div></div>':'');
   if(b.thoughts)$('book').querySelector('.thoughts').textContent=b.thoughts;
   if($('setyear'))$('setyear').onclick=()=>{dateCur=id;dateAll=false;dateOff.clear()};
   $('edit').onclick=()=>{editing=id;fillForm(b);location.hash='add'};
@@ -1219,7 +1272,7 @@ function drawRate(){
 $('rate').addEventListener('click',e=>{const n=Number(e.target.closest('button')?.dataset.n);if(!n)return;rating=rating===n?0:n;drawRate()});
 const nudge=d=>{rating=Math.min(5,Math.max(0,rating+d));drawRate()};
 $('rminus').onclick=()=>nudge(-.25);$('rplus').onclick=()=>nudge(.25);
-function drawStatus(){const v=$('f-status').value;
+function drawStatus(){const v=$('f-status').value;drawFormGet();
   $('w-date').hidden=v==='want'||v==='reading';$('l-date').textContent=v==='dnf'?'Stopped on':'Finished on';
   (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want';
   $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
@@ -1309,10 +1362,56 @@ async function findBook(){
     const list=all.slice(0,8);
     if(!list.length){$('hits').innerHTML='<p class="note">'+(ol.status==='rejected'&&gb.status==='rejected'?'Search did not work this time. Check your connection, or type the details below.':'No matches. Try different words, or just type the details below.')+'</p>';return}
     $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--line);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+' · '+esc(x.src)+'</small></span></button>').join('');
-    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
+    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();drawFormGet();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
   }catch(err){$('hits').innerHTML='<p class="note">Search did not work this time. Check your connection, or type the details below.</p>'}
   finally{finding=false;$('findbtn').disabled=false}
 }
+
+/* ---------- find a copy: libraries first, then independent bookstores, then the big chains ---------- */
+/* These open a search on each site. None of them lets a page like this one read its results directly.
+   Whether a copy is in can only be shown here through OverDrive's own service, which needs their approval. */
+const libby=()=>lsGet('rj-libby-v1',''); // this device's library, by its Libby name, like "nypl"
+/* accepts a Libby link, an OverDrive library address, or the short name itself */
+function libbyCode(v){
+  v=String(v||'').trim().toLowerCase();
+  const m=v.match(/libbyapp\.com\/(?:library|search)\/([a-z0-9-]+)/)||v.match(/^(?:https?:\/\/)?([a-z0-9-]+)\.overdrive\.com(?:\/|$)/)||v.match(/^([a-z0-9-]+)$/);
+  return m&&m[1]!=='www'?m[1]:'';
+}
+let libEdit=false;
+function getHTML(title,author){
+  const t=String(title||'').replace(/\s*\([^()]*#[^()]*\)\s*$/,'').replace(/\s*:\s*a (novel|memoir)\s*$/i,'').trim();
+  const q=encodeURIComponent((t+' '+String(author||'').split(',')[0]).trim().replace(/\s+/g,' ')),lib=libby();
+  const link=(u,name,note)=>'<a class="get" href="'+esc(u)+'" target="_blank" rel="noopener"><span><b>'+name+'</b><small>'+note+'</small></span></a>';
+  return '<h4>Borrow it from a library</h4>'+
+    (lib?link('https://libbyapp.com/search/'+lib+'/search/query-'+q+'/page-1','My library on Libby','Ebooks and audiobooks at '+esc(lib)):'')+
+    link('https://www.overdrive.com/search?q='+q,'Any library on OverDrive','See which libraries have the ebook')+
+    link('https://search.worldcat.org/search?q='+q,'Library shelves near you','Printed copies, through WorldCat')+
+    (libEdit?'<label>Your library on Libby</label><div class="tagadd" style="margin-top:0"><input type="text" class="libin" aria-label="Your library on Libby" value="'+esc(lib)+'" placeholder="libbyapp.com/library/…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="btn main" data-lib="save">Save</button></div><p class="note libmsg" aria-live="polite">Open libbyapp.com in your browser, go to your library, then copy the address from the top and paste it here.</p>'+(lib?'<button type="button" class="linkbtn" data-lib="clear">Remove my library</button>':''):
+      '<button type="button" class="linkbtn" data-lib="edit">'+(lib?'Change my library':'Add my library')+'</button>')+
+    '<h4>Buy it from an independent bookstore</h4>'+
+    link('https://bookshop.org/search?keywords='+q,'Bookshop.org','Online orders that support independent bookstores')+
+    link('https://www.indiebound.org/indie-store-finder','Bookstores near you','Find an independent store by ZIP code or city')+
+    '<h4>Or from a bigger bookstore</h4>'+
+    link('https://www.barnesandnoble.com/s/'+q,'Barnes &amp; Noble','Search their site')+
+    link('https://www.booksamillion.com/search?query='+q,'Books-A-Million','Search their site');
+}
+/* On the form it shows for a book you want to read. Before a missing book has a title, it searches for its series. */
+function drawFormGet(){
+  const box=$('formfind'),t=$('f-title').value.trim()||(gapFor?gapFor.name:'');
+  box.hidden=$('f-status').value!=='want'||!t;$('formget').innerHTML=box.hidden?'':getHTML(t,$('f-author').value);
+}
+$('f-title').addEventListener('change',drawFormGet);$('f-author').addEventListener('change',drawFormGet);
+function redrawGet(){drawFormGet();const h=location.hash.slice(1),b=h.startsWith('book-')&&books[h.slice(5)],box=$('book').querySelector('.getlinks');if(b&&box)box.innerHTML=getHTML(b.title,b.author)}
+function saveLibrary(input){
+  const c=libbyCode(input.value);
+  if(!c){input.closest('.getit').querySelector('.libmsg').textContent='That does not look like a Libby address. It should look like libbyapp.com/library/ followed by a short name.';input.focus();return}
+  lsSet('rj-libby-v1',c);libEdit=false;redrawGet();toast('Library saved on this device');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-lib]');if(!t)return;const box=t.closest('.getit'),d=t.dataset.lib;
+  if(d==='save'){saveLibrary(box.querySelector('.libin'));return}
+  if(d==='clear')lsSet('rj-libby-v1','');
+  libEdit=d==='edit';const form=box.id==='formfind';redrawGet();if(libEdit)$(form?'formget':'book').querySelector('.libin').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('libin')){e.preventDefault();saveLibrary(e.target)}});
 
 /* ---------- pick a cover ---------- */
 let pickRun=0;
