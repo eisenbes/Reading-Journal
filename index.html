@@ -65,7 +65,7 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .case .bk{flex:none;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;padding:5px 0;font-size:11px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.12)}
 .case .bk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%}
 .case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
-.case .flat{display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.case .flat{flex:none;display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
 .case .flat span{overflow:hidden;text-overflow:ellipsis}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
@@ -505,6 +505,17 @@ function seriesGaps(s){
   return out;
 }
 const PILE=8; // most books in one lying stack
+/* thickness follows page count but not in proportion: 100 pages is as thin as a readable title allows, 1,000 is about 2.5 times that */
+const thick=(b,thin,big,none)=>{const p=Number(b.pages)||0;return p?Math.round(thin+(Math.min(Math.max(p,100),1400)-100)/900*(big-thin)):none};
+const spineW=b=>thick(b,17,42,24);
+const flatH=x=>x.gap?15:thick(x.b,13,25,17);
+function piles(bs){
+  // split a series into as few stacks as fit the shelf, then even them out so the last one isn't a lone book
+  const cut=max=>{const out=[[]];let h=0;for(const x of bs){const t=flatH(x),last=out[out.length-1];if(last.length&&(last.length>=PILE||h+t>max)){out.push([x]);h=t}else{last.push(x);h+=t}}return out};
+  const best=cut(SH-6);let even=best;
+  for(let m=SH-7;m>30;m--){const c=cut(m);if(c.length>best.length)break;even=c}
+  return even;
+}
 function caseItems(list){
   // list is oldest first; books from one series sit together where the first one landed
   const out=[],grp={},info=seriesInfo();
@@ -518,7 +529,7 @@ function caseItems(list){
       const here=new Set(it.books.flatMap(b=>seriesList(b).filter(x=>x.key===it.k).flatMap(wholeNos))),s=info[it.k];
       if(s)for(const g of seriesGaps(s))if(here.has(g.below)||here.has(g.above))bs.push({gap:{...g,k:it.k,name:s.name},n:g.n})}
     bs.sort((a,c)=>a.n-c.n||(a.b?.date||'').localeCompare(c.b?.date||''));
-    if(bs.length>=3){for(let i=0;i<bs.length;i+=PILE)items.push({flat:bs.slice(i,i+PILE)})}
+    if(bs.length>=3){for(const flat of piles(bs))items.push({flat})}
     else for(const x of bs)items.push(x)}
   return items;
 }
@@ -527,7 +538,6 @@ function gapHTML(g,cls,style){
   const t=g.book?g.name+' '+gapNo(g)+', not read yet: '+cleanTitle(g.book.title):'Missing: '+g.name+' '+gapNo(g);
   return '<a class="'+cls+' gap" href="'+(g.book?'#book-'+esc(g.book.id):'#add')+'"'+(g.book?'':' data-gap="'+esc(g.k)+'" data-n="'+g.n+'" data-to="'+g.to+'"')+' title="'+esc(t)+'" aria-label="'+esc(t)+'" style="'+style+'"><span>'+gapNo(g)+(g.book&&cls==='flat'?' '+esc(cleanTitle(g.book.title)):'')+'</span></a>';
 }
-const spineW=b=>{const p=Number(b.pages)||0;return p?Math.round(17+Math.min(p,900)/900*15):22};
 const spineH=b=>Math.min(SH-6,74+(Number(b.rating)||2.5)*9);
 const flatW=b=>{const p=Number(b.pages)||0;return 84+(p?Math.min(p,900)/900*16:6)};
 function caseHTML(list,W,mini){
@@ -539,7 +549,7 @@ function caseHTML(list,W,mini){
   const n=shelves.length,framed=n>=2,grand=n>=4;
   const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
   const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
-  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
+  const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;height:'+flatH({b})+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
   let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
   if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div><div class="crown"></div>'+(grand?'<div class="plinth"></div>':'');
   shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
