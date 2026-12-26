@@ -447,11 +447,11 @@ function caseHTML(list,W,mini){
     if(used&&used+w+2>inner){shelves.push([]);used=0}
     shelves[shelves.length-1].push(it);used+=w+2}
   const n=shelves.length,framed=n>=2,grand=n>=4;
-  const top=framed?(grand?16:8):0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
+  const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
   const bk=b=>'<a class="bk" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
   const fl=bs=>'<div class="stack">'+[...bs].reverse().map(b=>'<a class="flat" href="#book-'+esc(b.id)+'" title="'+esc(b.title)+'" style="width:'+flatW(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
   let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
-  if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div>'+(grand?'<div class="crown"></div><div class="plinth"></div>':'');
+  if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div><div class="crown"></div>'+(grand?'<div class="plinth"></div>':'');
   shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
     h+='<div class="row" style="top:'+y+'px;height:'+SH+'px;padding:0 12px">'+row.map(it=>it.flat?fl(it.flat):bk(it.b)).join('')+'</div>'+
       '<div class="plank" style="top:'+(y+SH)+'px'+(framed?'':';left:4px;right:4px')+'"></div>'+
