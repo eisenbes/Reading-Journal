@@ -33,7 +33,7 @@ create policy "change own covers" on storage.objects for update to authenticated
 create policy "delete own covers" on storage.objects for delete to authenticated
   using (bucket_id = 'covers' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
--- v20: feedback from readers, and an admin page.
+-- v21: feedback from readers, and an admin page.
 -- An admin is a row in this table. The app can never add one: it is done by hand in the Supabase SQL editor, with
 --   insert into public.admins (user_id) select id from auth.users where email = '<the admin''s email>';
 create table if not exists public.admins (

@@ -36,4 +36,5 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v17 | The Shelf is the home page: tapping the title on any page goes back to it, on this year with any search cleared |
 | v18 | The app is called Bookshelf (it was Reading journal). The web address and everything saved stay the same |
 | v19 | Wrap-up page for every year: totals, that year's bookcase, favorites, standouts, series, a comparison with the year before and what's next, plus a picture to save or share |
-| v20 | "Send feedback" at the bottom of most pages, and an Admin page, for the person who runs the app, with the feedback, totals and the list of accounts |
+| v20 | A welcome page for first-time readers, with an example bookcase and an optional Goodreads import with step-by-step instructions; the Tidy up page says what it is for |
+| v21 | "Send feedback" at the bottom of most pages, and an Admin page, for the person who runs the app, with the feedback, totals and the list of accounts |

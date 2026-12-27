@@ -215,8 +215,9 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .getit summary{justify-content:space-between}.getit summary::after{content:"▾";color:var(--soft)}.getit[open] summary::after{content:"▴"}
 details.getit{border:0;padding:4px 14px}details.getit[open]{padding-bottom:14px}.getit summary+div h4:first-child{margin-top:4px}
 .getit h4{font-size:15px;margin:16px 0 0}
-.getit a.get{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:8px;min-height:52px;color:inherit;text-decoration:none;line-height:1.3}
-.getit a.get b,.getit a.get small{display:block}.getit a.get small{color:var(--soft);font-size:13px}
+.getit .get{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:8px;min-height:52px;color:inherit;text-decoration:none;line-height:1.3}
+.getit .soon{background:none;border-style:dashed;color:var(--soft)}.getit .soon em{flex:none;font-style:normal;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--line);color:var(--ink)}
+.getit .get b,.getit .get small{display:block}.getit .get small{color:var(--soft);font-size:13px}
 .getit a.get::after{content:"↗";color:var(--soft)}
 .toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6}
 .onform .toast{bottom:160px}
@@ -271,7 +272,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 #admin h3{font-size:26px;margin:36px 0 10px}#admin h3:first-child{margin-top:18px}
 /* year wrap-up */
 .wraplink{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
-.onwrap .ledge{display:none}
+.onwrap .ledge,.onwelcome .ledge{display:none}
 #wrapup h3,#wrapshare h3{font-size:30px;margin:0 0 6px}
 .wband{background:var(--band);color:var(--bandink);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
 .wband .note{color:#c9c8ec}
@@ -306,6 +307,18 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .wshare{margin-top:40px;padding:28px 0 32px}
 .wshare .btn.quiet{border-color:rgba(255,255,255,.45);color:#fff}
 .wshare img{display:block;width:100%;max-width:400px;height:auto;margin:16px 0 0;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
+/* welcome */
+.welhero{margin-top:-17px;padding:9px 0 18px}
+.welhero h2{font-size:clamp(38px,11vw,60px)}
+.welhero p{font-size:18px;line-height:1.5;margin:12px 0 18px;max-width:34em}
+.welhero .welnote{text-align:center;font-size:14px;margin:8px 0 0;max-width:none}
+.welnext{padding-top:26px}
+.welnext h3{font-size:26px}
+.welnext p{margin:8px 0 0}
+#grtool ol{padding-inline-start:1.3em;margin:10px 0 18px}
+#grtool li{margin:8px 0}
+#grtool li small{display:block;color:var(--soft);font-size:14px}
+#grtool li a{color:inherit;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.spine{transition:height .3s}}
 </style>
 </head>
@@ -319,6 +332,29 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 </div><div class="ledge"></div></header>
 
 <main class="wrap">
+  <section id="v-welcome">
+    <div id="welstart">
+      <div class="wband welhero">
+        <h2>Welcome to your bookshelf!</h2>
+        <p>See all the books you’ve read this year, standing together on a shelf. Every book you finish adds another spine, and the bookcase grows as you read.</p>
+        <div id="welcase" aria-hidden="true" inert></div>
+        <p class="note welnote">An example. Yours fills up with your own books.</p>
+      </div>
+      <div class="wledge"></div>
+      <div class="welnext" id="welin">
+        <h3>Do you use Goodreads?</h3>
+        <p>Start with the books you’ve already logged there, along with their ratings and reviews. This is optional, and you can do it later from the Years page.</p>
+        <div class="actions"><a class="btn main linkbox" href="#welcome-import">Import from Goodreads</a><a class="btn quiet linkbox" style="color:inherit" href="#shelf">Start without it</a></div>
+      </div>
+      <div class="welnext" id="welout">
+        <p style="margin:0">Make a free account to keep your books safe and see them on any device. If you use Goodreads, you can bring your books with you.</p>
+        <div class="actions"><button type="button" class="btn main" data-wel="new">Create an account</button><button type="button" class="btn quiet" data-wel="in">I have an account</button></div>
+      </div>
+    </div>
+    <div id="welimport" hidden><a href="#welcome" class="back">← Welcome</a><h2 style="font-size:32px">Import from Goodreads</h2><div id="welgr"></div>
+      <p class="actions"><a class="btn quiet linkbox" style="color:inherit" href="#shelf" id="weldone">Skip for now</a></p></div>
+  </section>
+
   <section id="v-shelf">
     <div class="bar"><input type="search" id="q" placeholder="Search title, author, genre or thoughts" aria-label="Search books"></div>
     <div id="nowbox" class="finder" hidden></div>
@@ -393,7 +429,9 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     </form>
   </section>
 
-  <section id="v-tidy"><h2 style="font-size:32px">Tidy up</h2><div id="tidy"></div></section>
+  <section id="v-tidy"><h2 style="font-size:32px">Tidy up</h2>
+    <p style="margin:8px 0 0">This page finds books with something missing, like a read date, cover or genre, and helps you fill it in. That way each book lands in the right year, with its own cover and color.</p>
+    <div id="tidy"></div></section>
 
   <section id="v-covers"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">ISBNs and covers</h2>
     <div class="finder"><p style="margin:0" id="isbntxt" role="status"></p><div class="actions" style="margin-top:10px" id="isbnact"><button type="button" class="btn main" id="isbnbtn"></button></div></div>
@@ -436,13 +474,18 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="years" class="cmp"></div>
     <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
     <details id="grbox"><summary>Import from Goodreads</summary>
-      <ol class="note" style="padding-inline-start:1.2em">
-        <li>On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> (bottom left).</li>
-        <li>Tap <b>Export Library</b>, wait for the link, and download the file. It is named like <i>goodreads_library_export.csv</i>.</li>
-        <li>Choose that file below. You'll see what will be added before anything is saved.</li>
-      </ol>
-      <label class="btn quiet filebtn">Choose Goodreads file<input type="file" id="grfile" accept=".csv,text/csv"></label>
-      <div id="grprev" aria-live="polite"></div>
+      <div id="grtool">
+        <ol>
+          <li>Open <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">Goodreads’ export page</a> and sign in.
+            <small>A computer is easiest. On a phone, use your browser, because the Goodreads app can’t do this. If the page looks wrong, turn on “Desktop site” in the browser’s menu.</small></li>
+          <li>Tap <b>Export Library</b> at the top of the page.</li>
+          <li>Wait for a link that says “Your export from…”, then tap it to download the file.
+            <small>It can take a few minutes. The file is called goodreads_library_export.csv.</small></li>
+          <li>Choose that file here. You’ll see what will be added before anything is saved.</li>
+        </ol>
+        <label class="btn main filebtn">Choose Goodreads file<input type="file" id="grfile" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel"></label>
+        <div id="grprev" aria-live="polite"></div>
+      </div>
     </details>
     <details id="acct"><summary>Account and backup</summary>
       <p class="note" id="acctwho"></p>
@@ -605,18 +648,20 @@ function removeBook(id){delete books[id];pending[id]='del';cache();render();push
 const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sortseries:'Sort my series'};
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
-  if(sb&&!signedIn)v='login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','feedback','admin'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
-  document.querySelector('nav').hidden=v==='login'||v==='newpass';
-  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');
+  if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
+  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='series'||v==='tidy'||TIDY[v]))));
-  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','feedback','admin'].includes(v);
+  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin'].includes(v);
   if(v==='add'&&!editing)resetForm();
+  if(v==='years')$('grbox').append($('grtool'));
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
   if(v==='tidy')renderTidy();
+  if(v==='welcome')renderWelcome(); // drawn once visible, because the bookcase measures its width
   if(v==='feedback')$('fbnote').textContent='';
   if(v==='admin')openAdmin();
   if(v==='genres'){genreMsg='';genreMax=30;renderGenres()}
@@ -624,8 +669,9 @@ function show(v){
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 function route(){
-  libEdit=false;
   const h=location.hash.slice(1);
+  if(isWelcome(h)){show('welcome');return}
+  if(welFor){if(welFor===uid)welMark(uid);welFor=null} // they have moved on, so it does not open by itself again
   if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]||wrapHash(h)?h:'';
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
   if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
@@ -633,6 +679,39 @@ function route(){
   if(wrapHash(h)){show('wrap');renderWrap();wrapReturn(h);return} // drawn once visible, because the bookcase measures its width
   show(h==='wrap'?'shelf':h||'shelf');
 }
+
+/* ---------- welcome: opens by itself for someone new, and always at #welcome ---------- */
+const WELCOME='rj-welcome-v1'; // who has seen it: 'device' before signing in, then each account
+const isWelcome=h=>h==='welcome'||h==='welcome-import';
+const welSeen=k=>!!lsGet(WELCOME,{})[k];
+const welMark=k=>{if(!welSeen(k))lsSet(WELCOME,{...lsGet(WELCOME,{}),[k]:1})};
+/* title, author, genre, pages, rating, and series with its number */
+const WELBOOKS=[['Pride and Prejudice','Jane Austen','Romance',432,5],['Dracula','Bram Stoker','Horror',488,4],['The Hobbit','J.R.R. Tolkien','Sci-fi & fantasy',310,5],
+  ['Anne of Green Gables','L.M. Montgomery',"Children's",320,4.5,'Anne of Green Gables',1],['Anne of Avonlea','L.M. Montgomery',"Children's",304,4,'Anne of Green Gables',2],['Anne of the Island','L.M. Montgomery',"Children's",272,4,'Anne of Green Gables',3],
+  ['Walden','Henry David Thoreau','Science & nature',352,3],['Emma','Jane Austen','Poetry & classics',474,4],['The Moonstone','Wilkie Collins','Mystery & thriller',528,4.5],['Around the World in Eighty Days','Jules Verne','Travel & adventure',256,3.5],
+  ['War and Peace','Leo Tolstoy','Historical fiction',1225,4],['The Time Machine','H.G. Wells','Sci-fi & fantasy',118,4],['Little Women','Louisa May Alcott','Contemporary fiction',449,5],['Meditations','Marcus Aurelius','Self-help & business',254,4],['Frankenstein','Mary Shelley','Horror',280,4.5],
+  ['Middlemarch','George Eliot','Literary fiction',880,5],['The Three Musketeers','Alexandre Dumas','Historical fiction',700,4],['Persuasion','Jane Austen','Romance',249,4.5],['The Odyssey','Homer','Poetry & classics',541,4],['Three Men in a Boat','Jerome K. Jerome','Humor',185,3.5]]
+  .map(([title,author,genre,pages,rating,series='',no=''],i)=>({id:'example-'+i,title,author,genre,pages,rating,series,seriesNo:String(no),format:'book',date:'2026-01-'+String(i+1).padStart(2,'0')}));
+let welFor=null; // the account looking at the welcome page now
+function renderWelcome(){
+  welFor=signedIn?uid:null;
+  const out=!!sb&&!signedIn,imp=!out&&location.hash==='#welcome-import';
+  $('welstart').hidden=imp;$('welimport').hidden=!imp;$('welin').hidden=out;$('welout').hidden=!out;
+  if(imp){$('welgr').append($('grtool'));$('weldone').textContent=Object.keys(books).length?'See my bookshelf':'Skip for now'} // the one import tool, lent by the Years page
+  else $('welcase').innerHTML=caseHTML(WELBOOKS,Math.min(560,Math.max(260,$('welcase').clientWidth||340)),false,false).html;
+}
+/* call only once the account's books have loaded, so an empty shelf really means someone new */
+function offerWelcome(){
+  if(Object.keys(books).length||welSeen(uid)||recovery||!['','shelf'].includes(location.hash.slice(1)))return;
+  location.replace('#welcome');
+}
+$('welout').addEventListener('click',e=>{
+  const w=e.target.closest('[data-wel]')?.dataset.wel;if(!w)return;
+  welMark('device');location.hash='login';
+  $('l-msg').textContent=w==='new'?'Enter your email and choose a password, then tap Create account.':'';
+});
+/* imported books may all be from earlier years, so open the newest year that has any */
+$('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().map(yearOf))])[0];if(y){statTab='read';shelfYear=y}});
 
 /* ---------- the bookcase ---------- */
 let shelfYear=String(new Date().getFullYear());
@@ -1034,7 +1113,7 @@ function renderList(){renderKey();renderTidyLine();renderNow();
   document.body.classList.toggle('searching',!!q); // results come first while searching
   const all=[...allReads(),...Object.values(books).filter(b=>!isRead(b))].sort(byDate).filter(b=>!q||[b.title,...seriesList(b).map(x=>x.name),b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
-    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your bookshelf</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
+    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your bookshelf</h2><p>Coming from Goodreads? <a href="#welcome-import" style="color:inherit;font-weight:600">Import your books</a> to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
     return;
   }
   const years=ysort([...new Set(allReads().map(yearOf))]);
@@ -1520,7 +1599,7 @@ function renderBook(id){
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
-    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>'+(b.status==='want'?'<div class="getit"><h3>Find a copy</h3><div class="getlinks">'+getHTML(b.title,b.author)+'</div></div>':'');
+    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>'+(b.status==='want'?'<div class="getit"><h3>Find a copy</h3><div>'+getHTML(b.title,b.author)+'</div></div>':'');
   if(b.thoughts)$('book').querySelector('.thoughts').textContent=b.thoughts;
   if($('setyear'))$('setyear').onclick=()=>{dateCur=id;dateAll=false;dateOff.clear()};
   $('edit').onclick=()=>{editing=id;fillForm(b);location.hash='add'};
@@ -1563,6 +1642,7 @@ function render(){
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
   if(h==='tidy')renderTidy();
+  if(h==='welcome-import')renderWelcome();
   if(wrapHash(h))renderWrap();
   if(h==='genres')renderGenres();
   if(h==='covers')renderCovers();
@@ -1704,33 +1784,14 @@ async function findBook(){
   finally{finding=false;$('findbtn').disabled=false}
 }
 
-/* ---------- find a copy: libraries first, then independent bookstores, then the big chains ---------- */
-/* These open a search on each site. None of them lets a page like this one read its results directly.
-   Whether a copy is in can only be shown here through OverDrive's own service, which needs their approval. */
-const libby=()=>lsGet('rj-libby-v1',''); // this device's library, by its Libby name, like "nypl"
-/* accepts a Libby link, an OverDrive library address, or the short name itself */
-function libbyCode(v){
-  v=String(v||'').trim().toLowerCase();
-  const m=v.match(/libbyapp\.com\/(?:library|search)\/([a-z0-9-]+)/)||v.match(/^(?:https?:\/\/)?([a-z0-9-]+)\.overdrive\.com(?:\/|$)/)||v.match(/^([a-z0-9-]+)$/);
-  return m&&m[1]!=='www'?m[1]:'';
-}
-let libEdit=false;
+/* ---------- find a copy ---------- */
+/* Books-A-Million opens a search on its site. The library searches did not work, so they wait here as "Coming soon". */
 function getHTML(title,author){
   const t=String(title||'').replace(/\s*\([^()]*#[^()]*\)\s*$/,'').replace(/\s*:\s*a (novel|memoir)\s*$/i,'').trim();
-  const q=encodeURIComponent((t+' '+String(author||'').split(',')[0]).trim().replace(/\s+/g,' ')),lib=libby();
-  const link=(u,name,note)=>'<a class="get" href="'+esc(u)+'" target="_blank" rel="noopener"><span><b>'+name+'</b><small>'+note+'</small></span></a>';
-  return '<h4>Borrow it from a library</h4>'+
-    (lib?link('https://libbyapp.com/search/'+lib+'/search/query-'+q+'/page-1','My library on Libby','Ebooks and audiobooks at '+esc(lib)):'')+
-    link('https://www.overdrive.com/search?q='+q,'Any library on OverDrive','See which libraries have the ebook')+
-    link('https://search.worldcat.org/search?q='+q,'Library shelves near you','Printed copies, through WorldCat')+
-    (libEdit?'<label>Your library on Libby</label><div class="tagadd" style="margin-top:0"><input type="text" class="libin" aria-label="Your library on Libby" value="'+esc(lib)+'" placeholder="libbyapp.com/library/…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="btn main" data-lib="save">Save</button></div><p class="note libmsg" aria-live="polite">Open libbyapp.com in your browser, go to your library, then copy the address from the top and paste it here.</p>'+(lib?'<button type="button" class="linkbtn" data-lib="clear">Remove my library</button>':''):
-      '<button type="button" class="linkbtn" data-lib="edit">'+(lib?'Change my library':'Add my library')+'</button>')+
-    '<h4>Buy it from an independent bookstore</h4>'+
-    link('https://bookshop.org/search?keywords='+q,'Bookshop.org','Online orders that support independent bookstores')+
-    link('https://www.indiebound.org/indie-store-finder','Bookstores near you','Find an independent store by ZIP code or city')+
-    '<h4>Or from a bigger bookstore</h4>'+
-    link('https://www.barnesandnoble.com/s/'+q,'Barnes &amp; Noble','Search their site')+
-    link('https://www.booksamillion.com/search?query='+q,'Books-A-Million','Search their site');
+  const q=encodeURIComponent((t+' '+String(author||'').split(',')[0]).trim().replace(/\s+/g,' '));
+  const soon=(name,note)=>'<div class="get soon"><span><b>'+name+'</b><small>'+note+'</small></span><em>Coming soon</em></div>';
+  return '<h4>Buy it</h4><a class="get" href="'+esc('https://www.booksamillion.com/search?query='+q)+'" target="_blank" rel="noopener"><span><b>Books-A-Million</b><small>Search their site</small></span></a>'+
+    '<h4>Borrow it from a library</h4>'+soon('Libby','Ebooks and audiobooks')+soon('Local library','Printed copies near you');
 }
 /* On the form it shows for a book you want to read. Before a missing book has a title, it searches for its series. */
 function drawFormGet(){
@@ -1738,17 +1799,6 @@ function drawFormGet(){
   box.hidden=$('f-status').value!=='want'||!t;$('formget').innerHTML=box.hidden?'':getHTML(t,$('f-author').value);
 }
 $('f-title').addEventListener('change',drawFormGet);$('f-author').addEventListener('change',drawFormGet);
-function redrawGet(){drawFormGet();const h=location.hash.slice(1),b=h.startsWith('book-')&&books[h.slice(5)],box=$('book').querySelector('.getlinks');if(b&&box)box.innerHTML=getHTML(b.title,b.author)}
-function saveLibrary(input){
-  const c=libbyCode(input.value);
-  if(!c){input.closest('.getit').querySelector('.libmsg').textContent='That does not look like a Libby address. It should look like libbyapp.com/library/ followed by a short name.';input.focus();return}
-  lsSet('rj-libby-v1',c);libEdit=false;redrawGet();toast('Library saved on this device');
-}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-lib]');if(!t)return;const box=t.closest('.getit'),d=t.dataset.lib;
-  if(d==='save'){saveLibrary(box.querySelector('.libin'));return}
-  if(d==='clear')lsSet('rj-libby-v1','');
-  libEdit=d==='edit';const form=box.id==='formfind';redrawGet();if(libEdit)$(form?'formget':'book').querySelector('.libin').focus()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('libin')){e.preventDefault();saveLibrary(e.target)}});
 
 /* ---------- pick a cover ---------- */
 let pickRun=0;
@@ -1999,11 +2049,12 @@ async function pullNow(){
   if(!p.error){const d=p.data||{};const gs=[...(d.genres||[])];for(const x of prefs.genres||[])if(!gs.some(y=>y.name===x.name))gs.push(x);const m={...prefs,tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])],genres:gs};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length||gs.length!==(d.genres||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
   render();drawChips();
   setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  pushAll();pullGoals(me);
+  pushAll();pullGoals(me);offerWelcome();
 }
 async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
   $('acctwho').textContent=session?'Signed in as '+session.user.email:'';
+  if(signedIn)welMark('device');
   if(signedIn&&!was){if(location.hash.slice(1)==='login'||!location.hash)location.hash='shelf';else route();checkAdmin();await pull()}
   if(!signedIn){forgetAdmin();setSync('');route()}
 }
