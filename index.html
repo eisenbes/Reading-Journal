@@ -283,6 +283,24 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .reader b,.reader small{display:block;overflow-wrap:anywhere;line-height:1.35}
 .reader>small{text-align:end}
 #admin h3{font-size:26px;margin:36px 0 10px}#admin h3:first-child{margin-top:18px}
+/* rereads */
+.nth{position:absolute;left:0;right:0;bottom:0;background:var(--acc);color:#1b1c2e;font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.reads{margin:18px 0 0;clear:both}.reads h3{font-size:24px;margin-bottom:4px}
+.read{padding:12px 0;border-top:1px solid var(--line)}
+.read>div:first-child{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.read b,.read small{display:block;line-height:1.4}.read small{color:var(--soft);font-size:14px}
+.read .linkbtn{flex:none;min-width:44px;margin:-8px 0}.read p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.read a{color:inherit;font-weight:600;font-size:15px;display:inline-flex;align-items:center;min-height:44px}
+.own{display:inline-block;background:var(--band);color:#fff;border-radius:999px;font-size:12px;font-weight:600;padding:2px 10px;margin-top:4px}
+#have{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(--ink)}
+#have::backdrop{background:rgba(10,10,25,.6)}#have h2{font-size:28px}
+.havebk,.rrbk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
+.havebk .wcov b,.rrbk .wcov b{font-size:10px}
+.havebk b,.havebk small,.rrbk b,.rrbk small{display:block;line-height:1.35}.havebk small,.rrbk small{color:var(--soft)}
+.pick{display:block;width:100%;text-align:start;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;min-height:60px}
+.pick b,.pick small{display:block;line-height:1.35}.pick small{color:var(--soft);font-size:14px}
+.pick.first{border-color:var(--acc);border-width:2px}
+.lands{background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:15px}
 /* year wrap-up */
 .wraplink{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
 .onwrap .ledge,.onwelcome .ledge{display:none}
@@ -400,15 +418,16 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <datalist id="serieslist"></datalist>
       <p class="note" id="f-snote" aria-live="polite"></p>
       <button type="button" class="linkbtn" id="f-slook">Look up the series</button>
-      <div class="row2">
+      <p class="lands" id="f-readsnote" hidden>Dates, ratings and thoughts belong to each read. Change them under <b>Your reads</b> on the book’s page.</p>
+      <div class="row2" id="w-status">
         <div><label for="f-status">Status</label><select id="f-status"><option value="read">Finished</option><option value="reading">Reading now</option><option value="want">Want to read</option><option value="dnf">Did not finish</option></select></div>
         <div id="slot1"><div id="w-date"><label for="f-date" id="l-date">Finished on</label><input type="date" id="f-date"><p class="note" id="f-dnote" hidden></p></div></div>
       </div>
       <label id="w-again" class="tick" hidden><input type="checkbox" id="f-again" checked><span>I finished this before and am rereading it. Untick if it was marked finished by mistake.</span></label>
-      <div id="w-rate"><label id="ratelbl">Your rating</label>
-      <div class="raterow"><div class="rate" id="rate" role="group" aria-labelledby="ratelbl"></div><div class="step"><button type="button" id="rminus" aria-label="A quarter star less">−</button><output id="rval"></output><button type="button" id="rplus" aria-label="A quarter star more">+</button></div></div><p class="note" id="ratenote">Tap a star, then − or + for quarter stars.</p></div>
-      <label for="f-thoughts">Thoughts</label>
-      <textarea id="f-thoughts" placeholder="What stayed with you? Favourite lines, who you'd recommend it to…"></textarea>
+      <div id="rateadd"><div id="w-rate"><label id="ratelbl">Your rating</label>
+      <div class="raterow"><div class="rate" id="rate" role="group" aria-labelledby="ratelbl"></div><div class="step"><button type="button" id="rminus" aria-label="A quarter star less">−</button><output id="rval"></output><button type="button" id="rplus" aria-label="A quarter star more">+</button></div></div><p class="note" id="ratenote">Tap a star, then − or + for quarter stars.</p></div></div>
+      <div id="w-thoughts"><label for="f-thoughts">Thoughts</label>
+      <textarea id="f-thoughts" placeholder="What stayed with you? Favourite lines, who you'd recommend it to…"></textarea></div>
       <div class="row2">
         <div id="slot2"><div id="w-start"><label for="f-start">Started on</label><input type="date" id="f-start"></div></div>
         <div><label for="f-pages">Pages</label><input type="number" id="f-pages" inputmode="numeric" min="0" placeholder="Optional"></div>
@@ -441,6 +460,25 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <button type="submit" class="btn main" id="save">Save book</button>
         <button type="button" class="btn quiet" id="cancel">Cancel</button>
       </div>
+    </form>
+  </section>
+
+  <section id="v-reread">
+    <h2 id="rr-title" style="font-size:32px">Log a reread</h2>
+    <div class="rrbk" id="rr-book"></div>
+    <form id="rrform" autocomplete="off">
+      <div class="seg" id="rr-mode" role="radiogroup" aria-label="Have you finished it?"><button type="button" role="radio" data-m="done">I finished it</button><button type="button" role="radio" data-m="now">Reading it now</button></div>
+      <div class="row2">
+        <div><label for="rr-start">Started on</label><input type="date" id="rr-start"></div>
+        <div id="rr-wdate"><label for="rr-date">Finished on</label><input type="date" id="rr-date"></div>
+      </div>
+      <div id="rr-wyear"><label for="rr-year">Or just the year you finished</label><input type="number" id="rr-year" inputmode="numeric" min="1900" placeholder="If you don’t remember the day" style="max-width:20em"></div>
+      <p class="lands" id="rr-lands" role="status"></p>
+      <div id="rr-opinion"><div id="raterr"></div>
+      <label for="rr-thoughts">Thoughts this time</label>
+      <textarea id="rr-thoughts" style="min-height:120px" placeholder="Did it change for you?"></textarea></div>
+      <p class="note" id="rr-err" role="alert"></p>
+      <div class="actions formbar"><button type="submit" class="btn main" id="rr-save">Save this read</button><button type="button" class="btn quiet" id="rr-cancel">Cancel</button><button type="button" class="btn danger" id="rr-del" hidden>Remove this read</button></div>
     </form>
   </section>
 
@@ -563,6 +601,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
+<dialog id="have" aria-labelledby="havetitle"></dialog>
 <dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover link</h2>
   <img id="howgif" alt="Animation of the four steps written below">
   <ol><li>Tap <b>Search for book cover</b>. Google opens in a new tab with the search done.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol>
@@ -587,11 +626,13 @@ const isReading=b=>b.status==='reading'||(isRead(b)&&!!b.again); // `again` = th
 /* One entry for each time a book was read: `date` is the first logged read, `rereads` holds the others. */
 function readsOf(b){
   if(!isRead(b))return[];
-  const more=(b.rereads||[]).map(d=>{const c={...b,date:d};delete c.noReadDate;return c});
+  /* a reread is {date,started,rating,thoughts}; older ones are just the date and share the book's rating. `at` is its place in `rereads`, -1 for the first one logged. */
+  const more=(b.rereads||[]).map((d,at)=>{const c={...b,...(typeof d==='string'?{date:d,started:'',shared:true}:{started:'',rating:0,thoughts:'',...d}),at};delete c.noReadDate;return c});
   if(!more.length)return[b];
-  const all=[b,...more].sort((x,y)=>!!y.noReadDate-!!x.noReadDate||x.date.localeCompare(y.date));
-  return all.map((x,i)=>i?{...x,isReread:true}:x);
+  const all=[{...b,at:-1},...more].sort((x,y)=>!!y.noReadDate-!!x.noReadDate||x.date.localeCompare(y.date));
+  return all.map((x,i)=>i?{...x,isReread:true,nth:i+1}:x);
 }
+const ordinal=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const allReads=()=>Object.values(books).flatMap(readsOf);
 const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0);
 /* the day a book was added on Goodreads; undated imports made before v10 kept it in `date` */
@@ -676,13 +717,14 @@ const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sort
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
-  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
+  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='series'||v==='tidy'||TIDY[v]))));
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
   $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin'].includes(v);
-  if(v==='add'&&!editing)resetForm();
+  $(v==='reread'?'raterr':'rateadd').append($('w-rate'));if(v==='reread')$('w-rate').hidden=false; // one set of stars, shared by both forms
+  if(v==='add'){if(editing)drawStatus();else resetForm()}
   if(v==='years')$('grbox').append($('grtool'));
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
@@ -709,6 +751,7 @@ function route(){
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
   if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
   if(h!=='add')editing=null;
+  if(h==='reread'&&(!rr||!books[rr.id])){location.hash='shelf';return}
   if(wrapHash(h)){show('wrap');renderWrap();wrapReturn(h);return} // drawn once visible, because the bookcase measures its width
   show(h==='wrap'?'shelf':h||'shelf');
   if(!h||h==='shelf')shelfReturn();
@@ -1166,7 +1209,7 @@ function renderStat(q){
   $('statbar').innerHTML=Object.keys(STATUS).map(k=>'<button type="button" class="chip'+(k===statTab?' on':'')+'" data-s="'+k+'" aria-pressed="'+(k===statTab)+'">'+STATUS[k]+' '+n[k]+'</button>').join('');
 }
 /* a year of finished books as covers; a book without one gets a plain cover with its title and author */
-const coverLink=b=>{const r=Number(b.rating)||0;return '<a href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title+', '+(b.author||'Unknown author')+', '+shownDate(b)+(b.isReread?', reread':'')+(isAudio(b)?', audiobook':'')+', '+(r?r+' of 5 stars':'no rating'))+'"><span class="wcov" lang="en" style="background-color:'+bookColor(b)+'"><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(b.author?'<em>'+esc(b.author)+'</em>':'')+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'')+'</span><small>'+(r?'★ '+r:'')+'</small></a>'};
+const coverLink=b=>{const r=Number(b.rating)||0;return '<a href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title+', '+(b.author||'Unknown author')+', '+shownDate(b)+(b.isReread?', reread':'')+(isAudio(b)?', audiobook':'')+', '+(r?r+' of 5 stars':'no rating'))+'"><span class="wcov" lang="en" style="background-color:'+bookColor(b)+'"><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(b.author?'<em>'+esc(b.author)+'</em>':'')+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'')+(b.nth?'<span class="nth">'+ordinal(b.nth)+' read</span>':'')+'</span><small>'+(r?'★ '+r:'')+'</small></a>'};
 $('list').addEventListener('load',e=>{if(e.target.matches('.covers img')&&e.target.naturalWidth<10)e.target.remove()},true); // some sources send a blank dot when they have no cover
 const groupOf=b=>isRead(b)?yearOf(b):STATUS[b.status];
 function renderList(){renderKey();renderTidyLine();renderNow();
@@ -1655,14 +1698,21 @@ $('wpic').onclick=async()=>{
   }catch(e){if(run!==wrapPicRun)return;clearWrapPic();$('wpicout').innerHTML='<p class="note">The picture could not be made. Please try again.</p>'}
 };
 
+function readsHTML(b,reads){
+  return '<div class="reads"><h3>Your reads</h3>'+
+    (b.again?'<div class="read"><div><span><b>Reading it again now</b><small>Started '+esc(fmtDate(b.again))+'. It joins your shelf when you finish.</small></span></div></div>':'')+
+    [...reads].reverse().map((x,i)=>{const n=reads.length-i,y=yearOf(x);
+      return '<div class="read"><div><span><b>'+(n===1?'First read':ordinal(n)+' read')+'</b><small>'+(x.noReadDate?'No date':(x.started?esc(fmtDate(x.started))+' to ':'Finished ')+esc(fmtDate(x.date)))+'</small></span><button type="button" class="linkbtn" data-read="'+(x.at??-1)+'" aria-label="Edit '+(n===1?'first':ordinal(n))+' read">Edit</button></div>'+
+        (x.rating?stars(x.rating):'<small>No rating</small>')+(x.thoughts&&!x.shared?'<p>'+esc(x.thoughts)+'</p>':'')+(y===NODATE?'':'<div><a href="#shelf" data-toyear="'+esc(y)+'">See it on your '+esc(y)+' shelf ›</a></div>')+'</div>'}).join('')+'</div>';
+}
 function renderBook(id){
-  const b=books[id];if(!b)return;statTab=statusOf(b);if(isRead(b))shelfYear=yearOf(b);const reads=readsOf(b);
-  $('book').innerHTML='<a href="#'+(backTo||'shelf')+'" class="note" style="color:inherit">← Back to '+(backTo?TIDY[backTo]||'your '+wrapHash(backTo)+' wrap-up':'shelf')+'</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
+  const b=books[id];if(!b)return;statTab=statusOf(b);const reads=readsOf(b),many=reads.length>1||(isRead(b)&&!!b.again);if(reads.length&&!reads.some(x=>yearOf(x)===shelfYear))shelfYear=yearOf(reads.at(-1));
+  $('book').innerHTML='<a href="#'+(backTo||'shelf')+'" class="note" style="color:inherit">← Back to '+(backTo?TIDY[backTo]||'your '+wrapHash(backTo)+' wrap-up':'shelf')+'</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(many?(isAudio(b)?' · audiobook':'')+' · read '+(reads.length===1?'once':reads.length===2?'twice':reads.length+' times'):!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(many?readsHTML(b,reads):(b.status==='want'?'':stars(b.rating))+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>'))+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
-    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="again" class="finder" hidden></div><div id="ggrid" hidden></div>'+(b.status==='want'?'<div class="getit"><h3>Find a copy</h3><div>'+getHTML(b.title,b.author)+'</div></div>':'');
-  if(b.thoughts)$('book').querySelector('.thoughts').textContent=b.thoughts;
+    '<div class="actions" style="clear:both">'+(isReading(b)?'<button class="btn main" type="button" data-act="finish">I finished it</button>'+(b.again?'<button class="btn quiet" type="button" data-act="stopagain">Stop rereading</button>':'<button class="btn quiet" type="button" data-act="dnf">Did not finish</button>'):isRead(b)?'<button class="btn quiet" type="button" data-act="again">Read it again</button>':'<button class="btn main" type="button" data-act="start">Start reading</button>')+'<button class="btn '+(isRead(b)&&!b.again?'main':'quiet')+'" id="edit" type="button">Edit</button>'+(hasGenre(b)?'':'<button class="btn quiet" id="gpick" type="button" aria-expanded="false">Pick a genre</button>')+'<button class="btn danger" id="del" type="button">Delete</button></div><div id="ggrid" hidden></div>'+(b.status==='want'?'<div class="getit"><h3>Find a copy</h3><div>'+getHTML(b.title,b.author)+'</div></div>':'');
+  if(b.thoughts&&!many)$('book').querySelector('.thoughts').textContent=b.thoughts;
   if($('setyear'))$('setyear').onclick=()=>{dateCur=id;dateAll=false;dateOff.clear()};
   $('edit').onclick=()=>{editing=id;fillForm(b);location.hash='add'};
   if($('gpick'))$('gpick').onclick=()=>{const box=$('ggrid');const open=box.hidden;box.hidden=!open;$('gpick').setAttribute('aria-expanded',open);if(open)drawGrid(id)};
@@ -1675,18 +1725,95 @@ $('book').addEventListener('click',e=>{const a=e.target.closest('[data-q]');if(a
 /* ---------- reading status and rereads ---------- */
 function change(id,fields,msg){const old=books[id],c={...old,...fields,updated:Date.now()};for(const k in c)if(c[k]===undefined)delete c[k];saveBook(c);if(msg)toast(msg,()=>saveBook({...old,updated:Date.now()}))}
 function finishBook(id){const b=books[id];if(!b)return;
-  if(isRead(b)){change(id,{rereads:[...(b.rereads||[]),today()],again:undefined},'Reread finished today');return}
+  if(isRead(b)){openRead(id,{start:b.again,finishing:true});return}
   editing=id;fillForm(b);$('f-status').value='read';$('f-date').value=today();drawStatus();$('formtitle').textContent='You finished it!';$('save').textContent='Save book';location.hash='add'}
 $('book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const id=location.hash.slice(6),b=books[id];if(!b)return;const d=t.dataset;
-  if(d.unread!==undefined){change(id,{rereads:b.rereads.filter((_,i)=>i!==+d.unread)},'Reread removed');return}
+  if(d.read!==undefined){openRead(id,{at:+d.read});return}
   if(d.act==='start')change(id,{status:'reading',started:today()},'Added to Reading now');
   else if(d.act==='finish')finishBook(id);
   else if(d.act==='dnf')change(id,{status:'dnf',date:today(),noReadDate:undefined},'Moved to Did not finish');
   else if(d.act==='stopagain')change(id,{again:undefined},'Reread stopped');
-  else if(d.act==='againnow')change(id,{again:today()},'Added to Reading now');
-  else if(d.act==='again'){const box=$('again');box.hidden=!box.hidden;if(!box.hidden)box.innerHTML='<div class="actions" style="margin:0"><button type="button" class="btn main" data-act="againnow">I’m reading it again now</button></div><form id="againform"><p style="margin:14px 0 0"><b>Or log a reread you finished</b></p><div class="row2"><div><label for="ra-date">On this day</label><input type="date" id="ra-date"></div><div><label for="ra-year">Or just the year</label><input type="number" id="ra-year" inputmode="numeric" min="1900" max="'+new Date().getFullYear()+'"></div></div><div class="actions" style="margin-top:12px"><button class="btn quiet" type="submit">Log reread</button></div><p class="note">Each reread counts as a book in the year you finished it.</p></form>'}});
-$('book').addEventListener('submit',e=>{if(e.target.id!=='againform')return;e.preventDefault();const id=location.hash.slice(6),b=books[id],d=$('ra-date').value||$('ra-year').value;if(!b)return;if(!d){$('ra-date').focus();return}
-  change(id,{rereads:[...(b.rereads||[]),String(d)].sort()},'Reread logged for '+fmtDate(String(d)))});
+  else if(d.act==='again')openRead(id,{})});
+$('book').addEventListener('click',e=>{const a=e.target.closest('[data-toyear]');if(a){shelfYear=a.dataset.toyear;statTab='read';$('q').value='';shelfAt=null}});
+
+/* ---------- one read of a book: a new reread, the end of one in progress, or changing one already logged ---------- */
+let rr=null; // {id, at (which read is being changed), finishing, mode}
+const miniCover=b=>'<span class="wcov" style="background-color:'+bookColor(b)+'"><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(imgOf(b)?'<img alt="" src="'+esc(imgOf(b))+'">':'')+'</span>';
+function openRead(id,o){
+  const b=books[id],x=o.at===undefined?null:o.at<0?b:readsOf(b).find(q=>q.at===o.at);
+  rr={id,at:o.at,finishing:!!o.finishing,mode:o.mode||'done'};
+  const d=x?(x.noReadDate?'':x.date):o.date||(o.finishing?today():''),yo=yearOnly(d);
+  $('rr-title').textContent=x?'Edit this read':o.finishing?'You finished it again!':'Reading it again';
+  $('rr-book').innerHTML=miniCover(b)+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+'</small></span>';
+  $('rr-mode').hidden=!!x||!!o.finishing;$('rr-del').hidden=!x||!(b.rereads||[]).length;
+  $('rr-start').value=(x?x.started:o.start)||'';$('rr-date').value=yo?'':d;$('rr-year').value=yo?d:'';$('rr-year').max=new Date().getFullYear();
+  $('rr-thoughts').value=(x?!x.shared&&x.thoughts:o.thoughts)||'';rating=Number((x?x.rating:o.rating)||0);
+  $('rr-save').textContent=x?'Save changes':'Save this read';$('rr-err').textContent='';
+  drawRate();drawRead();location.hash='reread';
+}
+const readDate=()=>$('rr-date').value||$('rr-year').value.trim();
+function drawRead(){
+  if(!rr)return;const b=books[rr.id],now=rr.mode==='now';
+  for(const t of document.querySelectorAll('#rr-mode button')){const on=t.dataset.m===rr.mode;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)}
+  $('rr-wdate').hidden=$('rr-wyear').hidden=$('rr-opinion').hidden=now;
+  const y=readDate().slice(0,4),kept=[...new Set(readsOf(b).map(yearOf))].filter(k=>k!==NODATE);
+  $('rr-lands').hidden=rr.at!==undefined;
+  $('rr-lands').innerHTML=now?'Nothing is added to your shelf yet. When you tap <b>I finished it</b>, a new copy goes on that year’s shelf.':
+    /^\d{4}$/.test(y)?'A new copy goes on your <b>'+esc(y)+'</b> shelf.'+(kept.length?' Your '+esc(kept.join(' and '))+(kept.length>1?' copies stay where they are.':' copy stays where it is.'):''):'Add the day or year you finished it, and a new copy goes on that year’s shelf. Still reading? Tap <b>Reading it now</b>.';
+}
+$('rr-mode').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;rr.mode=t.dataset.m;if(rr.mode==='now'&&!$('rr-start').value)$('rr-start').value=today();drawRead()});
+$('rr-date').addEventListener('input',()=>{if($('rr-date').value)$('rr-year').value='';drawRead()});
+$('rr-year').addEventListener('input',()=>{if($('rr-year').value)$('rr-date').value='';drawRead()});
+$('rr-cancel').onclick=()=>{location.hash='book-'+rr.id};
+$('rr-del').onclick=()=>{
+  const b=books[rr.id],rest=[...(b.rereads||[])],id=rr.id;let f;
+  if(rr.at>=0){rest.splice(rr.at,1);f={rereads:rest}}
+  else{const n=readsOf(b).filter(x=>x.at>=0)[0];rest.splice(n.at,1);f={rereads:rest,date:n.date,started:n.started||undefined,rating:n.rating,thoughts:n.shared?'':n.thoughts,noReadDate:undefined,addedLater:undefined,dateSkip:undefined}} // the next read becomes the first
+  if(!rest.length)f.rereads=undefined;
+  change(id,f,'That read was removed');location.hash='book-'+id};
+$('rrform').addEventListener('submit',e=>{
+  e.preventDefault();if(!rr)return;const {id,at,mode}=rr,b=books[id],start=$('rr-start').value,d=readDate(),stop=t=>{$('rr-err').textContent=t;$('rr-err').scrollIntoView({block:'center'})};
+  if(mode==='now'){const s=start||today();if(s>today())return stop('The start date is in the future.');change(id,{again:s},'Added to Reading now');location.hash='book-'+id;return}
+  const first=at!==undefined&&at<0;
+  if(!d&&!(first&&b.noReadDate))return stop(at===undefined&&!rr.finishing?'Add the day or year you finished it. If you’re still reading, tap Reading it now.':'Add the day you finished it, or just the year.');
+  if(d&&(!/^\d{4}(-\d\d-\d\d)?$/.test(d)||d<'1900'||d>today()))return stop('Check the finish date. It can’t be in the future.');
+  if(d&&start&&(yearOnly(d)?start.slice(0,4):start)>d)return stop('The start date is after the finish date.');
+  const one={date:d,started:start,rating,thoughts:$('rr-thoughts').value.trim()};
+  if(first)change(id,d?{...one,started:start||undefined,noReadDate:undefined,dateSkip:undefined,addedLater:undefined}:{started:start||undefined,rating,thoughts:one.thoughts},'Changes saved');
+  else if(at>=0)change(id,{rereads:b.rereads.map((x,i)=>i===at?one:x)},'Changes saved');
+  else change(id,{rereads:[...(b.rereads||[]),one],...(rr.finishing?{again:undefined}:{})},'Added to your '+d.slice(0,4)+' shelf');
+  if(d){shelfYear=d.slice(0,4)}location.hash='book-'+id;
+});
+
+/* ---------- adding a book that is already here ---------- */
+let sameOk=false; // they said it is a different edition
+const wholeTitle=t=>norm(String(t||'').replace(/\([^)]*\)\s*$/,''));
+function alreadyHave(title,author,isbn){
+  const t=wholeTitle(title),short=norm(cleanTitle(title)),code=String(isbn||'').replace(/[^0-9Xx]/g,''),last=a=>norm(a).split(' ').pop();if(!t)return null;
+  return Object.values(books).filter(b=>{
+    if(code&&code===String(b.isbn||'').replace(/[^0-9Xx]/g,''))return true;
+    if(last(author)&&last(b.author)&&last(author)!==last(b.author))return false;
+    const o=wholeTitle(b.title);return o===t||(o===short&&!/:.*\d/.test(title))||(norm(cleanTitle(b.title))===t&&!/:.*\d/.test(b.title)) // "Dracula: A Novel" is Dracula, "Series: Book 2" is not "Series"
+  }).sort((a,b)=>isRead(b)-isRead(a))[0]||null;
+}
+function askHave(b,x,other){ // x: what they had typed for this read; other: what to do for a different edition
+  const box=$('have'),read=readsOf(b),l=read.at(-1),again=isRead(b)&&b.again;
+  const where=again?'You’re reading it again now, since '+fmtDate(b.again):isRead(b)?(l.noReadDate?'You’ve read it, with no date':'You finished it '+(yearOnly(l.date)?'in ':'on ')+fmtDate(l.date)):{want:'It’s on your Want to read list',reading:'You’re reading it now',dnf:'You stopped reading it'+(b.date?' on '+fmtDate(b.date):'')}[b.status];
+  const go=again||b.status==='reading'?['I finished it','Fills in the finish date on the same book.']:isRead(b)?['I read it again','Adds a new set of dates to the same book.']:['I’ve read it now','Moves the one you have to your finished books.'];
+  box.innerHTML='<h2 id="havetitle">You already have this one</h2><div class="havebk">'+miniCover(b)+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+'</small><small>'+esc(where)+(read.length>1?' (read '+(read.length===2?'twice':read.length+' times')+')':'')+'</small>'+(isRead(b)&&l.rating?stars(l.rating):'')+'</span></div>'+
+    '<button type="button" class="pick first" data-h="again"><b>'+go[0]+'</b><small>'+go[1]+'</small></button><button type="button" class="pick" data-h="other"><b>It’s a different edition</b><small>Adds it as a separate book.</small></button><button type="button" class="pick" data-h="never"><b>Never mind</b><small>Opens the one you have.</small></button>';
+  box.onclick=e=>{if(e.target===box){box.close();return}const h=e.target.closest('[data-h]')?.dataset.h;if(!h)return;box.close();
+    if(h==='other'){sameOk=true;other();return}
+    editing=null;
+    if(h==='never')location.hash='book-'+b.id;
+    else if(again)openRead(b.id,{...x,mode:'done',start:b.again,finishing:true});
+    else if(isRead(b))openRead(b.id,x);
+    else{editing=b.id;fillForm(b);$('f-status').value='read';$('f-date').value=x.date;if(x.start)$('f-start').value=x.start;if(x.rating)rating=x.rating;if(x.thoughts)$('f-thoughts').value=x.thoughts;drawRate();drawStatus();$('formtitle').textContent='You finished it!';$('save').textContent='Save book';window.scrollTo(0,0)}};
+  box.showModal();
+}
+const typedRead=()=>({date:$('f-status').value==='read'?$('f-date').value:'',start:$('f-start').value,mode:$('f-status').value==='reading'?'now':'done',rating,thoughts:$('f-thoughts').value.trim()});
+for(const i of ['f-title','f-author'])$(i).addEventListener('input',()=>{sameOk=false});
+
 function drawGrid(id){
   const top=rankedGenres().slice(0,24);const cells=[...top.slice(0,12),null,...top.slice(12,24)];
   $('ggrid').innerHTML='<div class="ggrid">'+cells.map(g=>g===null?'<button type="button" class="gother" data-other="1">Other</button>':g?'<button type="button" data-g="'+esc(g)+'" style="--c:'+genreColor(g)+'">'+esc(g)+'</button>':'<span></span>').join('')+'</div><form id="gform" hidden class="tagadd"><input type="text" id="gname" maxlength="32" placeholder="Type a genre, like Cozy fantasy" aria-label="New genre"><button class="btn main" type="submit">Save</button></form>';
@@ -1748,10 +1875,13 @@ $('rminus').onclick=()=>nudge(-.25);$('rplus').onclick=()=>nudge(.25);
 function drawStatus(){const v=$('f-status').value;drawFormGet();
   $('w-date').hidden=v==='want'||v==='reading';$('l-date').textContent=v==='dnf'?'Stopped on':'Finished on';
   (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want';
+  const many=!!(editing&&books[editing]&&isRead(books[editing])&&((books[editing].rereads||[]).length||books[editing].again));
+  $('f-readsnote').hidden=!many;$('w-status').hidden=$('w-thoughts').hidden=many;if(many)$('w-rate').hidden=$('w-start').hidden=true;
   $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
-$('f-status').onchange=()=>{if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
-function resetForm(){resetLink();genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
-function fillForm(b){resetLink();gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
+$('f-date').addEventListener('input',()=>{$('f-dnote').hidden=true});
+$('f-status').onchange=()=>{if(!$('f-dnote').textContent.startsWith('Saved as'))$('f-dnote').hidden=true;if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
+function resetForm(){sameOk=false;resetLink();genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value='';$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
+function fillForm(b){resetLink();gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||'');$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
@@ -1761,10 +1891,12 @@ $('form').addEventListener('submit',e=>{
   if(!sno){$('f-snote').textContent='The number should look like 3, 2.5, or 1-3 for a box set.';$('f-sno').focus();return}
   if(!sname&&sno.no){$('f-snote').textContent='Type the name of the series too, or clear the number.';$('f-series').focus();return}
   const old=editing&&books[editing];
+  if(!old&&!sameOk){const have=alreadyHave(title,$('f-author').value,$('f-isbn').value);if(have){askHave(have,typedRead(),()=>$('form').requestSubmit());return}}
   const status=$('f-status').value,dated=status==='read'||status==='dnf',start=$('f-start').value;
   const again=!!old&&isRead(old)&&status==='reading'&&$('f-again').checked; // a finished book being read again keeps its place in its year
   const keepNoDate=!!(old&&old.noReadDate&&!$('f-date').value);
   const keepYear=!!(old&&!old.noReadDate&&yearOnly(old.date)&&!$('f-date').value);
+  if(dated&&!$('f-date').value&&!keepNoDate&&!keepYear){$('f-dnote').textContent=status==='dnf'?'Add the day you stopped.':'Add the day you finished it. If you’re still reading, change Status to Reading now.';$('f-dnote').hidden=false;$('f-dnote').scrollIntoView({block:'center'});return}
   const b={...(old||{}),id:old?old.id:newId(),title,author:$('f-author').value.trim(),date:!dated?(old&&old.date)||'':keepNoDate||keepYear?old.date:($('f-date').value||today()),pages:Number($('f-pages').value)||0,isbn:$('f-isbn').value.trim(),genre:$('f-genre').value,format,tags:[...tagSel],warnings:[...warnSel],coverUrl,rating,thoughts:$('f-thoughts').value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
   putSeries(b,sname,sno.no);
   if(again){b.again=start||today()}else{if(status==='read')delete b.status;else b.status=status;if(start&&status!=='want')b.started=start;else if(status!=='want')delete b.started}
@@ -1895,8 +2027,9 @@ async function findBook(){
     for(let i=0;i<Math.max(a.length,g.length);i++)for(const x of [a[i],g[i]]){if(!x)continue;const k=norm(x.title).slice(0,40)+'|'+norm(x.author);if(seen.has(k)){const y=all.find(z=>norm(z.title).slice(0,40)+'|'+norm(z.author)===k);if(y){y.pages||=x.pages;y.isbn||=x.isbn;y.genre||=x.genre;y.tags=[...new Set([...y.tags,...x.tags])];if(!y.cover){y.cover=x.cover;y.thumb=x.thumb}}continue}seen.add(k);all.push(x)}
     const list=all.slice(0,8);
     if(!list.length){$('hits').innerHTML='<p class="note">'+(ol.status==='rejected'&&gb.status==='rejected'?'Search did not work this time. Check your connection, or type the details below.':'No matches. Try different words, or just type the details below.')+'</p>';return}
-    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--line);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+' · '+esc(x.src)+'</small></span></button>').join('');
-    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();drawFormGet();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
+    $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--line);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+' · '+esc(x.src)+'</small>'+(alreadyHave(x.title,x.author,x.isbn)?'<span class="own">You have this one</span>':'')+'</span></button>').join('');
+    const useHit=x=>{$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();drawFormGet();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
+    $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;const b=!editing&&alreadyHave(x.title,x.author,x.isbn);if(b)askHave(b,typedRead(),()=>useHit(x));else useHit(x)};
   }catch(err){$('hits').innerHTML='<p class="note">Search did not work this time. Check your connection, or type the details below.</p>'}
   finally{finding=false;$('findbtn').disabled=false}
 }
