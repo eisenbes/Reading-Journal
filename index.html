@@ -421,7 +421,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div id="coverwrap">
         <label>Cover</label>
         <div id="coverpick" class="finder" hidden></div>
-        <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
+        <div class="coverbox"><img id="coverimg" alt="" hidden><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
         <div class="tagadd"><input type="text" inputmode="url" id="f-clink" placeholder="Or paste a link to a cover" aria-label="Link to a cover" autocomplete="off" enterkeyhint="go"><button type="button" class="btn quiet" id="clinkbtn">Get cover</button></div>
         <p class="note" id="covernote" role="status"></p>
         <button type="button" class="btn quiet how" data-how>Show me how</button>
@@ -1779,7 +1779,7 @@ $('home').addEventListener('click',e=>{
 });
 
 /* ---------- cover ---------- */
-function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;im.style.visibility='';if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
+function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;im.style.visibility='';if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl}
 $('coverdel').onclick=()=>setCover('');
 $('coverfind').onclick=()=>{const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}pickCovers({title,author:$('f-author').value.trim(),cover:coverUrl,thumb:coverUrl,src:'Current'})};
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
@@ -1791,20 +1791,10 @@ async function storeCover(blob){
   if(up.error)throw up.error;
   return sb.storage.from('covers').getPublicUrl(path).data.publicUrl;
 }
-$('f-cover').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  $('covernote').textContent='Adding photo…';
-  try{
-    const blob=await shrink(f);
-    if(sb&&signedIn)setCover(await storeCover(blob));
-    else{setCover('');$('covernote').textContent='Photos need sign-in to be saved.';return}
-    $('covernote').textContent='Cover added. It saves when you save the book.';
-  }catch(err){$('covernote').textContent='That photo could not be added. Try another.'}
-});
 
-/* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then it is stored like a photo ---------- */
+/* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then a smaller copy is stored ---------- */
 const LINKTIP='Paste the address of a picture, or of the book’s page on a site like Goodreads.';
-const COVERTIP='Search finds covers from Open Library and Google Books. You can also take a photo of the book, or paste a link to a picture or to the book’s page on a site like Goodreads.';
+const COVERTIP='Find covers looks in Open Library and Google Books. You can also paste a link to a picture or to the book’s page on a site like Goodreads.';
 const LINKWHY={'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
   'not-picture':'No picture was found at that link. Tap Show me how to see which link to copy.','too-big':'That picture is too large to copy. Try a smaller one.',
   refused:'That site does not let its pictures be copied. Try the same cover on another site.','sign-in':'Sign in to save a cover from this link.',store:'The picture was found but could not be saved. Try again.'};
@@ -1933,7 +1923,7 @@ async function pickCovers(x){
   await Promise.all(jobs);
   if(run!==pickRun)return;
   const list=found.slice(0,30);
-  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can add your own photo, or paste a link to a cover below.</p>';return}
+  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can paste a link to a cover below.</p>';return}
   box.innerHTML='<p style="font-weight:600;margin:0 0 6px">Pick a cover <span class="note">('+list.length+' found)</span></p><div class="covergrid">'+list.map((c,i)=>'<button type="button" data-i="'+i+'" class="'+(c.big===coverUrl?'on':'')+'" aria-label="Cover '+(i+1)+(c.label?', '+esc(c.label):'')+'"><img alt="" loading="lazy" src="'+esc(c.small)+'"><small>'+esc(c.label||'')+'</small></button>').join('')+'</div><div class="actions" style="margin-top:8px"><button type="button" class="btn quiet" id="nocover">No cover</button></div>';
   box.querySelector('.covergrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;setCover(list[b.dataset.i].big);for(const o of box.querySelectorAll('.covergrid button'))o.classList.toggle('on',o===b)};
   $('nocover').onclick=()=>{setCover('');for(const o of box.querySelectorAll('.covergrid button'))o.classList.remove('on')};
@@ -2105,7 +2095,7 @@ function renderAdmin(){
       row('Accounts with books',n(s.withBooks),n(s.imported)+' used the Goodreads import')+
       row('Books saved',n(s.books),n(s.finished)+' finished, '+n(s.audio)+' audiobooks')+
       row('Database space',mb(s.dbBytes)+' MB','of '+n(DBMAX)+' MB on the free plan')+
-      row('Cover photo space',mb(s.coverBytes)+' MB','of '+n(COVERMAX)+' MB on the free plan')+'</dl>'+
+      row('Saved cover space',mb(s.coverBytes)+' MB','of '+n(COVERMAX)+' MB on the free plan')+'</dl>'+
     '<h3>Accounts</h3><p class="note">You can see how many books someone has, but not which ones, or their ratings and thoughts.</p>'+
     s.readers.slice(0,adMax).map(r=>'<div class="serrow reader"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small></span><small>'+countBooks(r.books)+'<br>'+(r.active?'Active '+dayOf(r.active):'Never signed in')+'</small></div>').join('')+
     (s.readers.length>adMax?'<div class="actions"><button type="button" class="btn quiet" data-admore="1">Show more</button></div>':'');
