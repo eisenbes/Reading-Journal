@@ -506,6 +506,8 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     <details id="acct"><summary>Account and backup</summary>
       <p class="note" id="acctwho"></p>
       <div class="actions"><button class="btn main" type="button" id="savebk">Download backup file</button><button class="btn quiet" type="button" id="copybk">Copy backup as text</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
+      <div id="outwarn" class="finder" role="alert" hidden><p style="margin:0" id="outtxt"></p><div class="actions" style="margin-top:12px"><button class="btn main" type="button" id="outstay">Stay signed in</button><button class="btn danger" type="button" id="outgo">Sign out and lose them</button></div></div>
+      <p class="note" id="outmsg" role="status"></p>
       <p class="note" id="bklast"></p>
       <p class="note" id="bkmsg" aria-live="polite"></p>
       <h3 style="font-size:20px;margin-top:22px">Bring in books from a backup</h3>
@@ -649,18 +651,21 @@ async function push(id){
     if(books[id]===sent)delete pending[id]; // changed again while saving: keep it waiting
     cache();
     if(!Object.keys(pending).length)setSync('Saved to your account');
-  }catch(e){setSync('Saved on this phone, will sync later')}
+  }catch(e){syncFailed()}
 }
 async function pushAll(){
   if(!sb||!signedIn)return;
-  const ids=Object.keys(pending),sets=ids.filter(id=>pending[id]==='set'&&books[id]),dels=ids.filter(id=>pending[id]==='del');
-  try{
-    for(let i=0;i<sets.length;i+=200){const chunk=sets.slice(i,i+200),sent=chunk.map(id=>books[id]);const res=await sb.from('books').upsert(chunk.map(id=>({id,user_id:uid,data:books[id],updated_at:new Date().toISOString()})));if(res.error)throw res.error;chunk.forEach((id,k)=>{if(pending[id]==='set'&&books[id]===sent[k])delete pending[id]})}
-    if(dels.length){const res=await sb.from('books').delete().in('id',dels);if(res.error)throw res.error;for(const id of dels)if(pending[id]==='del')delete pending[id]}
-    for(const id of ids)if(pending[id]&&!books[id]&&pending[id]==='set')delete pending[id];
-    cache();setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  }catch(e){setSync('Saved on this phone, will sync later')}
+  const ids=Object.keys(pending),sets=ids.filter(id=>pending[id]==='set'&&books[id]),dels=ids.filter(id=>pending[id]==='del');let failed=false;
+  for(let i=0;i<sets.length;i+=200){ // a batch that fails keeps waiting, and does not hold up the others
+    const chunk=sets.slice(i,i+200),sent=chunk.map(id=>books[id]);
+    try{const res=await sb.from('books').upsert(chunk.map((id,k)=>({id,user_id:uid,data:sent[k],updated_at:new Date().toISOString()})));if(res.error)throw res.error;chunk.forEach((id,k)=>{if(pending[id]==='set'&&books[id]===sent[k])delete pending[id]})}catch(e){failed=true}
+  }
+  if(dels.length)try{const res=await sb.from('books').delete().in('id',dels);if(res.error)throw res.error;for(const id of dels)if(pending[id]==='del')delete pending[id]}catch(e){failed=true}
+  for(const id of ids)if(pending[id]&&!books[id]&&pending[id]==='set')delete pending[id];
+  cache();if(failed)syncFailed();else setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
 }
+/* say how many books are only on this device, so a problem does not go unnoticed */
+function syncFailed(){const n=Object.keys(pending).length;setSync(n?countBooks(n)+' not saved to your account yet':'Saved on this phone, will sync later')}
 /* an Undo on screen belongs to the change before this one, so take it away */
 function dropToast(){undoFn=null;$('toast').classList.remove('on')}
 function saveBook(b){dropToast();books[b.id]=b;pending[b.id]='set';cache();render();push(b.id)}
@@ -2154,7 +2159,7 @@ async function pullNow(){
   const me=uid,before={...books};
   const [b,p]=await Promise.all([allRows(),sb.from('profiles').select('tags,warnings,genres').eq('user_id',uid).maybeSingle()]);
   if(uid!==me)return;
-  if(b.error){setSync('Saved on this phone, will sync later');return}
+  if(b.error){syncFailed();return}
   const next={};for(const row of b.data||[])next[row.id]=row.data;
   for(const [id,op] of Object.entries(pending)){if(op==='set'&&books[id])next[id]=books[id];if(op==='del')delete next[id]}
   // anything changed on this phone while the books were loading wins over the loaded copy
@@ -2214,7 +2219,22 @@ $('l-up').onclick=async()=>{
   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
   $('l-msg').textContent=error?'Could not create the account: '+error.message:(data.session?'':'Check your email for a link to confirm your account, then come back and sign in.');
 };
-$('signout').onclick=async()=>{if(sb){await sb.auth.signOut();books={};pending={};cache();render()}};
+/* Signing out clears this device, so save what is still waiting first, and ask before losing anything that will not save. */
+$('signout').onclick=async()=>{
+  if(!sb||$('signout').disabled)return;
+  $('outwarn').hidden=true;$('outmsg').textContent='';
+  if(Object.keys(pending).length){$('signout').disabled=true;$('outmsg').textContent='Saving your books first…';await pushAll();$('signout').disabled=false;$('outmsg').textContent=''}
+  const n=Object.keys(pending).length;if(!n)return leave();
+  $('outtxt').textContent=countBooks(n)+(n===1?' has changes that are':' have changes that are')+' only on this device and not saved to your account. If you sign out now, those changes are lost. Check your connection and try again, or download a backup file first.';
+  $('outwarn').hidden=false;
+};
+$('outstay').onclick=()=>{$('outwarn').hidden=true};
+$('outgo').onclick=()=>leave();
+async function leave(){
+  let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
+  if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
+  $('outwarn').hidden=true;books={};pending={};cache();render();
+}
 }
 </script>
 </body>

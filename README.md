@@ -44,3 +44,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v24 | Add a cover from a link: paste the address of a picture, or of the book's page on a site like Goodreads, and the app saves its own copy. On the edit form and on the list of books without covers |
 | v25 | "Show me how" at the top of the list of books without covers, and on the book form: a short animation of finding a cover on Google Images and copying its link, with the steps written out. The "Add cover photo" button is gone; covers already added that way stay |
 | v26 | "Search for book cover" opens Google Images in a new tab, already searching for that book; the box for the link is waiting on return |
+| v27 | Two readers can both save the same Goodreads book; signing out saves waiting books first and asks before losing any; the top of the page says how many books are not saved yet |

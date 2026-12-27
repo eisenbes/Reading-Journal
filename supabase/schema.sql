@@ -1,10 +1,11 @@
 -- Reading journal database. Each person can only see and change their own rows.
 
 create table if not exists public.books (
-  id text primary key,
+  id text not null,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   data jsonb not null,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id) -- per reader: Goodreads imports use the same id for the same book in every account
 );
 create index if not exists books_user_id_idx on public.books(user_id);
 alter table public.books enable row level security;
