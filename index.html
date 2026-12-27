@@ -145,7 +145,11 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .coverbox img{width:72px;height:104px;object-fit:cover;border-radius:4px;background:var(--card)}
 .filebtn{display:inline-flex;align-items:center;margin:0;font-size:16px}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0 0}
+.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0}.linkrow>.btn{margin:0 8px 6px 0}
+.how{display:inline-flex;align-items:center;gap:8px}.how::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--acc)}
+#linkhow{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
+#linkhow::backdrop{background:rgba(10,10,25,.6)}#linkhow h2{font-size:26px;margin:0 0 12px}
+#linkhow img{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--card)}#linkhow ol{margin:14px 0;padding-left:24px}#linkhow li{margin:4px 0}
 .bigcover{width:140px;max-width:40%;border-radius:6px;float:right;margin:0 0 10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .book b{display:block;font-size:17px;line-height:1.25}
 .book small{color:var(--soft);font-size:14px}
@@ -420,6 +424,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
         <div class="tagadd"><input type="text" inputmode="url" id="f-clink" placeholder="Or paste a link to a cover" aria-label="Link to a cover" autocomplete="off" enterkeyhint="go"><button type="button" class="btn quiet" id="clinkbtn">Get cover</button></div>
         <p class="note" id="covernote" role="status"></p>
+        <button type="button" class="btn quiet how" data-how>Show me how</button>
       </div>
       <label>Keywords</label>
       <div class="chips" id="tagchips"></div>
@@ -554,6 +559,11 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
+<dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover link</h2>
+  <img id="howgif" alt="Animation of the five steps written below">
+  <ol><li>Google the book’s title, like Green Eggs and Ham.</li><li>Go to <b>Images</b>.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol>
+  <p class="note">On a phone, press and hold the big picture, choose <b>Open image in new tab</b>, then copy the address at the top of that tab.</p>
+  <div class="actions"><button type="button" class="btn main" id="howclose">Got it</button></div></dialog>
 <script>
 {
 const KEY='rj-books-v1', PEND='rj-pending-v1';
@@ -1068,9 +1078,10 @@ function renderCovers(){
   $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover',linkRow);
 }
 /* books without a cover can be given one right here, one link at a time */
+const HOWBTN='<button type="button" class="btn quiet how" data-how>Show me how</button>';
 let linkFor=null,linkText='',linkMsg='',linkBusy=false;
-const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>':
-  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
+const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>'+HOWBTN:
+  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>'+HOWBTN)+'</div>';
 async function useRowLink(){
   const id=linkFor;if(linkBusy||!id||!linkText.trim())return;
   linkBusy=true;linkMsg='Getting the cover…';renderCovers();
@@ -1794,7 +1805,7 @@ $('f-cover').addEventListener('change',async e=>{
 const LINKTIP='Paste the address of a picture, or of the book’s page on a site like Goodreads.';
 const COVERTIP='Search finds covers from Open Library and Google Books. You can also take a photo of the book, or paste a link to a picture or to the book’s page on a site like Goodreads.';
 const LINKWHY={'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
-  'not-picture':'No picture was found at that link. Press and hold the cover (or right-click it), choose Copy image address, and paste that.','too-big':'That picture is too large to copy. Try a smaller one.',
+  'not-picture':'No picture was found at that link. Tap Show me how to see which link to copy.','too-big':'That picture is too large to copy. Try a smaller one.',
   refused:'That site does not let its pictures be copied. Try the same cover on another site.','sign-in':'Sign in to save a cover from this link.',store:'The picture was found but could not be saved. Try again.'};
 const linkWhy=e=>LINKWHY[e.message]||'That link could not be reached. Check your connection, or try another link.';
 const pastedLink=(was,now)=>now.length-was.length>10&&/^\s*(https?:\/\/|data:image\/)\S+\s*$/i.test(now); // pasted in one go, so there is no need to tap the button
@@ -1821,6 +1832,16 @@ async function coverFromLink(text){
   if(safeUrl(link)&&await shows(link))return{url:link,copied:false}; // the site refused a copy but lets the picture be shown
   stop(why);
 }
+/* the animated how-to: a fresh address each time makes it start from step 1 */
+let howBlob=null,howUrl='';
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('[data-how]'))return;
+  $('howgif').removeAttribute('src');$('howgif').style.visibility='';$('linkhow').showModal();$('linkhow').scrollTop=0;
+  try{howBlob??=await fetch('cover-link-help.gif').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.blob()});if($('linkhow').open)$('howgif').src=howUrl=URL.createObjectURL(howBlob)}catch(x){$('howgif').src='cover-link-help.gif'}
+});
+$('howclose').onclick=()=>$('linkhow').close();
+$('linkhow').addEventListener('click',e=>{if(e.target===$('linkhow'))$('linkhow').close()}); // a tap outside the box
+$('linkhow').addEventListener('close',()=>{URL.revokeObjectURL(howUrl);howUrl=''});
 let linkRun=0,linkFailedOn='';
 function resetLink(){linkRun++;linkFailedOn='';$('f-clink').value=clinkWas='';$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=false;$('covernote').textContent=COVERTIP}
 async function useFormLink(){
