@@ -183,7 +183,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .formbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;border-top:1px solid var(--line);z-index:4}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--band);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 4px 12px;font-weight:600;font-size:14px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 2px 12px;font-weight:600;font-size:14px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 nav a .ic{position:relative;display:flex}nav a .ic b{position:absolute;left:14px;top:-6px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;background:#c8331a;color:#fff;font-size:12px;font-weight:800;line-height:18px}
 nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
@@ -305,6 +305,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 #account h3,#v-account>h3,#acct>h3{font-size:26px;margin:34px 0 10px}
 #v-account details{margin:0;padding:0}#v-account summary,.feat summary{list-style:none}#v-account summary::-webkit-details-marker{display:none}#v-account summary{justify-content:space-between;min-height:56px;font-size:18px}#v-account summary::after{content:"▾";color:var(--soft);font-size:14px}#v-account details[open] summary::after{content:"▴"}
 #v-account #grbox[open]{padding-bottom:18px}#v-account .restore{margin-top:18px;border-bottom:1px solid var(--line)}
+#v-account{padding-bottom:72px} /* so a message at the bottom never covers Sign out */
 .acctname h2{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}
 .acctname .linkbtn{margin-left:10px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 14px;margin:0;padding:0}
@@ -845,7 +846,7 @@ $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().
 /* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
 /* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
 const CHANGES=[
-  {v:29,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
+  {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
   {v:28,date:'2026-12-27',title:'Log a book you read again',items:['Add a book you already have and choose “I read it again”','Each read keeps its own dates, rating and thoughts','A finished reread puts another copy on that year’s shelf','The finish date now starts blank']},
   {v:27,date:'2026-12-27',title:'Safer saving',items:['Fixed: some Goodreads imports did not save to the account','Signing out saves waiting books first, and asks before losing any','The top of the page says how many books are not saved yet']},
   {v:26,date:'2026-12-27',title:'Easier book covers',items:['“Search for book cover” opens Google Images for that book','Paste a link to a picture and the app keeps its own copy','“Show me how” plays a short animation of the steps']},
@@ -884,25 +885,27 @@ function renderFeatures(){
   $('features').innerHTML=FEATURES.map(([h,to,go,l],i)=>'<details class="feat"'+(i?'':' open')+'><summary>'+esc(h)+'<small>'+l.length+'</small></summary><ul>'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul><a class="linkbox" href="#'+to+'">'+esc(go)+' ›</a></details>').join('');
 }
 function renderRoadmap(){$('roadmap').innerHTML=ROADMAP.map(([h,l])=>'<h3>'+esc(h)+'</h3><ul class="plan">'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul>').join('')}
-/* The pop-up. `prefs.seen` is the newest version this reader has been shown; someone new starts at the latest, because everything is new to them. */
-function newsSeen(){prefs.seen=LATEST;lsSet('rj-prefs-v1',prefs)}
+/* The pop-up. `prefs.seen` is the newest version this reader has been shown. Someone new starts at the latest, because everything is new to them.
+   Accounts from before the pop-up existed have no `seen`, and start from version 28. Call only once the account's books have loaded. */
+function newsSeen(){if(prefs.seen===LATEST)return;prefs.seen=LATEST;aboutChanged()}
 function offerNews(){
-  if(location.hash&&location.hash!=='#shelf')return; // never on top of something they are doing
-  if(!Object.keys(books).length){newsSeen();return}
-  const l=CHANGES.filter(c=>c.v>(prefs.seen||28));if(!l.length||$('whatsnew').open)return;
+  if(!prefs.seen&&!Object.keys(books).length){newsSeen();return}
+  if(recovery||!['','shelf'].includes(location.hash.slice(1))||document.querySelector('dialog[open]'))return; // never on top of something they are doing
+  const l=CHANGES.filter(c=>c.v>(prefs.seen||28));if(!l.length)return;
   $('newslist').innerHTML=newsHTML(l.slice(0,3))+(l.length>3?'<p class="note" style="margin:0 0 12px">And '+plural(l.length-3,'earlier change')+'.</p>':'');
   $('whatsnew').showModal();$('newslist').scrollTop=0;$('newsok').focus({preventScroll:true});
 }
 $('whatsnew').addEventListener('close',newsSeen);
-$('newsok').onclick=()=>$('whatsnew').close();
+$('newsok').onclick=()=>{newsSeen();$('whatsnew').close()}; // at once, in case the app is closed right after
 $('newsall').onclick=()=>{$('whatsnew').close();location.hash='changes'};
 
 /* ---------- the account page ---------- */
 let nameEdit=false;
 function renderAccount(){
-  const nm=String(prefs.name||'').trim();
+  const nm=String(prefs.name||'').trim(),typed=$('acctnm')?.value,typing=document.activeElement?.id==='acctnm'; // the page can redraw while someone is typing a name
   $('acctname').innerHTML=nameEdit||!nm?'<h2>'+(nm?esc(nm):'Your account')+'</h2><form id="nameform"><label for="acctnm">What should we call you?</label><div class="tagadd" style="margin-top:0"><input type="text" id="acctnm" maxlength="40" autocomplete="nickname" value="'+esc(nm)+'"><button class="btn main" type="submit">Save</button></div><p class="note">Only you see this name.</p></form>'
     :'<h2>'+esc(nm)+'<button type="button" class="linkbtn" id="nameedit" style="font:600 15px Figtree,system-ui,sans-serif">Change name</button></h2>';
+  if(typed&&$('acctnm')){$('acctnm').value=typed;if(typing)$('acctnm').focus()}
   $('lastnew').textContent='Latest: '+CHANGES[0].title+', '+newsDate(CHANGES[0].date);
   const all=allReads(),n=all.length,un=Object.values(books),one=x=>Number(x).toLocaleString(),y=String(new Date().getFullYear());
   if(!n){$('account').innerHTML='<h3>Your book stats</h3><p>Your totals show up here once you finish a book. <a href="#add" style="color:inherit">Add a book</a></p>';return}
@@ -916,7 +919,7 @@ function renderAccount(){
     '<a class="job" href="#years"><span><b>Compare your years</b><small>Charts, goals and a wrap-up for each year</small></span><span aria-hidden="true">›</span></a>';
 }
 $('acctname').addEventListener('click',e=>{if(e.target.id==='nameedit'){nameEdit=true;renderAccount();$('acctnm').focus()}});
-$('acctname').addEventListener('submit',e=>{e.preventDefault();prefs.name=$('acctnm').value.trim();nameEdit=false;lsSet('rj-prefs-v1',prefs);renderAccount();toast('Name saved')});
+$('acctname').addEventListener('submit',e=>{e.preventDefault();prefs.name=$('acctnm').value.trim();nameEdit=false;aboutChanged();$('acctname').innerHTML='';renderAccount();toast(prefs.name?'Name saved':'Name removed')});
 
 /* ---------- the bookcase ---------- */
 let shelfYear=String(new Date().getFullYear());
@@ -1958,7 +1961,7 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
-  if(h==='account'&&!nameEdit)renderAccount();
+  if(h==='account')renderAccount();
   if(h==='tidy')renderTidy();
   if(h==='welcome-import')renderWelcome();
   if(wrapHash(h))renderWrap();
@@ -2399,6 +2402,23 @@ async function pullGoals(me){
   if(error||uid!==me||prefs.goalsDirty)return;
   prefs.goals=(data&&data.goals)||{};lsSet('rj-prefs-v1',prefs);renderShelf();renderYears();
 }
+/* the reader's name and the newest change they have seen. `aboutBy` is the account with a change still to save. */
+function aboutChanged(){prefs.aboutBy=uid;lsSet('rj-prefs-v1',prefs);return saveAbout()}
+async function saveAbout(){
+  if(!sb||!signedIn||prefs.aboutBy!==uid)return;
+  const name=prefs.name||'',seen=prefs.seen||null;
+  try{const {error}=await sb.from('profiles').upsert({user_id:uid,name,seen_version:seen});if(!error&&(prefs.name||'')===name&&(prefs.seen||null)===seen){delete prefs.aboutBy;lsSet('rj-prefs-v1',prefs)}}catch(e){}
+}
+async function pullAbout(me){
+  let res;try{res=await sb.from('profiles').select('name,seen_version').eq('user_id',me).maybeSingle()}catch(e){return}
+  if(res.error||uid!==me)return;
+  const d=res.data||{},mine=prefs.aboutBy===me;
+  if(!mine)prefs.name=d.name||'';
+  prefs.seen=Math.max(prefs.seen||0,d.seen_version||0); // a change seen on any device is seen
+  lsSet('rj-prefs-v1',prefs);if(mine)saveAbout();
+  if(location.hash==='#account')renderAccount();
+}
+function forgetAbout(){delete prefs.name;delete prefs.seen;delete prefs.aboutBy;nameEdit=false;$('acctname').innerHTML='';lsSet('rj-prefs-v1',prefs)}
 async function savePrefs(){
   lsSet('rj-prefs-v1',prefs);
   if(!sb||!signedIn)return;
@@ -2430,7 +2450,7 @@ async function pullNow(){
   if(!p.error){const d=p.data||{};const gs=[...(d.genres||[])];for(const x of prefs.genres||[])if(!gs.some(y=>y.name===x.name))gs.push(x);const m={...prefs,tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])],genres:gs};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length||gs.length!==(d.genres||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
   render();drawChips();
   setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  pushAll();pullGoals(me);offerWelcome();offerNews();
+  pushAll();pullGoals(me);offerWelcome();await pullAbout(me);if(uid===me)offerNews();
 }
 async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
@@ -2495,7 +2515,8 @@ $('outgo').onclick=()=>leave();
 async function leave(){
   let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
   if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
-  $('outwarn').hidden=true;books={};pending={};cache();render();
+  $('outwarn').hidden=true;books={};pending={};forgetAbout();cache();render();
+  location.hash='shelf'; // whoever signs in next starts at the Shelf, or at the welcome page if they are new
 }
 }
 </script>
