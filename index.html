@@ -145,7 +145,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .coverbox img{width:72px;height:104px;object-fit:cover;border-radius:4px;background:var(--card)}
 .filebtn{display:inline-flex;align-items:center;margin:0;font-size:16px}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0}.linkrow>.btn{margin:0 8px 6px 0}
+.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0}#linkhelp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0}#linkhelp[hidden]{display:none}#linkhelp p{margin:0}#linkhelp .btn{flex:none}
 .how{display:inline-flex;align-items:center;gap:8px}.how::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--acc)}
 #linkhow{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
 #linkhow::backdrop{background:rgba(10,10,25,.6)}#linkhow h2{font-size:26px;margin:0 0 12px}
@@ -449,6 +449,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-covers"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">ISBNs and covers</h2>
     <div class="finder"><p style="margin:0" id="isbntxt" role="status"></p><div class="actions" style="margin-top:10px" id="isbnact"><button type="button" class="btn main" id="isbnbtn"></button></div></div>
+    <div id="linkhelp"><p>You can also add a cover yourself by pasting a link to it.</p><button type="button" class="btn quiet how" data-how>Show me how</button></div>
     <div id="coverlist"></div>
   </section>
 
@@ -1075,13 +1076,13 @@ function renderCovers(){
       list.length?countBooks(list.length)+' had no full match online. You can add a cover yourself: tap Paste a cover link under the book.':'Every book has an ISBN and a cover.');
     $('isbnact').hidden=!list.length;$('isbnbtn').textContent=!n?'Look again':isbnMsg?'Try the rest again':'Fill in ISBNs and covers';$('isbnbtn').className='btn '+(n?'main':'quiet');
   }
+  $('linkhelp').hidden=list.every(b=>b.coverUrl);
   $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover',linkRow);
 }
 /* books without a cover can be given one right here, one link at a time */
-const HOWBTN='<button type="button" class="btn quiet how" data-how>Show me how</button>';
 let linkFor=null,linkText='',linkMsg='',linkBusy=false;
-const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>'+HOWBTN:
-  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>'+HOWBTN)+'</div>';
+const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>':
+  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
 async function useRowLink(){
   const id=linkFor;if(linkBusy||!id||!linkText.trim())return;
   linkBusy=true;linkMsg='Getting the cover…';renderCovers();

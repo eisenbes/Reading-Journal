@@ -42,4 +42,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v22 | Admin has its own tab next to Years, on admin accounts only, with the number of new messages |
 | v23 | The Shelf page shows a year's books as a grid of covers with the rating under each, instead of one long list; books without a cover get a plain one with title and author. Coming back from a book returns to the same spot |
 | v24 | Add a cover from a link: paste the address of a picture, or of the book's page on a site like Goodreads, and the app saves its own copy. On the edit form and on the list of books without covers |
-| v25 | "Show me how" beside "Paste a cover link": a short animation of finding a cover on Google Images and copying its link, with the steps written out |
+| v25 | "Show me how" at the top of the list of books without covers, and on the book form: a short animation of finding a cover on Google Images and copying its link, with the steps written out |
