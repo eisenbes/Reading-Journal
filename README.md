@@ -1,4 +1,4 @@
-# Reading journal
+# Bookshelf
 
 A personal phone app for logging books: star rating, thoughts, genre, keywords, trigger warnings, cover art, and year-to-year comparison.
 
@@ -33,4 +33,5 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v14 | "Date my books": quick buttons near the top for books without a date |
 | v15 | Every book has its own Series and Number; searching for a series shows all of it in order with the missing numbers; "Sort my series" suggests series online, or lets you pick books and number them together |
 | v16 | "Tidy up" page for dates, ISBNs and covers, genres and series, each with a count; the Shelf page keeps one slim line that you can hide |
-| v17 | The Shelf is the home page: tapping the "Reading journal" title on any page goes back to it, on this year with any search cleared |
+| v17 | The Shelf is the home page: tapping the title on any page goes back to it, on this year with any search cleared |
+| v18 | The app is called Bookshelf (it was Reading journal). The web address and everything saved stay the same |

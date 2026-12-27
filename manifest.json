@@ -1,6 +1,6 @@
 {
-  "name": "Reading journal",
-  "short_name": "Reading",
+  "name": "Bookshelf",
+  "short_name": "Bookshelf",
   "start_url": "./#shelf",
   "scope": "./",
   "display": "standalone",

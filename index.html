@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reading journal</title>
+<title>Bookshelf</title>
 <meta name="theme-color" content="#23264f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -261,7 +261,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1><a href="#shelf" id="home" title="Go to your Shelf">Reading journal</a></h1><span class="sync" id="sync">Loading…</span></div>
+  <div class="top"><h1><a href="#shelf" id="home" title="Go to your Shelf">Bookshelf</a></h1><span class="sync" id="sync">Loading…</span></div>
   <p class="sub" id="sub">Your shelf for this year</p>
   <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button></div>
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
@@ -362,7 +362,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-login">
     <h2 style="font-size:32px">Sign in</h2>
-    <p>Sign in to keep your journal safe and see it on any device. Your books are private to you.</p>
+    <p>Sign in to keep your bookshelf safe and see it on any device. Your books are private to you.</p>
     <form id="loginform" autocomplete="on">
       <label for="l-email">Email</label><input type="email" id="l-email" autocomplete="email" required style="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)">
       <label for="l-pass">Password</label><input type="password" id="l-pass" autocomplete="current-password" minlength="6" required style="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)">
@@ -756,7 +756,7 @@ function renderTidy(){
     job('dates','Date my books',undated().length,'Books with no read date, so they are missing from your years','Every book has a date or an answer')+
     job('covers','ISBNs and covers',isbnTodo().length,'Books missing an ISBN or a cover. The app can look them up',miss?countBooks(miss)+' had no match online':'Every book has both',isbnRun)+
     job('genres','Genres',noGenre().length,'Books showing in grey. The app can look them up','Every book has a genre',filling)+
-    job('sortseries','Sort my series',lone().filter(b=>serFound[b.id]!==0).length,'Books that might belong to a series',ns?ns.toLocaleString()+' series in your journal':'No series found',!!serRun)+
+    job('sortseries','Sort my series',lone().filter(b=>serFound[b.id]!==0).length,'Books that might belong to a series',ns?ns.toLocaleString()+' series on your bookshelf':'No series found',!!serRun)+
     '<label class="tick" style="margin-top:18px"><input type="checkbox" id="tidyshow"'+(tidyHidden()?'':' checked')+'><span>Show a reminder on the Shelf page while books need details</span></label>';
 }
 $('tidy').addEventListener('change',e=>{if(e.target.id==='tidyshow')setTidyHidden(!e.target.checked)});
@@ -830,7 +830,7 @@ function renderDates(){
   if(!dateCur&&queue.length){dateCur=queue[0].id;dateAll=false;dateOff.clear()}
   const b=books[dateCur];
   const last=dateLast?'<p class="datelast" role="status"><span>'+esc(dateLast.msg)+'</span><button type="button" class="linkbtn" data-undo="1">Undo</button></p>':'';
-  if(!b){$('dates').innerHTML=last+'<p>'+(skipped?'That is all of them, apart from '+countBooks(skipped)+' you did not remember.':'Every book in your journal has a date, or a note that you read it before adding it.')+'</p><div class="actions">'+(skipped?'<button type="button" class="btn quiet" data-again="1">Go through those again</button>':'')+'<a class="btn main linkbox" href="#years">See my years</a></div>';return}
+  if(!b){$('dates').innerHTML=last+'<p>'+(skipped?'That is all of them, apart from '+countBooks(skipped)+' you did not remember.':'Every book on your bookshelf has a date, or a note that you read it before adding it.')+'</p><div class="actions">'+(skipped?'<button type="button" class="btn quiet" data-again="1">Go through those again</button>':'')+'<a class="btn main linkbox" href="#years">See my years</a></div>';return}
   const added=addedOf(b),same=added?Object.values(books).filter(x=>addedOf(x)===added).length:0;
   const gr=(b.id.match(/(?:^|-)gr-(\d+)$/)||[])[1],group=dateGroup(b),[hintName,hints]=dateHints(b),now=new Date().getFullYear();
   $('dates').innerHTML='<p class="note" style="margin:4px 0 12px">'+countBooks(queue.length)+' left. Answers save as you go.</p>'+
@@ -942,7 +942,7 @@ function renderList(){renderKey();renderTidyLine();renderNow();
   document.body.classList.toggle('searching',!!q); // results come first while searching
   const all=[...allReads(),...Object.values(books).filter(b=>!isRead(b))].sort(byDate).filter(b=>!q||[b.title,...seriesList(b).map(x=>x.name),b.author,b.genre,b.thoughts,isAudio(b)?'audiobook listened':'',...(b.tags||[]),...(b.warnings||[])].join(' ').toLowerCase().includes(q));
   if(!Object.keys(books).length){
-    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your journal</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
+    $('list').innerHTML='<h2 style="font-size:30px;margin-top:10px">Start your bookshelf</h2><p>Coming from Goodreads? Go to <b>Years</b>, then <b>Import from Goodreads</b>, to bring in your whole list.</p><p>Tap <b>Add book</b> below when you finish something. Give it stars, jot your thoughts, and it gets filed under the year you finished it.</p><p class="actions"><a class="btn main" href="#add" style="text-decoration:none;display:inline-flex;align-items:center">Add your first book</a></p>';
     return;
   }
   const years=ysort([...new Set(allReads().map(yearOf))]);
@@ -1513,7 +1513,7 @@ const countBooks=n=>n.toLocaleString()+' book'+(n===1?'':'s');
 function showLastBackup(){const d=lsGet('rj-backup-v1','');$('bklast').textContent=d?'Last backup file from this device: '+fmtDate(d)+'.':'No backup file downloaded on this device yet.'}
 $('savebk').onclick=()=>{
   const u=URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),a=document.createElement('a');
-  a.href=u;a.download='reading-journal-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  a.href=u;a.download='bookshelf-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
   lsSet('rj-backup-v1',today());showLastBackup();
   $('bkmsg').textContent='Backup of '+countBooks(Object.keys(books).length)+' sent to your Downloads folder. Keep a copy somewhere other than this device, like Google Drive.';
 };
@@ -1535,7 +1535,7 @@ function restore(text){
     if(d.prefs.goals&&Object.keys(d.prefs.goals).some(y=>!goalOf(y))){prefs.goals={...d.prefs.goals,...(prefs.goals||{})};prefs.goalsDirty=true;saveGoals()}
     savePrefs()}
   cache();render();drawChips();pushAll();
-  $('impmsg').textContent='Added '+countBooks(added)+'.'+(updated?' Updated '+countBooks(updated)+' from the backup.':'')+(kept?' Left '+countBooks(kept)+' alone because your journal already has the same or a newer copy.':'');
+  $('impmsg').textContent='Added '+countBooks(added)+'.'+(updated?' Updated '+countBooks(updated)+' from the backup.':'')+(kept?' Left '+countBooks(kept)+' alone because your bookshelf already has the same or a newer copy.':'');
   return true;
 }
 $('impbtn').onclick=()=>{if(restore($('imp').value))$('imp').value=''};
@@ -1589,7 +1589,7 @@ $('grfile').addEventListener('change',async e=>{
     '<p class="note" style="margin:0">'+Object.keys(years).sort().reverse().map(y=>esc(y)+': '+years[y]).join(' · ')+'</p>'+
     '<ul class="note" style="padding-inline-start:1.2em;margin:8px 0">'+
     (aud?'<li>'+aud+' marked as audiobooks</li>':'')+
-    (dup?'<li>'+dup+' skipped because they are already in your journal</li>':'')+
+    (dup?'<li>'+dup+' skipped because they are already on your bookshelf</li>':'')+
     (other?'<li>'+other+' on other shelves left out</li>':'')+
     (nodate?'<li>'+nodate+' have no "date read" on Goodreads, so they go under <b>No date</b> until you set one</li>':'')+
     (fixes.length?'<li>'+fixes.length+' book'+(fixes.length===1?'':'s')+' you already imported had no "date read" and were filed under the date you added them. They will move to <b>No date</b></li>':'')+
