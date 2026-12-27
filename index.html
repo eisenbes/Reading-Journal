@@ -24,6 +24,7 @@ header{background:var(--band);color:var(--bandink);padding:18px 16px 0}
 .wrap{max-width:720px;margin:0 auto}
 header .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 header h1{font-size:clamp(32px,9vw,48px)}
+header h1 a{color:inherit;text-decoration:none;display:block;padding:9px 0;margin:-9px 0}
 header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .shelf{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:16px;padding:0 4px;overflow-x:auto;scrollbar-width:none}
 .spine{flex:none;text-decoration:none;width:30px;border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:center;border:0;padding:6px 0;color:#fff;font-size:12px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -3px 0 0 rgba(0,0,0,.18)}
@@ -260,7 +261,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>Reading journal</h1><span class="sync" id="sync">Loading…</span></div>
+  <div class="top"><h1><a href="#shelf" id="home" title="Go to your Shelf">Reading journal</a></h1><span class="sync" id="sync">Loading…</span></div>
   <p class="sub" id="sub">Your shelf for this year</p>
   <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button></div>
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
@@ -1366,6 +1367,12 @@ $('undo').onclick=()=>{$('toast').classList.remove('on');const f=undoFn;undoFn=n
 
 $('q').addEventListener('input',renderList);
 window.addEventListener('hashchange',route);
+// the title leads home: the Shelf as it looks when the app opens (this year, books read, no search)
+$('home').addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return; // opening it in a new tab leaves this one alone
+  $('q').value='';statTab='read';shelfYear=String(new Date().getFullYear());
+  if(location.hash==='#shelf')route(); // already there, so the link itself changes nothing
+});
 
 /* ---------- cover ---------- */
 function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
