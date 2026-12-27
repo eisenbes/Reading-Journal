@@ -145,7 +145,12 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .coverbox img{width:72px;height:104px;object-fit:cover;border-radius:4px;background:var(--card)}
 .filebtn{display:inline-flex;align-items:center;margin:0;font-size:16px}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0 0}
+.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0}.linkrow>.btn{margin:0 8px 0 0}a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+#linkhelp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0}#linkhelp[hidden]{display:none}#linkhelp p{margin:0}#linkhelp .btn{flex:none}
+.how{display:inline-flex;align-items:center;gap:8px}.how::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--acc)}
+#linkhow{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
+#linkhow::backdrop{background:rgba(10,10,25,.6)}#linkhow h2{font-size:26px;margin:0 0 12px}
+#linkhow img{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--card)}#linkhow ol{margin:14px 0;padding-left:24px}#linkhow li{margin:4px 0}
 .bigcover{width:140px;max-width:40%;border-radius:6px;float:right;margin:0 0 10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .book b{display:block;font-size:17px;line-height:1.25}
 .book small{color:var(--soft);font-size:14px}
@@ -417,9 +422,10 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div id="coverwrap">
         <label>Cover</label>
         <div id="coverpick" class="finder" hidden></div>
-        <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
+        <div class="coverbox"><img id="coverimg" alt="" hidden><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button><button type="button" class="btn quiet" id="coversearch">Search for book cover</button></div>
         <div class="tagadd"><input type="text" inputmode="url" id="f-clink" placeholder="Or paste a link to a cover" aria-label="Link to a cover" autocomplete="off" enterkeyhint="go"><button type="button" class="btn quiet" id="clinkbtn">Get cover</button></div>
         <p class="note" id="covernote" role="status"></p>
+        <button type="button" class="btn quiet how" data-how>Show me how</button>
       </div>
       <label>Keywords</label>
       <div class="chips" id="tagchips"></div>
@@ -444,6 +450,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-covers"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">ISBNs and covers</h2>
     <div class="finder"><p style="margin:0" id="isbntxt" role="status"></p><div class="actions" style="margin-top:10px" id="isbnact"><button type="button" class="btn main" id="isbnbtn"></button></div></div>
+    <div id="linkhelp"><p>You can also search Google for a cover and paste its link.</p><button type="button" class="btn quiet how" data-how>Show me how</button></div>
     <div id="coverlist"></div>
   </section>
 
@@ -554,6 +561,11 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
+<dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover link</h2>
+  <img id="howgif" alt="Animation of the four steps written below">
+  <ol><li>Tap <b>Search for book cover</b>. Google opens in a new tab with the search done.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol>
+  <p class="note">On a phone, press and hold the big picture, choose <b>Open image in new tab</b>, then copy the address at the top of that tab.</p>
+  <div class="actions"><button type="button" class="btn main" id="howclose">Got it</button></div></dialog>
 <script>
 {
 const KEY='rj-books-v1', PEND='rj-pending-v1';
@@ -1062,14 +1074,16 @@ function renderCovers(){
   const list=Object.values(books).filter(needsIsbn),n=isbnTodo().length;
   if(!isbnRun){
     $('isbntxt').textContent=(isbnMsg?isbnMsg+' ':'')+(n?countBooks(n)+(n===1?' is':' are')+' missing an ISBN or cover.'+(isbnMsg?'':' The app can search Open Library and Google Books by title and author and fill in what is missing. Nothing you entered is changed.'):
-      list.length?countBooks(list.length)+' had no full match online. You can add a cover yourself: tap Paste a cover link under the book.':'Every book has an ISBN and a cover.');
+      list.length?countBooks(list.length)+' had no full match online. You can add a cover yourself: tap Search for book cover under the book.':'Every book has an ISBN and a cover.');
     $('isbnact').hidden=!list.length;$('isbnbtn').textContent=!n?'Look again':isbnMsg?'Try the rest again':'Fill in ISBNs and covers';$('isbnbtn').className='btn '+(n?'main':'quiet');
   }
+  $('linkhelp').hidden=list.every(b=>b.coverUrl);
   $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover',linkRow);
 }
 /* books without a cover can be given one right here, one link at a time */
 let linkFor=null,linkText='',linkMsg='',linkBusy=false;
-const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>':
+const coverSearch=(title,author)=>'https://www.google.com/search?'+new URLSearchParams({udm:'2',q:[cleanTitle(title)||title,author,'cover image'].filter(Boolean).join(' ')}); // udm=2 is Google's Images page
+const linkRow=b=>b.coverUrl?'':'<div class="linkrow"><a class="btn quiet" data-search="'+esc(b.id)+'" href="'+esc(coverSearch(b.title,b.author))+'" target="_blank" rel="noopener" aria-label="Search for a book cover for '+esc(b.title)+', opens Google">Search for book cover</a>'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a link to a cover for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a link</button>':
   '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
 async function useRowLink(){
   const id=linkFor;if(linkBusy||!id||!linkText.trim())return;
@@ -1084,6 +1098,8 @@ async function useRowLink(){
 }
 $('coverlist').addEventListener('click',e=>{
   if(e.target.closest('[data-more]')){coverMax+=50;renderCovers();return}
+  const s=e.target.closest('[data-search]');
+  if(s&&!linkBusy&&linkFor!==s.dataset.search)setTimeout(()=>{linkFor=s.dataset.search;linkText='';linkMsg='';renderCovers()}); // the box is waiting when they come back with a link
   const l=e.target.closest('[data-link]');
   if(l){linkFor=l.dataset.link;linkText='';linkMsg='';renderCovers();$('rowlink').focus()}
   else if(e.target.id==='rowget'){if(linkText.trim())useRowLink();else $('rowlink').focus()}});
@@ -1767,8 +1783,9 @@ $('home').addEventListener('click',e=>{
 });
 
 /* ---------- cover ---------- */
-function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;im.style.visibility='';if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
+function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;im.style.visibility='';if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl}
 $('coverdel').onclick=()=>setCover('');
+$('coversearch').onclick=()=>{const t=$('f-title').value.trim();if(!t){$('f-title').focus();return}window.open(coverSearch(t,$('f-author').value.trim()),'_blank','noopener')};
 $('coverfind').onclick=()=>{const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}pickCovers({title,author:$('f-author').value.trim(),cover:coverUrl,thumb:coverUrl,src:'Current'})};
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('resize')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};im.src=u})}
@@ -1779,22 +1796,12 @@ async function storeCover(blob){
   if(up.error)throw up.error;
   return sb.storage.from('covers').getPublicUrl(path).data.publicUrl;
 }
-$('f-cover').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  $('covernote').textContent='Adding photo…';
-  try{
-    const blob=await shrink(f);
-    if(sb&&signedIn)setCover(await storeCover(blob));
-    else{setCover('');$('covernote').textContent='Photos need sign-in to be saved.';return}
-    $('covernote').textContent='Cover added. It saves when you save the book.';
-  }catch(err){$('covernote').textContent='That photo could not be added. Try another.'}
-});
 
-/* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then it is stored like a photo ---------- */
+/* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then a smaller copy is stored ---------- */
 const LINKTIP='Paste the address of a picture, or of the book’s page on a site like Goodreads.';
-const COVERTIP='Search finds covers from Open Library and Google Books. You can also take a photo of the book, or paste a link to a picture or to the book’s page on a site like Goodreads.';
+const COVERTIP='Find covers looks in Open Library and Google Books. Search for book cover opens Google in a new tab: copy the address of the picture you like, then paste it here.';
 const LINKWHY={'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
-  'not-picture':'No picture was found at that link. Press and hold the cover (or right-click it), choose Copy image address, and paste that.','too-big':'That picture is too large to copy. Try a smaller one.',
+  'not-picture':'No picture was found at that link. Tap Show me how to see which link to copy.','too-big':'That picture is too large to copy. Try a smaller one.',
   refused:'That site does not let its pictures be copied. Try the same cover on another site.','sign-in':'Sign in to save a cover from this link.',store:'The picture was found but could not be saved. Try again.'};
 const linkWhy=e=>LINKWHY[e.message]||'That link could not be reached. Check your connection, or try another link.';
 const pastedLink=(was,now)=>now.length-was.length>10&&/^\s*(https?:\/\/|data:image\/)\S+\s*$/i.test(now); // pasted in one go, so there is no need to tap the button
@@ -1821,6 +1828,16 @@ async function coverFromLink(text){
   if(safeUrl(link)&&await shows(link))return{url:link,copied:false}; // the site refused a copy but lets the picture be shown
   stop(why);
 }
+/* the animated how-to: a fresh address each time makes it start from step 1 */
+let howBlob=null,howUrl='';
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('[data-how]'))return;
+  $('howgif').removeAttribute('src');$('howgif').style.visibility='';$('linkhow').showModal();$('linkhow').scrollTop=0;
+  try{howBlob??=await fetch('cover-link-help.gif').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.blob()});if($('linkhow').open)$('howgif').src=howUrl=URL.createObjectURL(howBlob)}catch(x){$('howgif').src='cover-link-help.gif'}
+});
+$('howclose').onclick=()=>$('linkhow').close();
+$('linkhow').addEventListener('click',e=>{if(e.target===$('linkhow'))$('linkhow').close()}); // a tap outside the box
+$('linkhow').addEventListener('close',()=>{URL.revokeObjectURL(howUrl);howUrl=''});
 let linkRun=0,linkFailedOn='';
 function resetLink(){linkRun++;linkFailedOn='';$('f-clink').value=clinkWas='';$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=false;$('covernote').textContent=COVERTIP}
 async function useFormLink(){
@@ -1911,7 +1928,7 @@ async function pickCovers(x){
   await Promise.all(jobs);
   if(run!==pickRun)return;
   const list=found.slice(0,30);
-  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can add your own photo, or paste a link to a cover below.</p>';return}
+  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can paste a link to a cover below.</p>';return}
   box.innerHTML='<p style="font-weight:600;margin:0 0 6px">Pick a cover <span class="note">('+list.length+' found)</span></p><div class="covergrid">'+list.map((c,i)=>'<button type="button" data-i="'+i+'" class="'+(c.big===coverUrl?'on':'')+'" aria-label="Cover '+(i+1)+(c.label?', '+esc(c.label):'')+'"><img alt="" loading="lazy" src="'+esc(c.small)+'"><small>'+esc(c.label||'')+'</small></button>').join('')+'</div><div class="actions" style="margin-top:8px"><button type="button" class="btn quiet" id="nocover">No cover</button></div>';
   box.querySelector('.covergrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;setCover(list[b.dataset.i].big);for(const o of box.querySelectorAll('.covergrid button'))o.classList.toggle('on',o===b)};
   $('nocover').onclick=()=>{setCover('');for(const o of box.querySelectorAll('.covergrid button'))o.classList.remove('on')};
@@ -2083,7 +2100,7 @@ function renderAdmin(){
       row('Accounts with books',n(s.withBooks),n(s.imported)+' used the Goodreads import')+
       row('Books saved',n(s.books),n(s.finished)+' finished, '+n(s.audio)+' audiobooks')+
       row('Database space',mb(s.dbBytes)+' MB','of '+n(DBMAX)+' MB on the free plan')+
-      row('Cover photo space',mb(s.coverBytes)+' MB','of '+n(COVERMAX)+' MB on the free plan')+'</dl>'+
+      row('Saved cover space',mb(s.coverBytes)+' MB','of '+n(COVERMAX)+' MB on the free plan')+'</dl>'+
     '<h3>Accounts</h3><p class="note">You can see how many books someone has, but not which ones, or their ratings and thoughts.</p>'+
     s.readers.slice(0,adMax).map(r=>'<div class="serrow reader"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small></span><small>'+countBooks(r.books)+'<br>'+(r.active?'Active '+dayOf(r.active):'Never signed in')+'</small></div>').join('')+
     (s.readers.length>adMax?'<div class="actions"><button type="button" class="btn quiet" data-admore="1">Show more</button></div>':'');
