@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800&family=League+Gothic&family=Bebas+Neue&family=Baloo+2:wght@700&family=EB+Garamond:wght@600&family=Cinzel:wght@700&family=Oswald:wght@600&family=Cormorant+Garamond:wght@600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121326);--ink:light-dark(#1b1c2e,#eceaf6);--soft:light-dark(#5d5f78,#a9abc6);--band:#23264f;--bandink:#f4f2ff;--acc:#ff5a3c;--line:light-dark(#e3e3ee,#2b2d4a);--card:light-dark(#f5f5fa,#1b1d36);--wood:light-dark(#c9b79a,#4a3f33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +43,7 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .seg button{border:0;background:none;min-height:44px;padding:8px 16px;font-weight:600}
 .seg button.on{background:var(--band);color:#fff}
 
-.noshelf header .sub,.noshelf .yearnav,.noshelf .shelfrow,.noshelf .casewrap{display:none}
+.noshelf header .sub,.noshelf #looks,.noshelf .yearnav,.noshelf .shelfrow,.noshelf .casewrap{display:none}
 .noshelf header .top{padding-bottom:14px}
 .noshelf header h1{font-size:26px}
 .ledge{height:12px;background:var(--wood);margin:0 -16px}
@@ -68,6 +68,9 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
 .case .flat{flex:none;display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
 .case .flat span{overflow:hidden;text-overflow:ellipsis}
+.case .real{box-shadow:none}.case .bk.real{transform:none}.case .real span{visibility:hidden}
+#looks{margin:14px auto 0;border-color:rgba(255,255,255,.35)}
+#looks button{color:#fff}#looks button.on{background:#fff;color:#23264f}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
 .case.mini .gap{border:4px dashed #a39a90}
@@ -388,6 +391,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <p class="sub" id="sub">Your shelf for this year</p>
   <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button><a class="wraplink" id="ywrap" href="#years" hidden></a></div>
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
+  <div class="seg" id="looks" role="group" aria-label="How the spines look" hidden><button type="button" data-look="real">Like real books</button><button type="button" data-look="genre">Colors by genre</button></div>
   <div class="casewrap"><div id="bookcase"></div></div>
 </div><div class="ledge"></div></header>
 
@@ -846,6 +850,7 @@ $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().
 /* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
 /* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
 const CHANGES=[
+  {v:31,date:'2026-12-27',title:'Spines like real books',items:['Spines take their colors, lettering and a piece of art from each book’s cover','A small band at the bottom still shows the genre','Prefer the old look? Tap “Colors by genre” above the bookcase']},
   {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
   {v:28,date:'2026-12-27',title:'Log a book you read again',items:['Add a book you already have and choose “I read it again”','Each read keeps its own dates, rating and thoughts','A finished reread puts another copy on that year’s shelf','The finish date now starts blank']},
   {v:27,date:'2026-12-27',title:'Safer saving',items:['Fixed: some Goodreads imports did not save to the account','Signing out saves waiting books first, and asks before losing any','The top of the page says how many books are not saved yet']},
@@ -863,9 +868,9 @@ const LATEST=CHANGES[0].v;
 /* heading, page it is on, link words, then [name, what it does] */
 const FEATURES=[
   ['Add books','add','Add a book',[['Search','Find a book by title, author or ISBN and the form fills itself in'],['Choose a cover','Pick from different editions, or paste a link to a picture'],['Read or listened','Mark a book as an audiobook'],['Edit or delete','Change any detail later, with Undo when you delete']]],
-  ['Rate and remember','add','Add a book',[['Star ratings','Up to 5 stars, in quarter-star steps'],['Thoughts','Write as much as you like about each book'],['Keywords and trigger warnings','Use the ready-made ones or add your own'],['Genres','24 genres, each with its own spine color, plus your own']]],
+  ['Rate and remember','add','Add a book',[['Star ratings','Up to 5 stars, in quarter-star steps'],['Thoughts','Write as much as you like about each book'],['Keywords and trigger warnings','Use the ready-made ones or add your own'],['Genres','24 genres, each with its own color, plus your own']]],
   ['Track your reading','shelf','Open your Shelf',[['Reading now','Books in progress, with the date you started'],['Want to read','A list for later, with a store link to find a copy'],['Did not finish','Kept on your list, but not counted in the year'],['Read it again','Log a reread with its own dates, rating and thoughts'],['Yearly goal','Set a number of books and see if you’re on pace']]],
-  ['See your bookcase','shelf','Open your Shelf',[['A bookcase for each year','Every finished book stands on the shelf, and the case grows as you read'],['Flip between years','Use the arrows to see any year'],['Spines sized by pages','Long books are thicker than short ones'],['Series piles','Series lie together, with dashed outlines for missing books'],['Audiobook corner','Audiobooks stack up as CDs under the headphones']]],
+  ['See your bookcase','shelf','Open your Shelf',[['A bookcase for each year','Every finished book stands on the shelf, and the case grows as you read'],['Flip between years','Use the arrows to see any year'],['Spines like real books','Colors and art from each cover, or switch to colors by genre'],['Spines sized by pages','Long books are thicker than short ones'],['Series piles','Series lie together, with dashed outlines for missing books'],['Audiobook corner','Audiobooks stack up as CDs under the headphones']]],
   ['Find a book','shelf','Open your Shelf',[['Search your shelf','By title, author, genre, keyword or your own thoughts'],['Cover grid','See a year’s books by their covers'],['Books with no date','Kept in their own list, out of the year counts']]],
   ['Follow a series','sortseries','Sort my series',[['See a series in order','With the numbers you are missing'],['Suggestions','The app looks up which series a book belongs to'],['Group books yourself','Pick several and number them together']]],
   ['Tidy up','tidy','Open Tidy up',[['Date my books','Quick buttons for books without a read date'],['Fill in genres','Looks up missing genres for you'],['Fill in ISBNs and covers','Finds missing covers, ISBNs and page counts']]],
@@ -875,7 +880,7 @@ const FEATURES=[
 ];
 const ROADMAP=[
   ['Next',[['Filter and sort your shelf','By genre, rating or author'],['Use it without internet','Open the app and see your books anywhere'],['Scan a barcode','Add a book by pointing your phone at its back cover']]],
-  ['Later',[['Check your library','See whether Libby or your local library has a book'],['Independent bookstores','Find a shop that sells the book you want'],['What’s next in a series','Know when there’s a book after your latest one'],['Spines like the real books','Colors and art that match the cover'],['A profile picture','Add a photo to your account']]]
+  ['Later',[['Check your library','See whether Libby or your local library has a book'],['Independent bookstores','Find a shop that sells the book you want'],['What’s next in a series','Know when there’s a book after your latest one'],['The actual spines','Show the real printed spine of a book, where a picture of it can be found'],['A profile picture','Add a photo to your account']]]
 ];
 let fromWelcome=false;
 const newsDate=d=>fmtDate(d);
@@ -1064,7 +1069,136 @@ function renderShelf(){
   const W=Math.min(560,Math.max(260,$('bookcase').parentElement.clientWidth||340));
   const c=caseHTML(list,W,false).html;
   $('bookcase').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
+  $('looks').hidden=!list.some(imgOf);paintSpines($('bookcase'));
 }
+/* ---------- spines that look like the real books: the colors, lettering and art come from each front cover ---------- */
+/* Everything here happens on this device. What was read from a cover is kept in a small browser store, so each cover is read once. */
+let shelfLook=lsGet('rj-look-v1','real'); // 'real' or 'genre'
+const SPINEV=1; // raise this when readCover changes, so covers are read again
+const lum=([r,g,b])=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const rgb=(c,a=1)=>'rgba('+c.map(Math.round).join(',')+','+a+')';
+const mixed=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const vivid=c=>(Math.max(...c)-Math.min(...c))/255;
+const apart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+/* reads one cover: its main color, the color its lettering stands out in, how the color runs down the left edge, and a small piece of art */
+function readCover(img){
+  const W=80,H=120,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
+  let d=x.getImageData(0,0,W,H).data;const at=(i,j)=>{const p=(j*W+i)*4;return[d[p],d[p+1],d[p+2]]};
+  // some pictures come with white margins; cut them off
+  const white=i=>{for(let j=0;j<H;j+=3)if(Math.min(...at(i,j))<238)return false;return true};
+  let l=0,r=W-1;while(l<W/3&&white(l))l++;while(r>W*2/3&&white(r))r--;
+  const crop=l||r<W-1?{x:(l+1)/W*img.width,w:(r-l-1)/W*img.width}:{x:0,w:img.width};
+  x.drawImage(img,crop.x,0,crop.w,img.height,0,0,W,H);d=x.getImageData(0,0,W,H).data;
+  const bins={};
+  for(let j=2;j<H-2;j++)for(let i=1;i<W-1;i++){const p=at(i,j),k=p.map(v=>v>>5).join(),b=bins[k]??={n:0,e:0,s:[0,0,0]};b.n++;if(i<W*.16)b.e++;for(let q=0;q<3;q++)b.s[q]+=p[q]}
+  const cols=Object.values(bins).map(b=>({n:b.n/(W*H),e:b.e/(W*H*.16),c:b.s.map(v=>v/b.n)}));
+  for(const a of cols){a.m=0;a.me=0;for(const b of cols)if(apart(a.c,b.c)<52){a.m+=b.n;a.me+=b.e}}
+  const weight=a=>a.m+a.me*1.2+vivid(a.c)*.12,base=cols.reduce((a,b)=>weight(b)>weight(a)?b:a).c;
+  let ink=null,best=0;
+  for(const a of cols){if(a.m<.012)continue;const k=contrast(a.c,base);if(k<4)continue;const s=Math.sqrt(a.m)*(.35+vivid(a.c))*Math.min(k,9);if(s>best){best=s;ink=a.c}}
+  const light=lum(base)>.3;ink??=light?[24,20,28]:[250,246,236];
+  const letters=ink,edge=[]; // 20 steps from the top of the cover to the bottom
+  for(let j=3;j<H;j+=6){let s=[0,0,0],n=0;for(let q=Math.max(0,j-7);q<=Math.min(H-1,j+7);q++)for(let i=1;i<7;i++){const p=at(i,q);s=s.map((v,z)=>v+p[z]);n++}edge.push(mixed(base,s.map(v=>v/n),.42).map(Math.round))}
+  // art: a colorful square without sharp light and dark edges or much of the lettering's color, because those are usually words
+  let art=null,bs=-1e9;const S=26;
+  for(let j=8;j<H-S-4;j+=4)for(let i=2;i<W-S-2;i+=4){let v=0,e=0,m=[0,0,0],n=0,w=0,hard=0;
+    for(let a=0;a<S;a+=2)for(let b=0;b<S;b+=2){const p=at(i+b,j+a),q=at(i+b+1,j+a),u=at(i+b,j+a+1),t=(Math.abs(p[1]-q[1])+Math.abs(p[1]-u[1]))/510;m=m.map((t,z)=>t+p[z]);n++;v+=vivid(p);e+=t;if(t>.16)hard++;if(apart(p,letters)<60)w++}
+    if(e/n>.06||hard/n>.07||w/n>.12)continue;
+    const sc=v/n*1.1+Math.min(apart(m.map(t=>t/n),base),140)/260-e/n*4-hard/n*3-w/n*2;if(sc>bs){bs=sc;art={x:i/W,y:j/H}}}
+  // lettering must stay readable where it sits
+  const worst=()=>Math.min(...edge.slice(1,15).map(p=>contrast(ink,p))),to=light?[15,12,18]:[255,252,240];
+  for(let i=0;i<12&&worst()<5.5;i++)ink=mixed(ink,to,.15);
+  let pic='';if(art){const a=document.createElement('canvas'),s=crop.w*S/W;a.width=a.height=96;a.getContext('2d').drawImage(img,crop.x+art.x*crop.w,art.y*img.height,s,Math.min(s,img.height*(1-art.y)),0,0,96,96);pic=a.toDataURL('image/jpeg',.82)}
+  return{v:SPINEV,light,ink:ink.map(Math.round),edge,pic};
+}
+/* the small store. If the browser has none, covers are simply read again next time. */
+let spineDb=null;
+const spineStore=()=>spineDb??=new Promise(ok=>{try{const q=indexedDB.open('rj-spines',1);q.onupgradeneeded=()=>q.result.createObjectStore('spines');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}});
+async function spineDo(mode,act){const db=await spineStore();if(!db)return;return new Promise(ok=>{try{const t=db.transaction('spines',mode),q=act(t.objectStore('spines'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ok()}catch(e){ok()}})}
+const forgetSpines=()=>{for(const k in spineReady)delete spineReady[k];for(const k in spineAsked)delete spineAsked[k];for(const k in spineDrawn)delete spineDrawn[k];return spineDo('readwrite',s=>s.clear())};
+/* covers from most places can be read directly; for the rest the fetch-cover helper hands the picture over */
+async function coverBlob(url){
+  let r;try{r=await fetch(url,{signal:AbortSignal.timeout?.(20000)})}catch(e){
+    if(!navigator.onLine||!sb||!signedIn)return null;
+    const {data,error}=await sb.functions.invoke('fetch-cover',{body:{url}});return error?null:data}
+  return r.ok?r.blob():null;
+}
+const spineReady={},spineAsked={},spineDrawn={}; // by cover address, by cover address, by everything that shows on the spine
+const loadPic=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+let spineBusy=0;const spineQueue=[];
+async function spineTurn(work){ // four covers at a time
+  if(spineBusy>=4)await new Promise(ok=>spineQueue.push(ok));else spineBusy++;
+  try{return await work()}finally{const next=spineQueue.shift();if(next)next();else spineBusy--}
+}
+const spineOf=url=>spineAsked[url]??=(async()=>{
+  let s=await spineDo('readonly',t=>t.get(url));
+  if(s?.v!==SPINEV)s=await spineTurn(async()=>{
+    const blob=await coverBlob(url);if(!blob)return null;
+    const img=await createImageBitmap(blob);if(img.width<10)return null;
+    const got=readCover(img);img.close();spineDo('readwrite',t=>t.put(got,url));return got});
+  if(!s){delete spineAsked[url];spineMiss[url]=Date.now();return null}
+  spineReady[url]={...s,img:s.pic?await loadPic(s.pic):null};return spineReady[url];
+})().catch(()=>{delete spineAsked[url];spineMiss[url]=Date.now();return null});
+const spineMiss={}; // covers that could not be read; left alone for ten minutes
+let spineFontsOk=false,spineFontsAsked=null;
+const spineFonts=()=>spineFontsAsked??=Promise.race([Promise.all(['700 20px "League Gothic"','400 20px "Bebas Neue"','700 20px "Baloo 2"','600 20px "EB Garamond"','700 20px "Cinzel"','600 20px "Oswald"','600 20px "Cormorant Garamond"'].map(f=>document.fonts?.load?.(f)?.catch(()=>{}))),new Promise(ok=>setTimeout(ok,5000))]).then(()=>{spineFontsOk=true});
+/* lettering by kind of book, and by author, so a series matches. The number evens out how tall each one looks. */
+const BEBAS=['400 {}px "Bebas Neue",Impact,sans-serif',1],GARAMOND=['600 {}px "EB Garamond",Georgia,serif',1];
+const FACES={'Mystery & thriller':['700 {}px "League Gothic",Impact,sans-serif',1.14],"Children's":['700 {}px "Baloo 2",system-ui,sans-serif',.92],'Historical fiction':GARAMOND,'Poetry & classics':GARAMOND,'Literary fiction':GARAMOND};
+const OTHERFACES=[['700 {}px "Cinzel",Georgia,serif',.84],['600 {}px "Oswald",Impact,sans-serif',.86],BEBAS,['600 {}px "Cormorant Garamond",Georgia,serif',1.02]];
+const faceOf=b=>{let h=0;for(const c of b.author||'')h=(h*33+c.charCodeAt(0))>>>0;return FACES[b.genre]||(/lit ?rpg/i.test(b.genre||'')?BEBAS:OTHERFACES[h%4])};
+/* draws the spine lying down, title reading left to right; a standing book is the same picture turned a quarter */
+function drawSpine(I,b,len,th,k,flat){
+  const c=document.createElement('canvas');c.width=Math.round((flat?len:th)*k);c.height=Math.round((flat?th:len)*k);
+  const x=c.getContext('2d');x.scale(k,k);if(!flat){x.translate(th,0);x.rotate(Math.PI/2)}
+  const g=x.createLinearGradient(0,0,len,0);I.edge.forEach((p,i)=>g.addColorStop(i/(I.edge.length-1),rgb(p)));x.fillStyle=g;x.fillRect(0,0,len,th);
+  const band=Math.max(3.5,len*.045),artL=I.img?Math.min(th*.95,len*.2):0,artX=len-band-artL;
+  if(I.img){ // the art stays upright on a standing book, so on a lying one it is on its side, as on a real spine
+    x.save();x.beginPath();x.rect(artX,0,artL,th);x.clip();x.translate(artX+artL/2,th/2);x.rotate(-Math.PI/2);
+    x.drawImage(I.img,0,0,96,96*artL/th,-th/2,-artL/2,th,artL);x.restore();
+    const e=I.edge[Math.round(artX/len*(I.edge.length-1))],f=x.createLinearGradient(artX,0,artX+artL*.45,0);f.addColorStop(0,rgb(e));f.addColorStop(1,rgb(e,0));x.fillStyle=f;x.fillRect(artX-.3,0,artL*.5,th)}
+  x.fillStyle=bookColor(b);x.fillRect(len-band,0,band,th);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(len-band-.6,0,.6,th); // the genre
+  const [face,adj]=faceOf(b),plainCase=/Baloo|Garamond/.test(face),name=cleanTitle(b.title)||b.title,title=plainCase?name:name.toUpperCase();
+  const last=(b.author||'').trim().split(/\s+/).pop().toUpperCase(),pad=len*.045,small='600 {}px "Oswald",Impact,sans-serif';
+  x.textBaseline='middle';x.fillStyle=rgb(I.ink);x.shadowColor=I.light?'rgba(255,255,255,.4)':'rgba(0,0,0,.55)';x.shadowBlur=1.2*k;
+  const set=(s,f=face)=>{x.font=f.replace('{}',s)};
+  let as=Math.max(5.5,Math.min(8,th*.26));set(as,small);let aw=x.measureText(last).width;if(aw>len*.24){as*=len*.24/aw;aw=len*.24}
+  const foot=artX-len*(I.img?.012:.035),room=foot-pad-aw-len*.06,words=title.split(/\s+/),widest=l=>Math.max(...l.map(t=>x.measureText(t).width));
+  const fit=(l,max)=>{set(max);const w=widest(l);return w>room?max*room/w:max};
+  let lines=[title],s=fit(lines,Math.min(th*.62,22)*adj);
+  if(words.length>1&&th>15){let two=null,m=0;for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(' '),words.slice(i).join(' ')],z=fit(l,th*.4*adj);if(z>m){m=z;two=l}}if(m>s*1.12){lines=two;s=m}}
+  if(s<4.2){s=4.2;set(s);lines=lines.map(l=>fitText(x,l,room))}
+  set(s);const lh=s*(plainCase?.9:.98),y0=th/2-(lines.length-1)*lh/2+s*(plainCase?.02:.05);
+  lines.forEach((l,i)=>x.fillText(l,pad,y0+i*lh));
+  set(as,small);x.globalAlpha=.92;x.fillText(last,foot-aw,th/2+as*.05);x.globalAlpha=1;x.shadowBlur=0;x.shadowColor='transparent';
+  // light across the rounded back, and the edge of the cover at the top
+  const r=x.createLinearGradient(0,0,0,th);[[0,'rgba(0,0,0,.5)'],[.1,'rgba(0,0,0,.12)'],[.28,'rgba(255,255,255,.11)'],[.5,'rgba(255,255,255,.01)'],[.86,'rgba(0,0,0,.2)'],[1,'rgba(0,0,0,.55)']].forEach(a=>r.addColorStop(...a));x.fillStyle=r;x.fillRect(0,0,len,th);
+  x.fillStyle='rgba(255,255,255,.28)';x.fillRect(0,0,.7,th);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(.7,0,.8,th);
+  return c;
+}
+/* puts the spines on a bookcase that is already on the page. Books without a readable cover keep the plain spine in their genre's color. */
+function paintSpines(box){
+  if(shelfLook!=='real')return;
+  const k=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const put=(a,b,I)=>{const w=parseFloat(a.style.width),h=parseFloat(a.style.height),flat=a.classList.contains('flat');
+    const key=[imgOf(b),b.title,b.author,b.genre,bookColor(b),w,h,k].join('|');
+    a.style.background='url('+(spineDrawn[key]??=drawSpine(I,b,flat?w:h,flat?h:w,k,flat).toDataURL())+') 0 0/100% 100%';a.classList.add('real')};
+  for(const a of box.querySelectorAll('.case:not(.mini) :is(.bk,.flat):not(.gap)')){
+    const b=books[a.getAttribute('href').slice(6)],url=b&&imgOf(b);if(!url)continue;
+    if(spineReady[url]&&spineFontsOk){put(a,b,spineReady[url]);continue}
+    if(Date.now()-(spineMiss[url]||0)<6e5)continue;
+    Promise.all([spineOf(url),spineFonts()]).then(([I])=>{if(I&&a.isConnected&&shelfLook==='real')put(a,b,I)});
+  }
+}
+function setLook(v){
+  shelfLook=v;lsSet('rj-look-v1',v);wrapShown=''; // the wrap-up page is drawn again next time it opens
+  drawLook();renderShelf();
+}
+function drawLook(){for(const b of $('looks').children){const on=b.dataset.look===shelfLook;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+$('looks').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(b&&b.dataset.look!==shelfLook)setLook(b.dataset.look)});
+drawLook();
 /* with a mouse, pointing at a book shows its cover; touch screens just open the book */
 const peek=document.createElement('div');peek.className='peek';peek.hidden=true;peek.setAttribute('aria-hidden','true');document.body.append(peek);
 let peekAt=null;
@@ -1744,7 +1878,7 @@ function wrapHTML(y){
 function renderWrap(){
   const y=wrapHash(location.hash.slice(1));if(!y||document.activeElement?.closest?.('#wgoalform'))return; // someone is typing a goal
   const h=wrapHTML(y);if(h===wrapShown)return; // nothing changed, so keep the picture and the place on the page
-  wrapShown=h;$('wrapup').innerHTML=h;
+  wrapShown=h;$('wrapup').innerHTML=h;paintSpines($('wrapup'));
   $('wrapshare').hidden=!inYear(y).length;clearWrapPic();
   const ys=wrapYears();$('wrapyears').innerHTML=ys.some(x=>x!==y)?'<p style="margin:0 0 10px"><b>See another year</b></p><div class="chips yearbar" style="overflow:visible">'+ys.map(x=>'<a class="chip linkbox'+(x===y?' on':'')+'" href="#wrap-'+x+'"'+(x===y?' aria-current="page"':'')+' style="'+(x===y?'':'color:inherit')+'">'+x+'</a>').join('')+'</div>':'';
 }
@@ -1776,6 +1910,7 @@ function drawCase(c,list,x,y,bw,bh){
   l.shelves.forEach((row,i)=>{
     const floor=l.top+i*(SH+PL)+SH;let at=12;
     const spine=(b,px,py,w,h,flat)=>{
+      const I=shelfLook==='real'&&spineReady[imgOf(b)];if(I){c.drawImage(drawSpine(I,b,flat?w:h,flat?h:w,s*2,flat),px,py,w,h);return}
       c.save();c.beginPath();c.roundRect(px,py,w,h,flat?2:[2,2,0,0]);c.clip();c.fillStyle=bookColor(b);c.fillRect(px,py,w,h);
       c.fillStyle='rgba(0,0,0,.2)';if(flat)c.fillRect(px,py+h-2,w,2);else c.fillRect(px,py,3,h);
       c.fillStyle='#fff';c.font='600 '+(flat?10:11)+'px '+PICSANS;const t=cleanTitle(b.title)||b.title;
@@ -1793,6 +1928,7 @@ function drawCase(c,list,x,y,bw,bh){
 async function wrapPicture(y){
   const list=inYear(y),paper=list.filter(b=>!isAudio(b)),n=list.length,audio=n-paper.length,fav=favesOf(list).slice(0,5),W=1080,H=1350,M=64;
   const [imgs]=await Promise.all([Promise.all(fav.map(picCover)),document.fonts?.load?.('80px "DM Serif Display"').catch(()=>{}),document.fonts?.load?.('600 30px Figtree').catch(()=>{})]);
+  if(shelfLook==='real')await Promise.race([Promise.all([spineFonts(),...paper.map(b=>imgOf(b)&&spineOf(imgOf(b)))]),new Promise(ok=>setTimeout(ok,15000))]);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#23264f';c.fillRect(0,0,W,H);c.fillStyle='#c9b79a';c.fillRect(0,H-22,W,22);
   c.textBaseline='alphabetic';c.textAlign='left';
@@ -2515,7 +2651,7 @@ $('outgo').onclick=()=>leave();
 async function leave(){
   let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
   if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
-  $('outwarn').hidden=true;books={};pending={};forgetAbout();cache();render();
+  $('outwarn').hidden=true;books={};pending={};forgetAbout();forgetSpines();cache();render();
   location.hash='shelf'; // whoever signs in next starts at the Shelf, or at the welcome page if they are new
 }
 }
