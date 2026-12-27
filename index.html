@@ -176,9 +176,10 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .rd{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--card);font-size:15px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .formbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;border-top:1px solid var(--line);z-index:4}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--band);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--band);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 4px 12px;font-weight:600;font-size:14px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+nav a .ic{position:relative;display:flex}nav a .ic b{position:absolute;left:14px;top:-6px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;background:#c8331a;color:#fff;font-size:12px;font-weight:800;line-height:18px}
 nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .big{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(30px,8vw,42px);line-height:1.1;margin:4px 0 6px}
 .big em{font-style:normal;color:var(--acc)}
@@ -540,12 +541,13 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-admin"><h2 style="font-size:32px">Admin</h2><div id="admin"></div></section>
 </main>
-<footer class="wrap foot" id="foot" hidden><a href="#feedback">Send feedback</a><a href="#admin" id="adminlink" hidden>Admin</a></footer>
+<footer class="wrap foot" id="foot" hidden><a href="#feedback">Send feedback</a></footer>
 
 <nav>
   <a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2 15.5-3.5 1z"/></svg>Shelf</a>
   <a href="#add" data-v="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add book</a>
   <a href="#years" data-v="years"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Years</a>
+  <a href="#admin" data-v="admin" id="admintab" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><b id="adminnew" hidden></b></span>Admin</a>
 </nav>
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
@@ -1946,6 +1948,7 @@ $('grfile').addEventListener('change',async e=>{
 const FBKIND={idea:'Idea',problem:'Problem',other:'Something else'};
 const DBMAX=500,COVERMAX=1024; // MB on Supabase's free plan
 const dayOf=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const ADMINKEY='rj-admin-v1'; // the account that was an admin last time, so its tab is there at once instead of popping in
 let isAdmin=null,fbNew=0,fbDone=false,fbMax=50,fbRows=[],fbTotal=0,adStats=null,adMax=50,adErr=false,adRun=0; // isAdmin: null until the database has answered
 $('fbform').addEventListener('submit',async e=>{
   e.preventDefault();const message=$('fbtext').value.trim();
@@ -1962,12 +1965,13 @@ $('fbtext').addEventListener('input',()=>{$('fbnote').textContent=''});
 async function checkAdmin(){
   if(!sb||!signedIn)return;const me=uid;
   try{
-    if(!isAdmin){const {data,error}=await sb.from('admins').select('user_id').eq('user_id',me).maybeSingle();if(error||uid!==me)return;isAdmin=!!data}
+    if(!isAdmin){const {data,error}=await sb.from('admins').select('user_id').eq('user_id',me).maybeSingle();if(error||uid!==me)return;isAdmin=!!data;if(isAdmin)lsSet(ADMINKEY,me);else if(lsGet(ADMINKEY,'')===me)lsSet(ADMINKEY,'')}
     if(isAdmin){const {count,error}=await sb.from('feedback').select('id',{count:'exact',head:true}).eq('done',false);if(error||uid!==me)return;fbNew=count||0}
   }catch(e){}finally{if(uid===me)drawAdminLinks()}
 }
 function drawAdminLinks(){
-  $('adminlink').hidden=!isAdmin;$('adminlink').textContent='Admin'+(fbNew?' ('+fbNew.toLocaleString()+' new)':'');
+  $('admintab').hidden=!uid||!(isAdmin??lsGet(ADMINKEY,'')===uid);
+  $('adminnew').hidden=!fbNew;$('adminnew').textContent=fbNew>99?'99+':fbNew;$('admintab').setAttribute('aria-label','Admin'+(fbNew?', '+fbNew+' new':''));
   $('fbline').hidden=!isAdmin||!fbNew;$('fbtxt').textContent=fbNew===1?'1 new feedback message':fbNew.toLocaleString()+' new feedback messages';
 }
 function forgetAdmin(){isAdmin=null;fbNew=0;fbDone=false;fbMax=adMax=50;fbRows=[];adStats=null;adRun++;$('admin').innerHTML='';$('fbform').reset();drawAdminLinks()}
@@ -2071,7 +2075,7 @@ async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
   $('acctwho').textContent=session?'Signed in as '+session.user.email:'';
   if(signedIn)welMark('device');
-  if(signedIn&&!was){if(location.hash.slice(1)==='login'||!location.hash)location.hash='shelf';else route();checkAdmin();await pull()}
+  if(signedIn&&!was){if(location.hash.slice(1)==='login'||!location.hash)location.hash='shelf';else route();drawAdminLinks();checkAdmin();await pull()}
   if(!signedIn){forgetAdmin();setSync('');route()}
 }
 function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
