@@ -145,6 +145,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .coverbox img{width:72px;height:104px;object-fit:cover;border-radius:4px;background:var(--card)}
 .filebtn{display:inline-flex;align-items:center;margin:0;font-size:16px}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.linkrow{margin:-4px 0 14px}.linkrow .note{margin:6px 0 0}
 .bigcover{width:140px;max-width:40%;border-radius:6px;float:right;margin:0 0 10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .book b{display:block;font-size:17px;line-height:1.25}
 .book small{color:var(--soft);font-size:14px}
@@ -417,7 +418,8 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <label>Cover</label>
         <div id="coverpick" class="finder" hidden></div>
         <div class="coverbox"><img id="coverimg" alt="" hidden><label class="btn quiet filebtn" id="coverlbl">Add cover photo<input type="file" id="f-cover" accept="image/*"></label><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button></div>
-        <p class="note" id="covernote">Search finds covers from Open Library and Google Books. You can also take a photo of the book.</p>
+        <div class="tagadd"><input type="text" inputmode="url" id="f-clink" placeholder="Or paste a link to a cover" aria-label="Link to a cover" autocomplete="off" enterkeyhint="go"><button type="button" class="btn quiet" id="clinkbtn">Get cover</button></div>
+        <p class="note" id="covernote" role="status"></p>
       </div>
       <label>Keywords</label>
       <div class="chips" id="tagchips"></div>
@@ -673,7 +675,7 @@ function show(v){
   if(v==='feedback')$('fbnote').textContent='';
   if(v==='admin')openAdmin();
   if(v==='genres'){genreMsg='';genreMax=30;renderGenres()}
-  if(v==='covers'){isbnMsg='';coverMax=30;renderCovers()}
+  if(v==='covers'){isbnMsg='';coverMax=30;if(!linkBusy){linkFor=null;linkText='';linkMsg=''}renderCovers()}
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 /* coming back to the Shelf from a book lands on the same row of covers; the title and the Shelf button still go to the top */
@@ -947,8 +949,8 @@ function renderTidy(){
 }
 $('tidy').addEventListener('change',e=>{if(e.target.id==='tidyshow')setTidyHidden(!e.target.checked)});
 /* the books a job still has to do, each opening its own page */
-function jobList(list,max,sub){
-  return list.length?'<div class="yearhead"><h2>Still to do</h2><span>'+countBooks(list.length)+'</span></div>'+[...list].sort(byAuthor).slice(0,max).map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+(sub?' · '+sub(b):'')+'</small></div></a>').join('')+(list.length>max?'<div class="actions"><button type="button" class="btn quiet" data-more="1">Show more</button></div>':''):'';
+function jobList(list,max,sub,extra){
+  return list.length?'<div class="yearhead"><h2>Still to do</h2><span>'+countBooks(list.length)+'</span></div>'+[...list].sort(byAuthor).slice(0,max).map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+(sub?' · '+sub(b):'')+'</small></div></a>'+(extra?extra(b):'')).join('')+(list.length>max?'<div class="actions"><button type="button" class="btn quiet" data-more="1">Show more</button></div>':''):'';
 }
 
 let filling=false,genreMsg='',genreMax=30; // genreMsg: how the last lookup went
@@ -1060,12 +1062,33 @@ function renderCovers(){
   const list=Object.values(books).filter(needsIsbn),n=isbnTodo().length;
   if(!isbnRun){
     $('isbntxt').textContent=(isbnMsg?isbnMsg+' ':'')+(n?countBooks(n)+(n===1?' is':' are')+' missing an ISBN or cover.'+(isbnMsg?'':' The app can search Open Library and Google Books by title and author and fill in what is missing. Nothing you entered is changed.'):
-      list.length?countBooks(list.length)+' had no full match online. To fix one by hand, open it below, tap Edit, then Find covers.':'Every book has an ISBN and a cover.');
+      list.length?countBooks(list.length)+' had no full match online. You can add a cover yourself: tap Paste a cover link under the book.':'Every book has an ISBN and a cover.');
     $('isbnact').hidden=!list.length;$('isbnbtn').textContent=!n?'Look again':isbnMsg?'Try the rest again':'Fill in ISBNs and covers';$('isbnbtn').className='btn '+(n?'main':'quiet');
   }
-  $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover');
+  $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover',linkRow);
 }
-$('coverlist').addEventListener('click',e=>{if(e.target.closest('[data-more]')){coverMax+=50;renderCovers()}});
+/* books without a cover can be given one right here, one link at a time */
+let linkFor=null,linkText='',linkMsg='',linkBusy=false;
+const linkRow=b=>b.coverUrl?'':'<div class="linkrow">'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a cover link for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a cover link</button>':
+  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
+async function useRowLink(){
+  const id=linkFor;if(linkBusy||!id||!linkText.trim())return;
+  linkBusy=true;linkMsg='Getting the cover…';renderCovers();
+  let c=null;try{c=await coverFromLink(linkText)}catch(e){linkMsg=linkWhy(e)}
+  linkBusy=false;
+  const old=books[id];
+  if(!c||!old||old.coverUrl){if(c){linkFor=null;linkText='';linkMsg=''}renderCovers();return}
+  linkFor=null;linkText='';linkMsg='';
+  saveBook({...old,coverUrl:c.url,updated:Date.now()});
+  toast((c.copied?'Cover saved for “':'Cover linked, not copied, for “')+old.title+'”',()=>{const b=books[id];if(b)saveBook({...b,coverUrl:'',updated:Date.now()})});
+}
+$('coverlist').addEventListener('click',e=>{
+  if(e.target.closest('[data-more]')){coverMax+=50;renderCovers();return}
+  const l=e.target.closest('[data-link]');
+  if(l){linkFor=l.dataset.link;linkText='';linkMsg='';renderCovers();$('rowlink').focus()}
+  else if(e.target.id==='rowget'){if(linkText.trim())useRowLink();else $('rowlink').focus()}});
+$('coverlist').addEventListener('input',e=>{if(e.target.id==='rowlink'){const was=linkText;linkText=e.target.value;if(pastedLink(was,linkText))useRowLink()}});
+$('coverlist').addEventListener('keydown',e=>{if(e.target.id==='rowlink'&&e.key==='Enter'){e.preventDefault();useRowLink()}});
 const sameBook=(b,title,author)=>{const a=norm(cleanTitle(b.title)),t=norm(cleanTitle(title));if(!a||!t)return false;
   const tm=t.startsWith(a.slice(0,25))||a.startsWith(t.slice(0,25));
   const last=norm(b.author).split(' ').pop();return tm&&(!last||norm(author).includes(last))};
@@ -1706,11 +1729,13 @@ function drawStatus(){const v=$('f-status').value;drawFormGet();
   (v==='reading'?$('slot1'):$('slot2')).appendChild($('w-start'));$('w-start').hidden=v==='want';$('w-rate').hidden=v==='want';
   $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
 $('f-status').onchange=()=>{if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
-function resetForm(){genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
-function fillForm(b){gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
+function resetForm(){resetLink();genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value=today();$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
+function fillForm(b){resetLink();gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||today());$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}
+  const link=$('f-clink').value.trim();
+  if(link&&link!==linkFailedOn){useFormLink().then(ok=>{if(ok)$('form').requestSubmit()});return} // a link still waiting in the box is fetched first
   const sname=$('f-series').value.trim().replace(/\s+/g,' '),sno=parseNo($('f-sno').value);
   if(!sno){$('f-snote').textContent='The number should look like 3, 2.5, or 1-3 for a box set.';$('f-sno').focus();return}
   if(!sname&&sno.no){$('f-snote').textContent='Type the name of the series too, or clear the number.';$('f-series').focus();return}
@@ -1742,27 +1767,79 @@ $('home').addEventListener('click',e=>{
 });
 
 /* ---------- cover ---------- */
-function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
+function setCover(u){coverUrl=safeUrl(u);const im=$('coverimg');im.hidden=!coverUrl;im.style.visibility='';if(coverUrl)im.src=coverUrl;$('coverdel').hidden=!coverUrl;$('coverlbl').firstChild.textContent=coverUrl?'Use my own photo':'Add cover photo'}
 $('coverdel').onclick=()=>setCover('');
 $('coverfind').onclick=()=>{const title=$('f-title').value.trim();if(!title){$('f-title').focus();return}pickCovers({title,author:$('f-author').value.trim(),cover:coverUrl,thumb:coverUrl,src:'Current'})};
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('resize')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};im.src=u})}
+/* keeps a picture in this person's own covers folder and gives back its address */
+async function storeCover(blob){
+  const path=uid+'/'+newId()+'.jpg';
+  const up=await sb.storage.from('covers').upload(path,blob,{contentType:'image/jpeg'});
+  if(up.error)throw up.error;
+  return sb.storage.from('covers').getPublicUrl(path).data.publicUrl;
+}
 $('f-cover').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   $('covernote').textContent='Adding photo…';
   try{
     const blob=await shrink(f);
-    if(sb&&signedIn){
-      const path=uid+'/'+newId()+'.jpg';
-      const up=await sb.storage.from('covers').upload(path,blob,{contentType:'image/jpeg'});
-      if(up.error)throw up.error;
-      setCover(sb.storage.from('covers').getPublicUrl(path).data.publicUrl);
-    }else{
-      setCover('');$('covernote').textContent='Photos need sign-in to be saved.';return;
-    }
+    if(sb&&signedIn)setCover(await storeCover(blob));
+    else{setCover('');$('covernote').textContent='Photos need sign-in to be saved.';return}
     $('covernote').textContent='Cover added. It saves when you save the book.';
   }catch(err){$('covernote').textContent='That photo could not be added. Try another.'}
 });
+
+/* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then it is stored like a photo ---------- */
+const LINKTIP='Paste the address of a picture, or of the book’s page on a site like Goodreads.';
+const COVERTIP='Search finds covers from Open Library and Google Books. You can also take a photo of the book, or paste a link to a picture or to the book’s page on a site like Goodreads.';
+const LINKWHY={'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
+  'not-picture':'No picture was found at that link. Press and hold the cover (or right-click it), choose Copy image address, and paste that.','too-big':'That picture is too large to copy. Try a smaller one.',
+  refused:'That site does not let its pictures be copied. Try the same cover on another site.','sign-in':'Sign in to save a cover from this link.',store:'The picture was found but could not be saved. Try again.'};
+const linkWhy=e=>LINKWHY[e.message]||'That link could not be reached. Check your connection, or try another link.';
+const pastedLink=(was,now)=>now.length-was.length>10&&/^\s*(https?:\/\/|data:image\/)\S+\s*$/i.test(now); // pasted in one go, so there is no need to tap the button
+const shows=u=>new Promise(ok=>{const im=new Image(),t=setTimeout(()=>ok(false),10000);im.onload=()=>{clearTimeout(t);ok(im.naturalWidth>9)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=u});
+/* gives back the cover's address and whether it is our own copy; throws one of the LINKWHY reasons */
+async function coverFromLink(text){
+  let link=text.trim();const mine=!!(sb&&signedIn),stop=r=>{throw new Error(r)};
+  if(/^www\./i.test(link))link='https://'+link;
+  let blob=null,why='sign-in';
+  if(/^data:image\//i.test(link)){ // some searches, like Google Images, copy the picture itself
+    if(!mine)stop('sign-in');
+    try{blob=await(await fetch(link)).blob()}catch(e){stop('not-picture')}
+  }else{
+    let u;try{u=new URL(link)}catch(e){stop('bad-link')}
+    if(!/^https?:$/.test(u.protocol))stop('bad-link');
+    if(/(^|\.)google\.[a-z.]+$/.test(u.hostname)&&/^https?:/.test(u.searchParams.get('imgurl')||''))link=u.searchParams.get('imgurl'); // a Google Images result names the picture inside its link
+    if(mine){
+      const {data,error}=await sb.functions.invoke('fetch-cover',{body:{url:link}});
+      if(error){why='';try{why=(await error.context.json()).error}catch(e){}}else blob=data;
+    }
+  }
+  if(blob){let small;try{small=await shrink(blob)}catch(e){stop('not-picture')}
+    try{return{url:await storeCover(small),copied:true}}catch(e){stop('store')}}
+  if(safeUrl(link)&&await shows(link))return{url:link,copied:false}; // the site refused a copy but lets the picture be shown
+  stop(why);
+}
+let linkRun=0,linkFailedOn='';
+function resetLink(){linkRun++;linkFailedOn='';$('f-clink').value=clinkWas='';$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=false;$('covernote').textContent=COVERTIP}
+async function useFormLink(){
+  const link=$('f-clink').value.trim();if(!link){$('f-clink').focus();return false}
+  if($('clinkbtn').disabled)return false;
+  const run=++linkRun,busy=on=>{$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=on};
+  busy(true);$('covernote').textContent='Getting the cover…';
+  let c=null,why='';try{c=await coverFromLink(link)}catch(e){why=linkWhy(e)}
+  if(run!==linkRun)return false; // the form has moved on to another book
+  busy(false);
+  if(!c){linkFailedOn=link;$('covernote').textContent=why;return false}
+  linkFailedOn='';setCover(c.url);$('f-clink').value=clinkWas='';
+  $('covernote').textContent=c.copied?'Cover copied. It saves when you save the book.':'Cover added, but that site did not allow a copy. It will show for as long as the site keeps the picture. It saves when you save the book.';
+  return true;
+}
+$('clinkbtn').onclick=useFormLink;
+$('f-clink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();useFormLink()}});
+let clinkWas='';
+$('f-clink').addEventListener('input',e=>{const was=clinkWas;clinkWas=e.target.value;if(pastedLink(was,clinkWas))useFormLink()});
 
 /* ---------- find a book (Open Library + Google Books) ---------- */
 const SUBJ=[[/litrpg|gamelit|progression fantasy|cultivation/i,'LitRPG & progression','LitRPG'],[/lgbt|gay|lesbian|queer|bisexual|transgender/i,null,'LGBT+'],[/romantasy/i,'Sci-fi & fantasy','Romantasy'],[/dystopia/i,'Sci-fi & fantasy','Dystopian'],[/time travel/i,null,'Time travel'],
@@ -1834,7 +1911,7 @@ async function pickCovers(x){
   await Promise.all(jobs);
   if(run!==pickRun)return;
   const list=found.slice(0,30);
-  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can add your own photo.</p>';return}
+  if(!list.length){box.innerHTML='<p class="note">No covers found online. You can add your own photo, or paste a link to a cover below.</p>';return}
   box.innerHTML='<p style="font-weight:600;margin:0 0 6px">Pick a cover <span class="note">('+list.length+' found)</span></p><div class="covergrid">'+list.map((c,i)=>'<button type="button" data-i="'+i+'" class="'+(c.big===coverUrl?'on':'')+'" aria-label="Cover '+(i+1)+(c.label?', '+esc(c.label):'')+'"><img alt="" loading="lazy" src="'+esc(c.small)+'"><small>'+esc(c.label||'')+'</small></button>').join('')+'</div><div class="actions" style="margin-top:8px"><button type="button" class="btn quiet" id="nocover">No cover</button></div>';
   box.querySelector('.covergrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;setCover(list[b.dataset.i].big);for(const o of box.querySelectorAll('.covergrid button'))o.classList.toggle('on',o===b)};
   $('nocover').onclick=()=>{setCover('');for(const o of box.querySelectorAll('.covergrid button'))o.classList.remove('on')};

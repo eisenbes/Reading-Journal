@@ -7,6 +7,7 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 - `index.html` is the whole app. It is hosted on GitHub Pages.
 - Book search and automatic covers come from [Open Library](https://openlibrary.org) (free, no key).
 - Sign-in and storage use [Supabase](https://supabase.com). The tables and privacy rules are in `supabase/schema.sql`: each person can only read and change their own books, keyword lists and cover photos. Feedback can only be read by an admin, and who is an admin is set by hand in the database (see the note in that file).
+- `supabase/functions/fetch-cover` is a small helper that runs on Supabase. It fetches a cover from a link, because a web page may not copy pictures from other sites itself. Only signed-in readers can use it. Its tests run with `deno test supabase/functions/fetch-cover/`.
 - If `SUPABASE_URL` / `SUPABASE_KEY` in `index.html` are empty, the app still works, saving books on the phone only.
 
 ## Versions
@@ -40,3 +41,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v21 | "Send feedback" at the bottom of most pages, and an Admin page, for the person who runs the app, with the feedback, totals and the list of accounts |
 | v22 | Admin has its own tab next to Years, on admin accounts only, with the number of new messages |
 | v23 | The Shelf page shows a year's books as a grid of covers with the rating under each, instead of one long list; books without a cover get a plain one with title and author. Coming back from a book returns to the same spot |
+| v24 | Add a cover from a link: paste the address of a picture, or of the book's page on a site like Goodreads, and the app saves its own copy. On the edit form and on the list of books without covers |
