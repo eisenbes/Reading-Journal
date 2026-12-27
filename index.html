@@ -224,7 +224,18 @@ details.getit{border:0;padding:4px 14px}details.getit[open]{padding-bottom:14px}
 details{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .sync{font-size:12px;color:#c9c8ec;white-space:nowrap}
-.searching #datebox,.searching #fillbox,.searching #isbnbox{display:none}
+.searching #tidyline{display:none}
+.tidyline{display:flex;align-items:center;background:var(--card);border-radius:10px;margin:10px 0 0;font-size:15px}
+.tidyline[hidden]{display:none}
+.tidyline a{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:4px 4px 4px 14px;color:inherit;text-decoration:none}
+.tidyline a b{white-space:nowrap}
+.tidyline button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:20px;line-height:1}
+.job{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;min-height:64px;color:inherit;text-decoration:none;line-height:1.35}
+.job[hidden]{display:none}
+.job b,.job small{display:block}.job small{color:var(--soft);font-size:14px}
+.job>span:last-child{flex:none;font-weight:700;white-space:nowrap}
+.job>span.done{color:var(--soft);font-weight:600}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 0;font-size:14px;color:inherit}
 .serline{margin:0 0 10px}.serline a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:36px}
 .serrow{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:10px;padding:10px 14px;margin:8px 0;min-height:52px;color:inherit;text-decoration:none}
 .serrow small{color:var(--soft);flex:none}
@@ -263,9 +274,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     <div class="chips yearbar" id="statbar" style="flex-wrap:nowrap;margin:0 0 10px" role="group" aria-label="Which books to show"></div>
     <div class="chips yearbar scroll" id="yearbar" style="flex-wrap:nowrap;margin:0 0 10px;padding-bottom:4px"></div>
     <div class="key" id="key"></div>
-    <div class="finder" id="datebox" hidden><p style="margin:0 0 8px" id="datetxt"></p><div class="actions" style="margin-top:0"><a class="btn main linkbox" href="#dates">Date my books</a></div></div>
-    <div class="finder" id="fillbox" hidden><p style="margin:0 0 8px" id="filltxt"></p><div class="actions" style="margin-top:0"><button type="button" class="btn main" id="fillbtn">Fill in genres</button></div></div>
-    <div class="finder" id="isbnbox" hidden><p style="margin:0 0 8px" id="isbntxt"></p><div class="actions" style="margin-top:0"><button type="button" class="btn main" id="isbnbtn">Fill in ISBNs and covers</button></div></div>
+    <div id="tidyline" class="tidyline" hidden><a href="#tidy"><span id="tidytxt"></span><b>Tidy up ›</b></a><button type="button" id="tidyhide" aria-label="Hide this reminder">×</button></div>
     <div id="list"></div>
   </section>
 
@@ -332,11 +341,23 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     </form>
   </section>
 
-  <section id="v-dates"><h2 style="font-size:32px">Date my books</h2><div id="dates"></div></section>
+  <section id="v-tidy"><h2 style="font-size:32px">Tidy up</h2><div id="tidy"></div></section>
+
+  <section id="v-covers"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">ISBNs and covers</h2>
+    <div class="finder"><p style="margin:0" id="isbntxt" role="status"></p><div class="actions" style="margin-top:10px" id="isbnact"><button type="button" class="btn main" id="isbnbtn"></button></div></div>
+    <div id="coverlist"></div>
+  </section>
+
+  <section id="v-genres"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">Genres</h2>
+    <div class="finder"><p style="margin:0" id="filltxt" role="status"></p><div class="actions" style="margin-top:10px" id="fillact"><button type="button" class="btn main" id="fillbtn"></button></div></div>
+    <div id="genrelist"></div>
+  </section>
+
+  <section id="v-dates"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">Date my books</h2><div id="dates"></div></section>
 
   <section id="v-series"><div id="series"></div></section>
 
-  <section id="v-sortseries"><h2 style="font-size:32px;margin-bottom:12px">Sort my series</h2><div id="sorter"></div></section>
+  <section id="v-sortseries"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px;margin-bottom:12px">Sort my series</h2><div id="sorter"></div></section>
 
   <section id="v-login">
     <h2 style="font-size:32px">Sign in</h2>
@@ -361,7 +382,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   </section>
 
   <section id="v-years"><div id="goals"></div><div id="years" class="cmp"></div>
-    <div class="finder" id="seriesbox" style="margin-top:24px" hidden><p style="margin:0 0 8px" id="seriestxt"></p><a class="btn quiet linkbox" style="color:inherit" href="#sortseries">Sort my series</a></div>
+    <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
     <details id="grbox"><summary>Import from Goodreads</summary>
       <ol class="note" style="padding-inline-start:1.2em">
         <li>On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> (bottom left).</li>
@@ -498,22 +519,28 @@ function saveBook(b){dropToast();books[b.id]=b;pending[b.id]='set';cache();rende
 function removeBook(id){delete books[id];pending[id]='del';cache();render();push(id)}
 
 /* ---------- views ---------- */
+const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sortseries:'Sort my series'};
+let backTo=''; // the Tidy up job a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v='login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass';
   document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||((v==='book'||v==='series')&&a.dataset.v==='shelf')||(v==='sortseries'&&a.dataset.v==='years'));
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='shelf'&&(v==='book'||v==='series'||v==='tidy'||TIDY[v])));
   if(v==='add'&&!editing)resetForm();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
+  if(v==='tidy')renderTidy();
+  if(v==='genres'){genreMsg='';genreMax=30;renderGenres()}
+  if(v==='covers'){isbnMsg='';coverMax=30;renderCovers()}
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 function route(){
   libEdit=false;
   const h=location.hash.slice(1);
+  if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]?h:'';
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
   if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
   if(h!=='add')editing=null;
@@ -710,16 +737,43 @@ function renderKey(){
   if(used.has(''))items.push(['No genre yet',NOGENRE]);
   $('key').innerHTML=items.length>1||(items.length&&items[0][0]!=='No genre yet')?items.map(([g,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+esc(g)+'</span>').join(''):'';
 }
-let filling=false;
-function renderFill(){
-  renderIsbnBox();
-  const nd=undated().length;$('datebox').hidden=!nd;
-  if(nd)$('datetxt').textContent=nd+' book'+(nd===1?' has':'s have')+' no read date, so '+(nd===1?'it is':'they are')+' missing from your year-to-year comparison. If you remember the year, you can add it with one tap.';
-  if(filling)return;
-  const n=Object.values(books).filter(b=>!hasGenre(b)).length;
-  $('fillbox').hidden=!n;
-  if(n)$('filltxt').textContent=n+' book'+(n===1?' has':'s have')+' no genre yet, so '+(n===1?'it shows':'they show')+' in grey. The app can look '+(n===1?'it':'them')+' up for you, or you can open a book and pick one.';
+/* ---------- tidy up: one page for everything that is missing, one slim line on the Shelf ---------- */
+const noGenre=()=>Object.values(books).filter(b=>!hasGenre(b));
+const tidyHidden=()=>lsGet('rj-tidyhide-v1',false);
+function setTidyHidden(v){lsSet('rj-tidyhide-v1',v);renderTidyLine();if(location.hash==='#tidy')renderTidy()}
+function renderTidyLine(){ // series are left out of the count, because plenty of books are not in one
+  const n=new Set([...undated(),...noGenre(),...isbnTodo()].map(b=>b.id)).size;
+  $('tidyline').hidden=!n||tidyHidden();
+  $('tidytxt').textContent=countBooks(n)+(n===1?' needs details':' need details');
 }
+$('tidyhide').onclick=()=>{setTidyHidden(true);toast('Hidden. Tidy up is also on the Years page.',()=>setTidyHidden(false))};
+function renderTidy(){
+  if(!Object.keys(books).length){$('tidy').innerHTML='<p>Nothing to tidy yet. Once you have added some books, anything missing from them shows up here.</p>';return}
+  const miss=Object.values(books).filter(needsIsbn).length,ns=allSeries().length;
+  const job=(h,name,n,todo,done,busy)=>'<a class="job" href="#'+h+'"><span><b>'+name+'</b><small>'+(busy?'Looking them up now…':n?todo:done)+'</small></span>'+(n?'<span>'+n.toLocaleString()+' ›</span>':'<span class="done">✓ Done</span>')+'</a>';
+  $('tidy').innerHTML='<p class="note" style="margin:4px 0 14px;font-size:15px">Work through these whenever you like. Your books are safe if you never do.</p>'+
+    job('dates','Date my books',undated().length,'Books with no read date, so they are missing from your years','Every book has a date or an answer')+
+    job('covers','ISBNs and covers',isbnTodo().length,'Books missing an ISBN or a cover. The app can look them up',miss?countBooks(miss)+' had no match online':'Every book has both',isbnRun)+
+    job('genres','Genres',noGenre().length,'Books showing in grey. The app can look them up','Every book has a genre',filling)+
+    job('sortseries','Sort my series',lone().filter(b=>serFound[b.id]!==0).length,'Books that might belong to a series',ns?ns.toLocaleString()+' series in your journal':'No series found',!!serRun)+
+    '<label class="tick" style="margin-top:18px"><input type="checkbox" id="tidyshow"'+(tidyHidden()?'':' checked')+'><span>Show a reminder on the Shelf page while books need details</span></label>';
+}
+$('tidy').addEventListener('change',e=>{if(e.target.id==='tidyshow')setTidyHidden(!e.target.checked)});
+/* the books a job still has to do, each opening its own page */
+function jobList(list,max,sub){
+  return list.length?'<div class="yearhead"><h2>Still to do</h2><span>'+countBooks(list.length)+'</span></div>'+[...list].sort(byAuthor).slice(0,max).map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+(sub?' · '+sub(b):'')+'</small></div></a>').join('')+(list.length>max?'<div class="actions"><button type="button" class="btn quiet" data-more="1">Show more</button></div>':''):'';
+}
+
+let filling=false,genreMsg='',genreMax=30; // genreMsg: how the last lookup went
+function renderGenres(){
+  const list=noGenre(),n=list.length;
+  if(!filling){
+    $('filltxt').textContent=(genreMsg?genreMsg+' ':'')+(n?countBooks(n)+(n===1?' has':' have')+' no genre'+(genreMsg?'. Open '+(n===1?'it':'one')+' below to pick a genre yourself.':' yet, so '+(n===1?'it shows':'they show')+' in grey. The app can look '+(n===1?'it':'them')+' up, or you can open a book below and pick one.'):'Every book has a genre.');
+    $('fillact').hidden=!n;$('fillbtn').textContent=genreMsg?'Try again':'Fill in genres';
+  }
+  $('genrelist').innerHTML=jobList(list,genreMax);
+}
+$('genrelist').addEventListener('click',e=>{if(e.target.closest('[data-more]')){genreMax+=50;renderGenres()}});
 const cleanTitle=t=>String(t||'').replace(/\([^)]*#[^)]*\)\s*$/,'').split(/[:(]/)[0].trim();
 async function lookupGenre(b){
   /* 1. another book in the same series already has a genre */
@@ -742,17 +796,14 @@ async function lookupGenre(b){
 }
 async function fillGenres(){
   if(filling)return;filling=true;$('fillbtn').disabled=true;
-  const todo=Object.values(books).filter(b=>!hasGenre(b));let done=0,found=0;
+  const todo=noGenre();let done=0,found=0;
   const step=async()=>{while(todo.length){const b=todo.shift();const g=await lookupGenre(b);done++;
     if(g.genre&&books[b.id]&&!hasGenre(books[b.id])){const tags=[...new Set([...(books[b.id].tags||[]),...g.tags])];books[b.id]={...books[b.id],genre:g.genre,tags,updated:Date.now()};pending[b.id]='set';found++}
     $('filltxt').textContent='Looking up genres… '+done+' of '+(done+todo.length)+' checked, '+found+' found.';
     if(done%20===0){cache();renderShelf();renderKey()}}};
   await Promise.all([step(),step(),step()]);
-  cache();filling=false;$('fillbtn').disabled=false;render();pushAll();
-  const left=Object.values(books).filter(b=>!hasGenre(b)).length;
-  $('fillbox').hidden=false;
-  $('filltxt').textContent='Done. Found a genre for '+found+' book'+(found===1?'':'s')+'.'+(left?' '+left+(left===1?' still has none and stays':' still have none and stay')+' grey. Open '+(left===1?'it':'one')+' to pick its genre.':'');
-  $('fillbtn').hidden=!left;$('fillbtn').textContent='Try again';
+  cache();filling=false;$('fillbtn').disabled=false;
+  genreMsg='Done. Found a genre for '+countBooks(found)+'.';render();pushAll();
 }
 $('fillbtn').onclick=fillGenres;
 
@@ -813,36 +864,47 @@ $('dates').addEventListener('change',e=>{const id=e.target.dataset.in;if(id)e.ta
 $('dates').addEventListener('submit',e=>{e.preventDefault();setYear(Number($('otheryear').value))});
 
 /* ---------- fill in missing ISBNs and covers ---------- */
-let isbnRun=false,isbnTried=new Set();
-const needsIsbn=b=>!String(b.isbn||'').replace(/[^0-9Xx]/g,'')||!b.coverUrl;
-function renderIsbnBox(){
-  if(isbnRun)return;
-  const n=Object.values(books).filter(b=>needsIsbn(b)&&!isbnTried.has(b.id)).length;
-  $('isbnbox').hidden=!n;
-  if(n)$('isbntxt').textContent=n+' book'+(n===1?' is':'s are')+' missing an ISBN or cover. The app can search Open Library and Google Books by title and author and fill in what is missing. Nothing you entered is changed.';
+let isbnRun=false,isbnMsg='',coverMax=30,isbnTried=new Set(lsGet('rj-isbntried-v1',[])); // books looked up online without a full match
+const triedKey=b=>[b.id,b.title,b.author].join('|'); // a corrected title or author gets another try
+const noIsbn=b=>!String(b.isbn||'').replace(/[^0-9Xx]/g,'');
+const needsIsbn=b=>noIsbn(b)||!b.coverUrl;
+const isbnTodo=()=>Object.values(books).filter(b=>needsIsbn(b)&&!isbnTried.has(triedKey(b)));
+function renderCovers(){
+  const list=Object.values(books).filter(needsIsbn),n=isbnTodo().length;
+  if(!isbnRun){
+    $('isbntxt').textContent=(isbnMsg?isbnMsg+' ':'')+(n?countBooks(n)+(n===1?' is':' are')+' missing an ISBN or cover.'+(isbnMsg?'':' The app can search Open Library and Google Books by title and author and fill in what is missing. Nothing you entered is changed.'):
+      list.length?countBooks(list.length)+' had no full match online. To fix one by hand, open it below, tap Edit, then Find covers.':'Every book has an ISBN and a cover.');
+    $('isbnact').hidden=!list.length;$('isbnbtn').textContent=!n?'Look again':isbnMsg?'Try the rest again':'Fill in ISBNs and covers';$('isbnbtn').className='btn '+(n?'main':'quiet');
+  }
+  $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover');
 }
+$('coverlist').addEventListener('click',e=>{if(e.target.closest('[data-more]')){coverMax+=50;renderCovers()}});
 const sameBook=(b,title,author)=>{const a=norm(cleanTitle(b.title)),t=norm(cleanTitle(title));if(!a||!t)return false;
   const tm=t.startsWith(a.slice(0,25))||a.startsWith(t.slice(0,25));
   const last=norm(b.author).split(' ').pop();return tm&&(!last||norm(author).includes(last))};
 async function lookupIsbn(b){
-  const t=cleanTitle(b.title),au=String(b.author||'');const out={};
+  const t=cleanTitle(b.title),au=String(b.author||'');const out={};let ol=false,gb=false; // which source could not be reached
   try{const d=await getJSON('https://openlibrary.org/search.json?'+new URLSearchParams({title:t,author:au,limit:'5',fields:'title,author_name,isbn,cover_i,number_of_pages_median'}));
     for(const x of d.docs||[]){if(!sameBook(b,String(x.title||''),String((x.author_name||[])[0]||'')))continue;
       const isb=(x.isbn||[]).map(String).filter(i=>/^(97[89]\d{10}|\d{9}[\dX])$/i.test(i));
       if(!out.isbn&&isb.length)out.isbn=isb.find(i=>i.length===13)||isb[0];
       if(!out.cover&&x.cover_i)out.cover='https://covers.openlibrary.org/b/id/'+Number(x.cover_i)+'-L.jpg';
       if(!out.pages&&x.number_of_pages_median)out.pages=Number(x.number_of_pages_median);
-      if(out.isbn&&out.cover)break}}catch(e){}
+      if(out.isbn&&out.cover)break}}catch(e){ol=true}
   if(!out.isbn||!out.cover){try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:'intitle:'+t+(au?' inauthor:'+au:''),maxResults:'5',printType:'books'}));
     for(const v of d.items||[]){const y=gbItem(v);if(!sameBook(b,y.title,y.author))continue;
       if(!out.isbn&&y.isbn)out.isbn=y.isbn;if(!out.cover&&y.cover)out.cover=y.cover;if(!out.pages&&y.pages)out.pages=y.pages;
-      if(out.isbn&&out.cover)break}}catch(e){}}
+      if(out.isbn&&out.cover)break}}catch(e){gb=true}}
+  out.down=ol&&gb;out.part=(ol||gb)&&!(out.isbn&&out.cover);
   return out;
 }
 async function fillIsbns(){
   if(isbnRun)return;isbnRun=true;$('isbnbtn').disabled=true;
-  const todo=Object.values(books).filter(b=>needsIsbn(b)&&!isbnTried.has(b.id));let done=0,isb=0,cov=0;
-  const step=async()=>{while(todo.length){const b=todo.shift();const r=await lookupIsbn(b);done++;isbnTried.add(b.id);
+  if(!isbnTodo().length)isbnTried.clear();
+  const todo=isbnTodo();let done=0,isb=0,cov=0,fails=0,part=false;
+  const step=async()=>{while(todo.length&&fails<5){const b=todo.shift();const r=await lookupIsbn(b);done++;
+    if(r.down)fails++;else fails=0;
+    if(r.part)part=true;else isbnTried.add(triedKey(b));
     const cur=books[b.id];
     if(cur){const ch={};
       if(r.isbn&&!String(cur.isbn||'').replace(/[^0-9Xx]/g,'')){ch.isbn=r.isbn;isb++}
@@ -852,10 +914,10 @@ async function fillIsbns(){
     $('isbntxt').textContent='Searching… '+done+' of '+(done+todo.length)+' checked. Found '+isb+' ISBN'+(isb===1?'':'s')+' and '+cov+' cover'+(cov===1?'':'s')+'.';
     if(done%20===0)cache()}};
   await Promise.all([step(),step(),step()]);
-  cache();isbnRun=false;$('isbnbtn').disabled=false;render();pushAll();
-  const left=Object.values(books).filter(needsIsbn).length;
-  $('isbnbox').hidden=false;$('isbnbtn').hidden=true;
-  $('isbntxt').textContent='Done. Added '+isb+' ISBN'+(isb===1?'':'s')+' and '+cov+' cover'+(cov===1?'':'s')+'.'+(left?' '+left+(left===1?' book still has':' books still have')+' no match. To fix one by hand, open it, tap Edit, then Find covers.':'');
+  cache();isbnRun=false;$('isbnbtn').disabled=false;
+  const live=new Set(Object.values(books).map(triedKey));lsSet('rj-isbntried-v1',[...isbnTried].filter(k=>live.has(k)));
+  isbnMsg=(fails>=5?'The lookup stopped because it could not connect. Try again later.':part?'Some books could not be fully checked because a book site was busy. Try those again later.':'Done.')+' Added '+plural(isb,'ISBN')+' and '+plural(cov,'cover')+'.';
+  render();pushAll();
 }
 $('isbnbtn').onclick=fillIsbns;
 $('yearbar').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){shelfYear=b.dataset.y;renderList();renderShelf()}});
@@ -873,7 +935,7 @@ function renderStat(q){
   $('statbar').innerHTML=Object.keys(STATUS).map(k=>'<button type="button" class="chip'+(k===statTab?' on':'')+'" data-s="'+k+'" aria-pressed="'+(k===statTab)+'">'+STATUS[k]+' '+n[k]+'</button>').join('');
 }
 const groupOf=b=>isRead(b)?yearOf(b):STATUS[b.status];
-function renderList(){renderKey();renderFill();renderNow();
+function renderList(){renderKey();renderTidyLine();renderNow();
   const q=$('q').value.trim().toLowerCase();
   renderStat(q);
   document.body.classList.toggle('searching',!!q); // results come first while searching
@@ -1037,10 +1099,6 @@ let serTab='',serEdit=null,serPick=new Set(),serQ='',serEvery=false,serRun=null,
 const needsSeries=b=>b.series===undefined&&!seriesList(b).length;
 const lone=()=>Object.values(books).filter(needsSeries);
 const byAuthor=(a,b)=>String(a.author||'').localeCompare(String(b.author||''))||seriesOf(a).localeCompare(seriesOf(b))||seriesNo(a)-seriesNo(b)||a.title.localeCompare(b.title,undefined,{numeric:true});
-function renderSeriesBox(){
-  const n=allSeries().length,l=lone().length;$('seriesbox').hidden=!Object.keys(books).length;
-  $('seriestxt').textContent=n+' series in your journal'+(l?', and '+plural(l,'book')+' not in one.':'.');
-}
 function suggestions(){ // what is waiting for a yes or no, one series after another
   const out=[],at=shelfNames();for(const b of lone()){const f=serFound[b.id]||seriesFromShelf(b,at);if(f&&f.s)out.push({b,f})}
   return out.sort((x,y)=>seriesKey(x.f.s).localeCompare(seriesKey(y.f.s))||(Number(x.f.n)||1e6)-(Number(y.f.n)||1e6));
@@ -1163,7 +1221,7 @@ $('goals').addEventListener('click',e=>{const d=e.target.closest('button')?.data
   if(d.gedit){goalEdit=d.gedit;renderGoals();$('goal-'+d.gedit).focus()}else if(d.gcancel){goalEdit=null;renderGoals()}else if(d.gclear)setGoal(d.gclear,0)});
 
 function renderYears(){
-  renderGoals();renderSeriesBox();
+  renderGoals();$('tidyjob').hidden=!Object.keys(books).length;
   const all=allReads();
   if(!all.length){$('years').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>Once you have logged a few books, this page compares your years: how many you read, how you rated them, and pages turned.</p>';return}
   const by={};for(const b of all)if(!b.noReadDate)(by[yearOf(b)]??=[]).push(b);
@@ -1189,7 +1247,7 @@ function renderYears(){
 
 function renderBook(id){
   const b=books[id];if(!b)return;statTab=statusOf(b);if(isRead(b))shelfYear=yearOf(b);const reads=readsOf(b);
-  $('book').innerHTML='<a href="#shelf" class="note" style="color:inherit">← Back to shelf</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
+  $('book').innerHTML='<a href="#'+(backTo||'shelf')+'" class="note" style="color:inherit">← Back to '+(backTo?TIDY[backTo]:'shelf')+'</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
@@ -1235,6 +1293,9 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
+  if(h==='tidy')renderTidy();
+  if(h==='genres')renderGenres();
+  if(h==='covers')renderCovers();
   if(h.startsWith('series-'))renderSeries(seriesHash(h));
   if(h==='sortseries'&&!$('sorter').contains(document.activeElement?.closest?.('input')))renderSorter(); // not while someone is typing
 }
