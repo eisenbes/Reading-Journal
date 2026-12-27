@@ -38,3 +38,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v19 | Wrap-up page for every year: totals, that year's bookcase, favorites, standouts, series, a comparison with the year before and what's next, plus a picture to save or share |
 | v20 | A welcome page for first-time readers, with an example bookcase and an optional Goodreads import with step-by-step instructions; the Tidy up page says what it is for |
 | v21 | "Send feedback" at the bottom of most pages, and an Admin page, for the person who runs the app, with the feedback, totals and the list of accounts |
+| v22 | Admin has its own tab next to Years, on admin accounts only, with the number of new messages |
