@@ -101,6 +101,12 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .book i{align-self:stretch;border-radius:0 4px 4px 0}
 .book.has{grid-template-columns:44px minmax(0,1fr) auto;padding-left:10px}
 .book img{width:44px;height:64px;object-fit:cover;border-radius:3px}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(74px,14vw,104px),1fr));gap:14px 8px;margin:10px 0 20px}
+.covers a{display:block;color:inherit;text-decoration:none;border-radius:5px}
+.covers .wcov{flex-direction:column;gap:5px;background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4));box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.covers .wcov b{font-weight:700;max-width:100%;overflow-wrap:break-word;hyphens:auto;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5}
+.covers .wcov em{font-style:normal;font-weight:400;font-size:11px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.covers small{display:block;min-height:18px;margin-top:4px;font-size:13px;line-height:18px;text-align:center;color:var(--soft)}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft);margin:-2px 0 6px}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
@@ -668,8 +674,14 @@ function show(v){
   if(v==='covers'){isbnMsg='';coverMax=30;renderCovers()}
   document.activeElement?.blur?.();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
+/* coming back to the Shelf from a book lands on the same row of covers; the title and the Shelf button still go to the top */
+let shelfAt=null;
+$('list').addEventListener('click',e=>{if(e.target.closest('a[href^="#book-"]'))shelfAt=scrollY});
+document.addEventListener('click',e=>{if(e.target.closest('nav a,header h1 a'))shelfAt=null});
+function shelfReturn(){const y=shelfAt;shelfAt=null;if(y!==null)requestAnimationFrame(()=>window.scrollTo(0,y))}
 function route(){
   const h=location.hash.slice(1);
+  if(h&&h!=='shelf'&&h!=='add'&&!h.startsWith('book-'))shelfAt=null;
   if(isWelcome(h)){show('welcome');return}
   if(welFor){if(welFor===uid)welMark(uid);welFor=null} // they have moved on, so it does not open by itself again
   if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]||wrapHash(h)?h:'';
@@ -678,6 +690,7 @@ function route(){
   if(h!=='add')editing=null;
   if(wrapHash(h)){show('wrap');renderWrap();wrapReturn(h);return} // drawn once visible, because the bookcase measures its width
   show(h==='wrap'?'shelf':h||'shelf');
+  if(!h||h==='shelf')shelfReturn();
 }
 
 /* ---------- welcome: opens by itself for someone new, and always at #welcome ---------- */
@@ -1106,6 +1119,9 @@ function renderStat(q){
   $('statbar').hidden=!!q||!Object.keys(books).length;
   $('statbar').innerHTML=Object.keys(STATUS).map(k=>'<button type="button" class="chip'+(k===statTab?' on':'')+'" data-s="'+k+'" aria-pressed="'+(k===statTab)+'">'+STATUS[k]+' '+n[k]+'</button>').join('');
 }
+/* a year of finished books as covers; a book without one gets a plain cover with its title and author */
+const coverLink=b=>{const r=Number(b.rating)||0;return '<a href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title+', '+(b.author||'Unknown author')+', '+shownDate(b)+(b.isReread?', reread':'')+(isAudio(b)?', audiobook':'')+', '+(r?r+' of 5 stars':'no rating'))+'"><span class="wcov" lang="en" style="background-color:'+bookColor(b)+'"><b>'+esc(cleanTitle(b.title)||b.title)+'</b>'+(b.author?'<em>'+esc(b.author)+'</em>':'')+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'')+'</span><small>'+(r?'★ '+r:'')+'</small></a>'};
+$('list').addEventListener('load',e=>{if(e.target.matches('.covers img')&&e.target.naturalWidth<10)e.target.remove()},true); // some sources send a blank dot when they have no cover
 const groupOf=b=>isRead(b)?yearOf(b):STATUS[b.status];
 function renderList(){renderKey();renderTidyLine();renderNow();
   const q=$('q').value.trim().toLowerCase();
@@ -1131,7 +1147,7 @@ function renderList(){renderKey();renderTidyLine();renderNow();
     const g=groups[y],rated=g.filter(b=>b.rating);
     const avg=rated.length?(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1):null;
     return '<div class="yearhead"><h2>'+esc(y)+'</h2><span>'+g.length+' book'+(g.length>1?'s':'')+(avg?' · avg '+avg+'★':'')+'</span></div>'+
-      g.map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · '+esc(shownDate(b))+(b.isReread?' · Reread':'')+(isAudio(b)?' · Audiobook':'')+'</small></div>'+(b.status==='want'?'':stars(b.rating))+'</a>').join('');
+      (!q&&!other?'<div class="covers">'+g.map(coverLink).join('')+'</div>':g.map(b=>'<a class="book'+(imgOf(b)?' has':'')+'" href="#book-'+esc(b.id)+'" style="text-decoration:none;color:inherit">'+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'<i style="background:'+bookColor(b)+'"></i>')+'<div><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+' · '+esc(shownDate(b))+(b.isReread?' · Reread':'')+(isAudio(b)?' · Audiobook':'')+'</small></div>'+(b.status==='want'?'':stars(b.rating))+'</a>').join(''));
   }).join('');
 }
 
