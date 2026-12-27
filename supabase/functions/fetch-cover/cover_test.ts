@@ -39,3 +39,15 @@ Deno.test("helpers", () => {
   eq(imageType(new TextEncoder().encode("<svg xmlns=")), "");
   eq(previewImage(`<meta name='twitter:image' content='https://x/y.png'/>`), "https://x/y.png");
 });
+Deno.test("Google links: finds the picture inside, or says it is a results page", async () => {
+  const pic = { "https://a.example/c.jpg": () => new Response(JPEG) };
+  const inside = "https://www.google.com/imgres?imgurl=https%3A%2F%2Fa.example%2Fc.jpg&imgrefurl=x";
+  eq(await reason(inside, pic), "ok");
+  eq(await reason("https://images.app.goo.gl/abc", { ...pic, "https://images.app.goo.gl/abc": to(inside) }), "ok");
+  const share = "https://www.google.com/share.google?q=abc"; // the route a phone's Share button gives, as seen on 2026-12-27
+  eq(await reason("https://share.google/abc", { ...pic, "https://share.google/abc": to(share), [share]: to("https://www.google.com/imgres?imgurl=https://a.example/c.jpg&tbnid=x") }), "ok");
+  eq(await reason("https://www.google.com/imgres?imgurl=http%3A%2F%2F10.0.0.1%2Fx"), "bad-link");
+  const page = () => new Response(`<meta property="og:image" content="https://a.example/c.jpg">`);
+  for (const u of ["https://share.google/abc", "https://www.google.com/search?q=x", "https://www.google.co.uk/search?q=x"]) eq(await reason(u, { ...pic, [u]: page }), "google");
+  eq(await reason("https://books.google.com/x", { ...pic, "https://books.google.com/x": page }), "ok");
+});
