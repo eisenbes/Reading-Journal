@@ -180,8 +180,8 @@ nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .cmprow{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
 .cmprow .track{height:26px;background:var(--card);border-radius:6px;overflow:hidden}
 .cmprow .fill{height:100%;background:var(--band);border-radius:6px}
-:root[data-theme=dark] .cmprow .fill{background:#7b80e0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cmprow .fill{background:#7b80e0}}
+:root[data-theme=dark] .cmprow .fill:not(.cur){background:#7b80e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cmprow .fill:not(.cur){background:#7b80e0}}
 .cmprow .fill.cur{background:var(--acc)}
 .cmprow .v{text-align:end;font-weight:600}
 .best{background:var(--card);border-radius:10px;padding:12px 14px;margin:8px 0}
@@ -256,6 +256,43 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .serorder .mv button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1}
 .serorder .mv button:disabled{opacity:.25}
 .onsort .toast{bottom:160px}
+/* year wrap-up */
+.wraplink{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.onwrap .ledge{display:none}
+#wrapup h3,#wrapshare h3{font-size:30px;margin:0 0 6px}
+.wband{background:var(--band);color:var(--bandink);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+.wband .note{color:#c9c8ec}
+.whero{margin-top:-16px;padding:8px 0 28px}
+.whero h2{font-size:clamp(30px,8.6vw,46px);margin-top:4px}
+.whero .n{display:flex;align-items:flex-end;gap:14px;margin:22px 0 0;font-size:20px;font-weight:600;line-height:1.2}
+.whero .n b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:clamp(110px,36vw,190px);line-height:.78;color:var(--acc)}
+.wfacts{list-style:none;margin:26px 0 0;padding:0;font-size:17px}
+.wfacts li{padding:9px 0;border-top:1px solid rgba(255,255,255,.18)}
+.wfacts b{font-weight:800}
+.wgoal{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 4px}
+.wgoal div{height:100%;background:var(--acc);border-radius:6px}
+.wcase{padding:13px 0 24px;margin-top:-1px}
+.wledge{height:13px;margin-top:-1px;background:var(--wood);box-shadow:0 0 0 100vmax var(--wood);clip-path:inset(0 -100vmax)}
+.wsec{padding:36px 0 0}
+.wfav{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;margin:16px 0;color:inherit;text-decoration:none}
+.wfav b,.wfav b+small{display:block}.wfav b{font-size:18px;line-height:1.25}.wfav small{color:var(--soft);font-size:14px}
+.wfav q{display:block;margin-top:6px;font-size:16px;line-height:1.45}
+.wcov{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:5px;overflow:hidden;padding:6px;text-align:center;color:#fff;font-size:12px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.wcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wlist{margin:10px 0 0}
+.wlist>div{padding:12px 0;border-top:1px solid var(--line)}
+.wlist dt{color:var(--soft);font-size:14px}
+.wlist dd{margin:0;font-size:18px;font-weight:600;line-height:1.3}
+.wlist dd a{color:inherit}.wlist dd small{font-weight:400;font-size:15px;color:var(--soft)}
+.wmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;margin:18px 0 0}
+.wmonths div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--soft);line-height:1.5}
+.wmonths i{width:100%;max-width:24px;border-radius:4px 4px 0 0;background:light-dark(#b9bbd6,#4a4d78)}
+.wmonths .top{color:var(--ink);font-weight:800}.wmonths .top i{background:var(--acc)}
+.wcmp h4{font-size:15px;margin:18px 0 2px}
+.wnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 0}
+.wshare{margin-top:40px;padding:28px 0 32px}
+.wshare .btn.quiet{border-color:rgba(255,255,255,.45);color:#fff}
+.wshare img{display:block;width:100%;max-width:400px;height:auto;margin:16px 0 0;border-radius:8px;border:1px solid rgba(255,255,255,.25)}
 @media(prefers-reduced-motion:no-preference){.spine{transition:height .3s}}
 </style>
 </head>
@@ -263,9 +300,9 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 <header><div class="wrap">
   <div class="top"><h1><a href="#shelf" id="home" title="Go to your Shelf">Bookshelf</a></h1><span class="sync" id="sync">Loading…</span></div>
   <p class="sub" id="sub">Your shelf for this year</p>
-  <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button></div>
+  <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button><a class="wraplink" id="ywrap" href="#years" hidden></a></div>
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
-  <div class="casewrap"><div id="shelf"></div></div>
+  <div class="casewrap"><div id="bookcase"></div></div>
 </div><div class="ledge"></div></header>
 
 <main class="wrap">
@@ -382,7 +419,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     </form>
   </section>
 
-  <section id="v-years"><div id="goals"></div><div id="years" class="cmp"></div>
+  <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="years" class="cmp"></div>
     <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
     <details id="grbox"><summary>Import from Goodreads</summary>
       <ol class="note" style="padding-inline-start:1.2em">
@@ -406,6 +443,17 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div class="actions"><button class="btn quiet" type="button" id="impbtn">Add these books</button></div>
       <p class="note" id="impmsg" aria-live="polite"></p>
     </details>
+  </section>
+
+  <section id="v-wrap">
+    <div id="wrapup"></div>
+    <div id="wrapshare" class="wband wshare" hidden>
+      <h3>Share your year</h3>
+      <p class="note" style="margin:0">A picture with your bookcase, your top covers and a few totals. Your ratings and thoughts are left out.</p>
+      <div class="actions" style="margin-top:14px"><button type="button" class="btn main" id="wpic">Make the picture</button></div>
+      <div id="wpicout" aria-live="polite"></div>
+    </div>
+    <div id="wrapyears" class="wsec"></div>
   </section>
 
   <section id="v-book"><div id="book" class="detail"></div></section>
@@ -521,14 +569,14 @@ function removeBook(id){delete books[id];pending[id]='del';cache();render();push
 
 /* ---------- views ---------- */
 const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sortseries:'Sort my series'};
-let backTo=''; // the Tidy up job a book was opened from, so its page can lead back there
+let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v='login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass';
-  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');
+  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='shelf'&&(v==='book'||v==='series'||v==='tidy'||TIDY[v])));
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='series'||v==='tidy'||TIDY[v]))));
   if(v==='add'&&!editing)resetForm();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
@@ -541,11 +589,12 @@ function show(v){
 function route(){
   libEdit=false;
   const h=location.hash.slice(1);
-  if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]?h:'';
+  if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]||wrapHash(h)?h:'';
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
   if(h.startsWith('series-')){renderSeries(seriesHash(h));show('series');return}
   if(h!=='add')editing=null;
-  show(h||'shelf');
+  if(wrapHash(h)){show('wrap');renderWrap();wrapReturn(h);return} // drawn once visible, because the bookcase measures its width
+  show(h==='wrap'?'shelf':h||'shelf');
 }
 
 /* ---------- the bookcase ---------- */
@@ -626,7 +675,7 @@ function piles(bs){
   for(let m=SH-7;m>30;m--){const c=cut(m);if(c.length>best.length)break;even=c}
   return even;
 }
-function caseItems(list){
+function caseItems(list,gaps=true){
   // list is oldest first; books from one series sit together where the first one landed
   const out=[],grp={},info=seriesInfo();
   for(const b of list){const k=seriesOf(b);
@@ -635,7 +684,7 @@ function caseItems(list){
   const items=[];
   for(const it of out){
     const bs=it.books.map(b=>({b,n:seriesNo(b)}));
-    if(it.k){ // a missing book shows in the years that hold its neighbour before or after
+    if(it.k&&gaps){ // a missing book shows in the years that hold its neighbour before or after
       const here=new Set(it.books.flatMap(b=>seriesList(b).filter(x=>x.key===it.k).flatMap(wholeNos))),s=info[it.k];
       if(s)for(const g of seriesGaps(s))if(here.has(g.below)||here.has(g.above))bs.push({gap:{...g,k:it.k,name:s.name},n:g.n})}
     bs.sort((a,c)=>a.n-c.n||(a.b?.date||'').localeCompare(c.b?.date||''));
@@ -650,14 +699,19 @@ function gapHTML(g,cls,style){
 }
 const spineH=b=>Math.min(SH-6,74+(Number(b.rating)||2.5)*9);
 const flatW=b=>{const p=Number(b.pages)||0;return 84+(p?Math.min(p,900)/900*16:6)};
-function caseHTML(list,W,mini){
-  const items=caseItems(list);
+/* which books go on which shelf, shared by the page and the wrap-up picture */
+function caseLayout(list,W,gaps){
+  const items=caseItems(list,gaps);
   const shelves=[[]];let used=0,inner=W-24;
   for(const it of items){const w=it.flat?Math.max(...it.flat.map(x=>x.gap?100:flatW(x.b)))+6:it.gap?22:spineW(it.b);
     if(used&&used+w+2>inner){shelves.push([]);used=0}
     shelves[shelves.length-1].push(it);used+=w+2}
   const n=shelves.length,framed=n>=2,grand=n>=4;
   const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
+  return{shelves,n,framed,grand,top,H};
+}
+function caseHTML(list,W,mini,gaps=true){
+  const {shelves,n,framed,grand,top,H}=caseLayout(list,W,gaps);
   const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
   const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+flatW(b)+'px;height:'+flatH({b})+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
   let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
@@ -678,13 +732,14 @@ function renderShelf(){
   const list=yearList.filter(b=>!isAudio(b)),aud=yearList.filter(isAudio).reverse();
   $('ylabel').textContent=y;
   const i=ys.indexOf(y);$('yprev').disabled=i>=ys.length-1;$('ynext').disabled=i<=0;
+  $('ywrap').hidden=!yearList.length;$('ywrap').href='#wrap-'+y;$('ywrap').textContent=y+' wrap-up ›';
   const cur=y===String(new Date().getFullYear());
   $('sub').textContent=yearList.length?list.length+' read'+(aud.length?', '+aud.length+' listened':'')+(cur?' so far this year':' in '+y)+(goalOf(y)?' · goal '+goalOf(y):''):(cur?'Your shelf for this year is empty':'Nothing logged in '+y);
   const MAXCD=aud.length>4?3:4;
   $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
-  const W=Math.min(560,Math.max(260,$('shelf').parentElement.clientWidth||340));
+  const W=Math.min(560,Math.max(260,$('bookcase').parentElement.clientWidth||340));
   const c=caseHTML(list,W,false).html;
-  $('shelf').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
+  $('bookcase').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
 }
 /* with a mouse, pointing at a book shows its cover; touch screens just open the book */
 const peek=document.createElement('div');peek.className='peek';peek.hidden=true;peek.setAttribute('aria-hidden','true');document.body.append(peek);
@@ -705,14 +760,14 @@ function showPeek(a){
   peek.style.left=left+'px';
   peek.style.top=Math.max(gap,Math.min(innerHeight-h-gap,r.top+r.height/2-h/2))+'px';
 }
-for(const id of ['shelf','listen']){
-  $(id).addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('a[href^="#book-"]');if(!a)hidePeek();else if(a!==peekAt)showPeek(a)});
+for(const id of ['bookcase','listen','wrapup']){
+  $(id).addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('a:is(.bk,.flat,.cd)[href^="#book-"]');if(!a)hidePeek();else if(a!==peekAt)showPeek(a)});
   $(id).addEventListener('pointerleave',hidePeek);
 }
 addEventListener('scroll',hidePeek,{passive:true});addEventListener('hashchange',hidePeek);
 /* tapping a missing book opens the form, ready to look it up; saving adds the series and number to the title */
 let nextGap=null,gapFor=null;
-for(const id of ['shelf','list','series'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
+for(const id of ['bookcase','list','series'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-gap]');if(!a)return;const s=seriesInfo()[a.dataset.gap];if(s)nextGap={name:s.name,author:s.author,n:+a.dataset.n,to:+a.dataset.to};editing=null});
 function applyGap(){
   gapFor=nextGap;nextGap=null;$('gapnote').hidden=!gapFor;if(!gapFor)return;
   setSeriesBoxes({name:gapFor.name,no:String(gapFor.n)});serTouched=true;
@@ -722,7 +777,7 @@ function applyGap(){
 }
 function goYear(d){const ys=caseYears();const i=ys.indexOf(ys.includes(shelfYear)?shelfYear:ys[0]);const j=Math.min(ys.length-1,Math.max(0,i+d));shelfYear=ys[j];renderShelf();renderList()}
 $('yprev').onclick=()=>goYear(1);$('ynext').onclick=()=>goYear(-1);
-let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{renderShelf();renderYears()},200)});
+let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{renderShelf();renderYears();if(wrapHash(location.hash.slice(1)))renderWrap()},200)});
 function libraryHTML(){
   const reads=allReads().filter(b=>!isAudio(b)).sort(byDate),ys=caseYears().filter(y=>reads.some(b=>yearOf(b)===y));
   if(!ys.length)return '';
@@ -1223,6 +1278,7 @@ $('goals').addEventListener('click',e=>{const d=e.target.closest('button')?.data
 
 function renderYears(){
   renderGoals();$('tidyjob').hidden=!Object.keys(books).length;
+  const wy=wrapYear();$('wrapjob').hidden=!wy;if(wy){$('wrapjob').href='#wrap-'+wy;$('wrapjobt').textContent='Your '+wy+' wrap-up'}
   const all=allReads();
   if(!all.length){$('years').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>Once you have logged a few books, this page compares your years: how many you read, how you rated them, and pages turned.</p>';return}
   const by={};for(const b of all)if(!b.noReadDate)(by[yearOf(b)]??=[]).push(b);
@@ -1246,9 +1302,184 @@ function renderYears(){
     '<h3>Favourite of each year</h3>'+st.filter(s=>s.best).map(s=>'<a class="best" href="#book-'+esc(s.best.id)+'" style="display:block;text-decoration:none;color:inherit"><small>'+esc(s.y)+'</small><br><b>'+esc(s.best.title)+'</b> '+stars(s.best.rating)+'</a>').join('');
 }
 
+/* ---------- the year wrap-up: #wrap-2026 ---------- */
+const wrapHash=h=>(String(h).match(/^wrap-(\d{4})$/)||[])[1]||'';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const wrapYears=()=>ysort([...new Set(allReads().map(yearOf))]).filter(y=>/^\d{4}$/.test(y));
+/* the year to offer on the Years page: in January that is still the year that just ended */
+function wrapYear(){const d=new Date(),y=d.getFullYear(),ys=wrapYears(),last=String(y-1);return d.getMonth()===0&&ys.includes(last)?last:ys.find(x=>+x<=y)||''}
+const inYear=y=>allReads().filter(b=>yearOf(b)===y).sort(byDate).reverse();
+const onceEach=list=>[...new Map(list.map(b=>[b.id,b])).values()]; // a book read twice in a year is still one book
+const pagesOf=list=>list.reduce((s,b)=>s+(Number(b.pages)||0),0);
+const avgOf=list=>{const r=list.filter(b=>Number(b.rating));return r.length?r.reduce((s,b)=>s+Number(b.rating),0)/r.length:0};
+const tally=(list,f)=>{const c={};for(const b of list){const k=String(f(b)||'').trim();if(k)c[k]=(c[k]||0)+1}return c};
+const mostOf=c=>{const n=Math.max(0,...Object.values(c));return{n,names:Object.keys(c).filter(k=>c[k]===n)}};
+/* favorites: 4 stars and up, best first; between equals, one with written thoughts goes first */
+const favesOf=list=>onceEach(list).filter(b=>Number(b.rating)>=4).sort((a,b)=>b.rating-a.rating||!!String(b.thoughts||'').trim()-!!String(a.thoughts||'').trim()||byDate(a,b));
+function firstLine(t){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=160)return t;
+  const s=t.match(/^.{25,160}?[.!?](?=\s)/);return s?s[0]:t.slice(0,150).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…';
+}
+const coverHTML=b=>'<span class="wcov" style="background:'+bookColor(b)+'">'+esc(cleanTitle(b.title)||b.title)+(imgOf(b)?'<img alt="" loading="lazy" src="'+esc(imgOf(b))+'">':'')+'</span>';
+const bookLink=b=>'<a href="#book-'+esc(b.id)+'">'+esc(cleanTitle(b.title)||b.title)+'</a>';
+/* series with two or more books finished this year; `upTo` = every number from 1 to there was read by the end of the year */
+function wrapSeries(list,y){
+  const had={},now={};
+  for(const b of allReads()){const by=yearOf(b);if(by!==NODATE&&by>y)continue;for(const x of seriesList(b))for(const n of wholeNos(x))(had[x.key]??=new Set()).add(n)}
+  for(const b of onceEach(list))for(const x of seriesList(b)){const s=now[x.key]??={key:x.key,name:x.name,n:0,hi:0};s.n++;s.hi=Math.max(s.hi,x.to)}
+  return Object.values(now).filter(s=>s.n>1).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(s=>{
+    const h=had[s.key]||new Set(),top=Math.max(0,...h);let whole=top>1&&s.hi===top;for(let n=1;whole&&n<=top;n++)whole=h.has(n);
+    return{...s,upTo:whole?top:0}});
+}
+let wGoalEdit=false,wrapShown='',wrapPicRun=0,wrapPicUrl='';
+function wrapHTML(y){
+  const d=new Date(),thisY=d.getFullYear(),cur=+y===thisY,list=inYear(y),once=onceEach(list),n=list.length;
+  let h='<div class="wband whero"><a href="#years" class="note" style="color:inherit">← Back to Years</a><h2>Your '+y+' in books</h2>';
+  if(!n)return h+'<p>'+(cur?'Nothing finished yet this year. Your wrap-up fills in as you finish books.':'No books are logged for '+y+'.')+'</p><p class="actions"><a class="btn main linkbox" href="#add">Add a book</a></p></div>';
+  const paper=list.filter(b=>!isAudio(b)),aud=list.filter(isAudio),pages=pagesOf(list),noPages=list.filter(b=>!Number(b.pages)).length,again=list.filter(b=>b.isReread).length,g=goalOf(y);
+  // 1. the year in numbers
+  const facts=[];
+  if(pages)facts.push('<b>'+pages.toLocaleString()+'</b> '+(pages===1?'page':'pages')+(noPages?' <span class="note">('+plural(noPages,'book')+' without a page count)</span>':''));
+  if(aud.length)facts.push(paper.length?'<b>'+aud.length+'</b> '+(aud.length===1?'was an audiobook':'were audiobooks'):n===1?'It was an audiobook':'All of them were audiobooks');
+  if(again)facts.push('<b>'+again+'</b> '+(again===1?'was a reread':'were rereads'));
+  if(g)facts.push((n>=g?'<b>Goal reached:</b> '+n+' of '+g+' books':'<b>'+n+' of '+g+'</b> toward your goal')+'<div class="wgoal"><div style="width:'+Math.min(100,n/g*100)+'%"></div></div>');
+  h+=(cur?'<p class="note">So far, up to '+MONTHS[d.getMonth()]+' '+d.getDate()+'. It keeps updating until December 31.</p>':'')+
+    '<p class="n"><b>'+n+'</b> '+(n===1?'book':'books')+'<br>finished</p>'+(facts.length?'<ul class="wfacts">'+facts.map(f=>'<li>'+f+'</li>').join('')+'</ul>':'')+'</div>';
+  // 2. the bookcase
+  const W=Math.min(560,Math.max(260,$('wrapup').clientWidth||340));
+  h+='<div class="wband wcase"><h3>'+(cur?'Your bookcase so far':'Your finished bookcase')+'</h3>'+(paper.length?'<div style="margin-top:16px">'+caseHTML(paper,W,false,false).html+'</div>':'')+
+    (aud.length?'<div class="listen" style="margin-top:20px">'+HEADPHONES+'<div class="cds">'+aud.map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+'</div></div>':'')+'</div><div class="wledge"></div>';
+  // 3. favorites
+  const fav=favesOf(list),show=fav.slice(0,5),best=fav[0]?Number(fav[0].rating):0,same=fav.filter(b=>Number(b.rating)===best).length;
+  if(show.length)h+='<div class="wsec"><h3>Your '+(show.length===1?'favorite':'favorites')+'</h3>'+(same>show.length?'<p class="note" style="margin:0">You gave '+same+' books '+best+' stars. Here are '+show.length+' of them.</p>':'')+
+    show.map(b=>{const t=firstLine(b.thoughts);return '<a class="wfav" href="#book-'+esc(b.id)+'">'+coverHTML(b)+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.author||'Unknown author')+'</small>'+stars(b.rating)+(t?'<q>'+esc(t)+'</q>':'')+'</span></a>'}).join('')+'</div>';
+  // 4. standouts
+  const out=[],long=once.filter(b=>Number(b.pages)>0).sort((a,b)=>b.pages-a.pages);
+  const row=(k,v,x)=>out.push('<div><dt>'+k+'</dt><dd>'+v+' <small>'+x+'</small></dd></div>'),pp=b=>Number(b.pages).toLocaleString()+' pages';
+  if(long.length>1&&Number(long[0].pages)>Number(long[long.length-1].pages)){row('Longest book',bookLink(long[0]),pp(long[0]));row('Shortest book',bookLink(long[long.length-1]),pp(long[long.length-1]))}
+  const byM=Array(12).fill(0);for(const b of list){const m=String(b.date||'').match(/^\d{4}-(\d\d)/);if(m&&+m[1]>=1&&+m[1]<=12)byM[+m[1]-1]++}
+  const dated=byM.reduce((a,b)=>a+b,0),maxM=Math.max(...byM),busy=MONTHS.filter((_,i)=>byM[i]===maxM),months=maxM>1&&busy.length<3;
+  if(months)row(busy.length>1?'Busiest months':'Busiest month',busy.join(' and '),plural(maxM,'book')+(busy.length>1?' each':''));
+  const top=(c,one,many,wrap=esc)=>{const t=mostOf(c);if(t.n>1&&t.names.length<3)row(t.names.length>1?many:one,t.names.map(wrap).join(' and '),plural(t.n,'book')+(t.names.length>1?' each':''))};
+  top(tally(once,b=>b.author),'Most-read author','Most-read authors');
+  top(tally(list,b=>b.genre),'Top genre','Top genres');
+  if(out.length)h+='<div class="wsec"><h3>Standouts</h3><dl class="wlist">'+out.join('')+'</dl>'+
+    (months?'<div class="wmonths" role="img" aria-label="Books finished each month: '+MONTHS.map((m,i)=>m+' '+byM[i]).join(', ')+'">'+byM.map((c,i)=>'<div'+(c===maxM?' class="top"':'')+'><span>'+(c||'')+'</span><i style="height:'+(c?Math.max(4,Math.round(c/maxM*90)):0)+'px"></i><span>'+MONTHS[i][0]+'</span></div>').join('')+'</div>'+(dated<n?'<p class="note">'+plural(n-dated,'book')+' with only a year '+(n-dated===1?'is':'are')+' left out of the months.</p>':''):'')+'</div>';
+  // 5. series
+  const ser=wrapSeries(list,y);
+  if(ser.length)h+='<div class="wsec"><h3>Series you followed</h3><dl class="wlist">'+ser.slice(0,5).map(s=>'<div><dd><a href="'+esc(seriesHref(s.key))+'">'+esc(s.name)+'</a> <small>'+plural(s.n,'book')+(s.upTo?'. None missing from 1 to '+s.upTo:'')+'</small></dd></div>').join('')+'</dl>'+(ser.length>5?'<p class="note">And '+(ser.length-5)+' more series with two or more books.</p>':'')+'</div>';
+  // 6. compared with the year before
+  const py=String(+y-1),prev=inYear(py);
+  if(prev.length){
+    const pair=(name,a,b,max,fmt)=>'<h4>'+name+'</h4>'+[[y,a,' cur'],[py,b,'']].map(([l,v,c])=>'<div class="cmprow"><span>'+l+'</span><div class="track"><div class="fill'+c+'" style="width:'+(v?Math.max(2,v/max*100):0)+'%"></div></div><span class="v">'+(v?fmt(v):'–')+'</span></div>').join('');
+    const diff=n-prev.length,pPages=pagesOf(prev),a1=avgOf(list),a2=avgOf(prev),c1=tally(list,b=>b.genre),c2=tally(prev,b=>b.genre);
+    const moved=[...new Set([...Object.keys(c1),...Object.keys(c2)])].map(k=>[k,c1[k]||0,c2[k]||0]).filter(x=>Math.abs(x[1]-x[2])>1).sort((a,b)=>Math.abs(b[1]-b[2])-Math.abs(a[1]-a[2])||b[1]-a[1]).slice(0,4);
+    h+='<div class="wsec cmp wcmp"><h3>Compared with '+py+'</h3><p style="margin:0">'+(diff?plural(Math.abs(diff),(diff>0?'more':'fewer')+' book'):'The same number of books')+(diff?' than':' as')+' the year before.'+(cur?' <span class="note">'+y+' is not over yet.</span>':'')+'</p>'+
+      pair('Books',n,prev.length,Math.max(n,prev.length),v=>v)+(pages&&pPages?pair('Pages',pages,pPages,Math.max(pages,pPages),v=>v.toLocaleString()):'')+(a1&&a2?pair('Average rating',a1,a2,5,v=>v.toFixed(1)+'★'):'')+
+      (moved.length?'<h4>Genres that changed most</h4><dl class="wlist" style="margin-top:6px">'+moved.map(([k,a,b])=>'<div><dd><i class="dot" style="background:'+genreColor(k)+';margin-right:8px"></i>'+esc(k)+' <small>'+(a?plural(a,'book'):'none')+', '+(a>b?'up':'down')+' from '+(b||'none')+'</small></dd></div>').join('')+'</dl>':'')+'</div>';
+  }
+  // 7. looking ahead, while the year is still fresh
+  if(cur||(+y===thisY-1&&d.getMonth()<2)){
+    const all=Object.values(books),reading=all.filter(isReading).slice(0,4),want=all.filter(b=>b.status==='want').sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,4),ny=String(+y+1),ng=goalOf(ny),ask=!cur||d.getMonth()===11||ng;
+    const covers=l=>'<div class="wnext">'+l.map(b=>'<a href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="text-decoration:none">'+coverHTML(b)+'</a>').join('')+'</div>';
+    if(reading.length||want.length||ask)h+='<div class="wsec"><h3>Looking ahead</h3>'+
+      (reading.length?'<p style="margin:12px 0 0"><b>Reading now</b></p>'+covers(reading):'')+(want.length?'<p style="margin:18px 0 0"><b>Want to read</b></p>'+covers(want):'')+
+      (!ask?'':ng&&!wGoalEdit?'<div class="finder" style="margin-top:20px"><div class="goalhead"><span>Your '+ny+' goal: <b>'+plural(ng,'book')+'</b></span><button type="button" class="linkbtn" data-wgedit="1">Change</button></div></div>':
+        '<form class="finder" id="wgoalform" data-y="'+ny+'" style="margin-top:20px"><label for="wgoal" style="margin-top:0">How many books do you want to read in '+ny+'?</label><div class="tagadd" style="margin-top:0"><input type="number" id="wgoal" inputmode="numeric" min="1" max="9999" required placeholder="You read '+n+' in '+y+'" value="'+(ng||'')+'"><button class="btn main" type="submit">Set goal</button></div></form>')+'</div>';
+  }
+  return h;
+}
+function renderWrap(){
+  const y=wrapHash(location.hash.slice(1));if(!y||document.activeElement?.closest?.('#wgoalform'))return; // someone is typing a goal
+  const h=wrapHTML(y);if(h===wrapShown)return; // nothing changed, so keep the picture and the place on the page
+  wrapShown=h;$('wrapup').innerHTML=h;
+  $('wrapshare').hidden=!inYear(y).length;clearWrapPic();
+  const ys=wrapYears();$('wrapyears').innerHTML=ys.some(x=>x!==y)?'<p style="margin:0 0 10px"><b>See another year</b></p><div class="chips yearbar" style="overflow:visible">'+ys.map(x=>'<a class="chip linkbox'+(x===y?' on':'')+'" href="#wrap-'+x+'"'+(x===y?' aria-current="page"':'')+' style="'+(x===y?'':'color:inherit')+'">'+x+'</a>').join('')+'</div>':'';
+}
+/* coming back from a book lands where you left off */
+let wrapAt=null;
+$('v-wrap').addEventListener('click',e=>{if(e.target.closest('a[href^="#book-"],a[href^="#series-"]'))wrapAt={h:location.hash.slice(1),y:scrollY}});
+function wrapReturn(h){const at=wrapAt;wrapAt=null;if(at&&at.h===h)requestAnimationFrame(()=>window.scrollTo(0,at.y))}
+$('wrapup').addEventListener('click',e=>{if(e.target.closest('[data-wgedit]')){wGoalEdit=true;renderWrap();$('wgoal').focus()}});
+$('wrapup').addEventListener('submit',e=>{if(e.target.id!=='wgoalform')return;e.preventDefault();wGoalEdit=false;setGoal(e.target.dataset.y,Math.round(Number($('wgoal').value)))});
+
+/* the picture: drawn here on the device, nothing is uploaded */
+const PICFONT='"DM Serif Display",Georgia,serif',PICSANS='Figtree,system-ui,sans-serif';
+function clearWrapPic(){wrapPicRun++;if(wrapPicUrl)URL.revokeObjectURL(wrapPicUrl);wrapPicUrl='';$('wpicout').innerHTML='';$('wpic').hidden=false;$('wpic').disabled=false;$('wpic').textContent='Make the picture'}
+function picImage(u){return new Promise(ok=>{
+  if(!u)return ok(null);
+  const im=new Image(),t=setTimeout(()=>{im.src='';ok(null)},10000);
+  im.crossOrigin='anonymous'; // without the other site's permission the browser would refuse to save the picture
+  im.onload=()=>{clearTimeout(t);ok(im.width>9?im:null)};im.onerror=()=>{clearTimeout(t);ok(null)};im.src=u})}
+/* Google's covers may be shown but not saved into a picture, so those are looked up by ISBN on Open Library instead */
+const picCover=async b=>await picImage(imgOf(b))||(noIsbn(b)?null:await picImage('https://covers.openlibrary.org/b/isbn/'+String(b.isbn).replace(/[^0-9Xx]/g,'')+'-L.jpg?default=false'));
+function fitText(c,t,w){t=String(t);if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trim()+'…'}
+function wrapLines(c,t,w,max){const out=[];let l='';for(const x of String(t).split(/\s+/)){const n=l?l+' '+x:x;if(l&&c.measureText(n).width>w){out.push(l);l=x}else l=n}if(l)out.push(l);if(out.length>max){out.length=max;out[max-1]+='…'}return out.map(x=>fitText(c,x,w))}
+function drawCase(c,list,x,y,bw,bh){
+  // try wider and wider bookcases and keep the one that fills the space best
+  let best=null;for(let W=260;W<=2600;W+=20){const l=caseLayout(list,W,false),s=Math.min(bw/W,bh/l.H,2.4);if(!best||s>best.s+1e-6)best={l,W,s}}
+  const {l,W,s}=best,box=(col,a,b,w,h,r=0)=>{c.fillStyle=col;c.beginPath();c.roundRect(a,b,w,h,r);c.fill()};
+  c.save();c.translate(x+(bw-W*s)/2,y+(bh-l.H*s)/2);c.scale(s,s);c.textBaseline='middle';
+  if(l.framed)box('#33210f',0,0,W,l.H,2);
+  l.shelves.forEach((row,i)=>{
+    const floor=l.top+i*(SH+PL)+SH;let at=12;
+    const spine=(b,px,py,w,h,flat)=>{
+      c.save();c.beginPath();c.roundRect(px,py,w,h,flat?2:[2,2,0,0]);c.clip();c.fillStyle=bookColor(b);c.fillRect(px,py,w,h);
+      c.fillStyle='rgba(0,0,0,.2)';if(flat)c.fillRect(px,py+h-2,w,2);else c.fillRect(px,py,3,h);
+      c.fillStyle='#fff';c.font='600 '+(flat?10:11)+'px '+PICSANS;const t=cleanTitle(b.title)||b.title;
+      if(flat){c.textAlign='left';c.fillText(fitText(c,t,w-12),px+6,py+h/2)}
+      else{c.translate(px+w/2+1,py+h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText(fitText(c,t,h-10),0,0)}
+      c.restore()};
+    for(const it of row){
+      if(it.flat){const w=Math.max(...it.flat.map(o=>flatW(o.b)));let up=floor;for(const {b} of it.flat){const h=flatH({b}),fw=flatW(b);up-=h;spine(b,at+3+(w-fw)/2,up,fw,h,true)}at+=w+8}
+      else{const w=spineW(it.b),h=spineH(it.b);spine(it.b,at,floor-h,w,h);at+=w+2}}
+    const e=l.framed?0:4;box('#9b6a3d',e,floor,W-2*e,PL);box('#b07a45',e,floor,W-2*e,3);
+    if(!l.framed)for(const [a,dir] of [[22,1],[W-22,-1]]){c.fillStyle='#6b4426';c.beginPath();c.moveTo(a,floor+PL);c.lineTo(a+10*dir,floor+PL);c.lineTo(a,floor+PL+22);c.fill()}});
+  if(l.framed){box('#8a5c34',0,0,12,l.H);box('#8a5c34',W-12,0,12,l.H);box('#a8743f',-6,0,W+12,16,[3,3,0,0]);box('#5a381d',-6,16,W+12,3);if(l.grand)box('#7a4f2c',-4,l.H-14,W+8,14)}
+  c.restore();
+}
+async function wrapPicture(y){
+  const list=inYear(y),paper=list.filter(b=>!isAudio(b)),n=list.length,audio=n-paper.length,fav=favesOf(list).slice(0,5),W=1080,H=1350,M=64;
+  const [imgs]=await Promise.all([Promise.all(fav.map(picCover)),document.fonts?.load?.('80px "DM Serif Display"').catch(()=>{}),document.fonts?.load?.('600 30px Figtree').catch(()=>{})]);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#23264f';c.fillRect(0,0,W,H);c.fillStyle='#c9b79a';c.fillRect(0,H-22,W,22);
+  c.textBaseline='alphabetic';c.textAlign='left';
+  c.fillStyle='#f4f2ff';c.font='84px '+PICFONT;c.fillText('My '+y+' in books',M,132);
+  const pages=pagesOf(list),cur=+y===new Date().getFullYear();
+  c.fillStyle='#c9c8ec';c.font='600 32px '+PICSANS;
+  c.fillText([paper.length?plural(n,'book'):'',pages?pages.toLocaleString()+' pages':'',audio?plural(audio,'audiobook'):''].filter(Boolean).join(' · ')+(cur?' so far':''),M,188);
+  const g=mostOf(tally(list,b=>b.genre)),a=mostOf(tally(onceEach(list),b=>b.author)),foot=[];
+  if(g.n>1&&g.names.length===1)foot.push(['Top genre',g.names[0]]);if(a.n>1&&a.names.length===1)foot.push(['Most-read author',a.names[0]]);
+  const bottom=foot.length?H-160:H-64; // where the covers must end
+  const cw=fav.length?Math.min(paper.length?230:400,(W-2*M-24*(fav.length-1))/fav.length):0,ch=cw*1.5,left=paper.length?M:(W-cw*fav.length-24*(fav.length-1))/2,covTop=bottom-ch-(foot.length?24:0);
+  if(paper.length)drawCase(c,paper,M,236,W-2*M,(fav.length?covTop-84:bottom)-236-12);
+  if(fav.length){
+    const top=paper.length?covTop:Math.max(320,(236+bottom-ch)/2);
+    c.fillStyle='#f4f2ff';c.font='42px '+PICFONT;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(fav.length===1?'My favorite':'My favorites',left,top-24);
+    fav.forEach((b,i)=>{const x=left+i*(cw+24),im=imgs[i];c.save();c.beginPath();c.roundRect(x,top,cw,ch,8);c.clip();
+      if(im){const s=Math.max(cw/im.width,ch/im.height);c.drawImage(im,x+(cw-im.width*s)/2,top+(ch-im.height*s)/2,im.width*s,im.height*s)}
+      else{c.fillStyle=bookColor(b);c.fillRect(x,top,cw,ch);c.fillStyle='#fff';c.font='600 24px '+PICSANS;c.textAlign='center';c.textBaseline='middle';const t=wrapLines(c,cleanTitle(b.title)||b.title,cw-24,6);t.forEach((l,j)=>c.fillText(l,x+cw/2,top+ch/2+(j-(t.length-1)/2)*30))}
+      c.restore()});
+  }
+  c.textBaseline='alphabetic';c.textAlign='left';const fw=(W-2*M)/(foot.length||1);
+  foot.forEach(([k,v],i)=>{const x=M+i*fw;c.fillStyle='#c9c8ec';c.font='600 26px '+PICSANS;c.fillText(k,x,H-112);c.fillStyle='#f4f2ff';c.font='40px '+PICFONT;c.fillText(fitText(c,v,fw-24),x,H-62)});
+  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('no picture')),'image/png'));
+}
+$('wpic').onclick=async()=>{
+  const y=wrapHash(location.hash.slice(1));if(!y)return;clearWrapPic();const run=wrapPicRun;
+  $('wpic').disabled=true;$('wpic').textContent='Making it…';
+  try{
+    const blob=await wrapPicture(y);if(run!==wrapPicRun)return;
+    const name='my-'+y+'-in-books.png',file=new File([blob],name,{type:'image/png'}),can=!!navigator.canShare?.({files:[file]});
+    wrapPicUrl=URL.createObjectURL(blob);$('wpic').hidden=true;
+    $('wpicout').innerHTML='<img alt="Picture of your '+y+' in books" width="1080" height="1350" src="'+wrapPicUrl+'"><div class="actions">'+(can?'<button type="button" class="btn main" id="wsend">Share</button>':'')+'<a class="btn '+(can?'quiet':'main')+' linkbox" download="'+name+'" href="'+wrapPicUrl+'">Save picture</a></div>';
+    if(can)$('wsend').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Sharing did not work here. Try Save picture.')}};
+  }catch(e){if(run!==wrapPicRun)return;clearWrapPic();$('wpicout').innerHTML='<p class="note">The picture could not be made. Please try again.</p>'}
+};
+
 function renderBook(id){
   const b=books[id];if(!b)return;statTab=statusOf(b);if(isRead(b))shelfYear=yearOf(b);const reads=readsOf(b);
-  $('book').innerHTML='<a href="#'+(backTo||'shelf')+'" class="note" style="color:inherit">← Back to '+(backTo?TIDY[backTo]:'shelf')+'</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
+  $('book').innerHTML='<a href="#'+(backTo||'shelf')+'" class="note" style="color:inherit">← Back to '+(backTo?TIDY[backTo]||'your '+wrapHash(backTo)+' wrap-up':'shelf')+'</a>'+(imgOf(b)?'<img class="bigcover" alt="Cover of '+esc(b.title)+'" src="'+esc(imgOf(b))+'">':'')+'<h2>'+esc(b.title)+'</h2><p class="meta">'+esc(b.author||'Unknown author')+(!isRead(b)||b.noReadDate?(isAudio(b)?' · audiobook':'')+' · '+esc(shownDate(b)):(isAudio(b)?' · audiobook, finished ':' · finished ')+esc(fmtDate(b.date)))+(b.pages?' · '+esc(b.pages)+' pages':'')+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'+seriesLinks(b)+(hasGenre(b)?'<p class="key" style="margin:0 0 10px"><span><i class="dot" style="background:'+bookColor(b)+'"></i>'+esc(b.genre)+'</span></p>':'')+(b.status==='want'?'':stars(b.rating))+(b.again&&isRead(b)?'<p class="note">Reading it again since '+esc(fmtDate(b.again))+'.</p>':'')+(isRead(b)&&(b.rereads||[]).length?'<p class="note">Read '+reads.length+' times</p><div class="chips">'+(b.noReadDate?'<span class="rd">No date</span>':'<span class="rd">'+esc(fmtDate(b.date))+'</span>')+b.rereads.map((d,i)=>'<button type="button" class="chip on" data-unread="'+i+'" aria-label="Remove the read on '+esc(fmtDate(d))+'">'+esc(fmtDate(d))+'</button>').join('')+'</div>':'')+(b.thoughts?'<div class="thoughts"></div>':'<p class="note">No thoughts written yet. Tap Edit to add some.</p>')+
     ((b.tags||[]).length?'<div class="tags">'+b.tags.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     ((b.warnings||[]).length?'<p class="note" style="margin:10px 0 0">Trigger warnings</p><div class="tags w">'+b.warnings.map(t=>'<a href="#shelf" data-q="'+esc(t)+'">'+esc(t)+'</a>').join('')+'</div>':'')+
     (isRead(b)&&b.noReadDate?'<p class="note">'+(b.addedLater?'You read this before adding it, so it is not counted in any year. It still counts as read in its series.':'Goodreads had no read date for this book, so it is not counted in any year.')+(addedOf(b)?' You added it to Goodreads on '+esc(fmtDate(addedOf(b)))+'.':'')+' <a href="#dates" id="setyear" style="color:inherit">Set the year</a>, or tap Edit for an exact date.</p>':'')+
@@ -1295,6 +1526,7 @@ function render(){
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
   if(h==='tidy')renderTidy();
+  if(wrapHash(h))renderWrap();
   if(h==='genres')renderGenres();
   if(h==='covers')renderCovers();
   if(h.startsWith('series-'))renderSeries(seriesHash(h));
