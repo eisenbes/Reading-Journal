@@ -21,6 +21,9 @@ create table if not exists public.profiles (
 );
 -- v11: yearly goals, for databases made before it
 alter table public.profiles add column if not exists goals jsonb not null default '{}';
+-- v30: the name a reader chose for their account page, and the newest version whose changes they have seen
+alter table public.profiles add column if not exists name text not null default '' check (char_length(name) <= 40);
+alter table public.profiles add column if not exists seen_version integer;
 alter table public.profiles enable row level security;
 create policy "own profile" on public.profiles for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

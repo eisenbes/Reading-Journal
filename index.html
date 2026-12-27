@@ -183,7 +183,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .formbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;border-top:1px solid var(--line);z-index:4}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--band);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 4px 12px;font-weight:600;font-size:14px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 2px 12px;font-weight:600;font-size:14px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 nav a .ic{position:relative;display:flex}nav a .ic b{position:absolute;left:14px;top:-6px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;background:#c8331a;color:#fff;font-size:12px;font-weight:800;line-height:18px}
 nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
@@ -301,6 +301,35 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .pick b,.pick small{display:block;line-height:1.35}.pick small{color:var(--soft);font-size:14px}
 .pick.first{border-color:var(--acc);border-width:2px}
 .lands{background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+/* account, what the app can do, what's new, road map */
+#account h3,#v-account>h3,#acct>h3{font-size:26px;margin:34px 0 10px}
+#v-account details{margin:0;padding:0}#v-account summary,.feat summary{list-style:none}#v-account summary::-webkit-details-marker{display:none}#v-account summary{justify-content:space-between;min-height:56px;font-size:18px}#v-account summary::after{content:"▾";color:var(--soft);font-size:14px}#v-account details[open] summary::after{content:"▴"}
+#v-account #grbox[open]{padding-bottom:18px}#v-account .restore{margin-top:18px;border-bottom:1px solid var(--line)}
+#v-account{padding-bottom:72px} /* so a message at the bottom never covers Sign out */
+.acctname h2{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}
+.acctname .linkbtn{margin-left:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 14px;margin:0;padding:0}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.stats dd{margin:0;font-family:"DM Serif Display",Georgia,serif;font-size:40px;line-height:1.05}
+.stats dt{color:var(--soft);font-size:14px;line-height:1.35}
+.feat{margin:0;padding:0}.feat summary{justify-content:space-between;gap:12px;min-height:56px;list-style:none;font-size:18px}
+.feat summary::-webkit-details-marker{display:none}
+.feat summary small{color:var(--soft);font-weight:400;font-size:14px;white-space:nowrap}
+.feat summary small::after{content:"▾";margin-left:8px}.feat[open] summary small::after{content:"▴"}
+.feat ul,.news ul,.plan{list-style:none;margin:0;padding:0}
+.feat li,.plan li{padding:0 0 14px;line-height:1.4}.feat li b,.feat li span,.plan li b,.plan li span{display:block}
+.feat li span,.plan li span{color:var(--soft);font-size:15px}
+.feat .linkbox{color:inherit;font-weight:600;min-height:44px;margin-bottom:8px}
+.news{border-top:1px solid var(--line);padding:14px 0 4px}.news:first-child{border-top:0}
+.news small{color:var(--soft);font-size:14px}.news h3{font-size:22px;margin:0 0 6px}
+.news li{padding:0 0 8px 18px;position:relative;line-height:1.45}.news li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+#v-roadmap h3{font-size:26px;margin:30px 0 12px}
+#whatsnew{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
+#whatsnew[open]{display:flex;flex-direction:column}
+#whatsnew::backdrop{background:rgba(10,10,25,.6)}
+#whatsnew .nhead{background:var(--band);color:var(--bandink);padding:20px 18px 18px}#whatsnew .ledge{margin:0;flex:none}#whatsnew .nhead h2{font-size:32px}
+#newslist{overflow:auto;padding:4px 18px;flex:1}
+#whatsnew .nfoot{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--line)}
 /* year wrap-up */
 .wraplink{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
 .onwrap .ledge,.onwelcome .ledge{display:none}
@@ -374,8 +403,11 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div class="wledge"></div>
       <div class="welnext" id="welin">
         <h3>Do you use Goodreads?</h3>
-        <p>Start with the books you’ve already logged there, along with their ratings and reviews. This is optional, and you can do it later from the Years page.</p>
+        <p>Start with the books you’ve already logged there, along with their ratings and reviews. This is optional, and you can do it later from your Account page.</p>
         <div class="actions"><a class="btn main linkbox" href="#welcome-import">Import from Goodreads</a><a class="btn quiet linkbox" style="color:inherit" href="#shelf">Start without it</a></div>
+        <h3 style="margin-top:28px">See what the app can do</h3>
+        <p>Covers, series, audiobooks, yearly goals and more, all in one list.</p>
+        <div class="actions"><a class="btn quiet linkbox" style="color:inherit" href="#features">See all features</a></div>
       </div>
       <div class="welnext" id="welout">
         <p style="margin:0">Make a free account to keep your books safe and see them on any device. If you use Goodreads, you can bring your books with you.</p>
@@ -527,6 +559,18 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="years" class="cmp"></div>
     <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
+  </section>
+
+  <section id="v-account">
+    <div id="acctname" class="acctname"></div>
+    <p class="note" id="acctwho"></p>
+    <div id="account"></div>
+    <h3>About Bookshelf</h3>
+    <a class="job" href="#features"><span><b>What you can do</b><small>Everything in the app, and where to find it</small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#changes"><span><b>What’s new</b><small id="lastnew"></small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#roadmap"><span><b>Road map</b><small>What we’d like to build next</small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#feedback"><span><b>Send feedback</b><small>Share an idea, or tell us what isn’t working</small></span><span aria-hidden="true">›</span></a>
+    <h3>Your books</h3>
     <details id="grbox"><summary>Import from Goodreads</summary>
       <div id="grtool">
         <ol>
@@ -541,11 +585,8 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div id="grprev" aria-live="polite"></div>
       </div>
     </details>
-    <details id="acct"><summary>Account and backup</summary>
-      <p class="note" id="acctwho"></p>
-      <div class="actions"><button class="btn main" type="button" id="savebk">Download backup file</button><button class="btn quiet" type="button" id="copybk">Copy backup as text</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
-      <div id="outwarn" class="finder" role="alert" hidden><p style="margin:0" id="outtxt"></p><div class="actions" style="margin-top:12px"><button class="btn main" type="button" id="outstay">Stay signed in</button><button class="btn danger" type="button" id="outgo">Sign out and lose them</button></div></div>
-      <p class="note" id="outmsg" role="status"></p>
+    <div id="acct"><details class="restore" style="margin:0"><summary>Backup</summary>
+      <div class="actions"><button class="btn main" type="button" id="savebk">Download backup file</button><button class="btn quiet" type="button" id="copybk">Copy backup as text</button></div>
       <p class="note" id="bklast"></p>
       <p class="note" id="bkmsg" aria-live="polite"></p>
       <h3 style="font-size:20px;margin-top:22px">Bring in books from a backup</h3>
@@ -554,9 +595,17 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <label for="imp">Or paste a copied backup</label>
       <textarea id="imp" placeholder="Paste a backup here" style="min-height:90px"></textarea>
       <div class="actions"><button class="btn quiet" type="button" id="impbtn">Add these books</button></div>
-      <p class="note" id="impmsg" aria-live="polite"></p>
-    </details>
+      <p class="note" id="impmsg" aria-live="polite" style="margin-bottom:16px"></p>
+      </details>
+      <div class="actions"><button class="btn quiet" type="button" id="signout">Sign out</button></div>
+      <div id="outwarn" class="finder" role="alert" hidden><p style="margin:0" id="outtxt"></p><div class="actions" style="margin-top:12px"><button class="btn main" type="button" id="outstay">Stay signed in</button><button class="btn danger" type="button" id="outgo">Sign out and lose them</button></div></div>
+      <p class="note" id="outmsg" role="status"></p>
+    </div>
   </section>
+
+  <section id="v-features"><a href="#account" class="back" id="featback">← Account</a><h2 style="font-size:32px">What you can do</h2><p style="margin:8px 0 14px">Tap a heading to see everything under it.</p><div id="features"></div></section>
+  <section id="v-changes"><a href="#account" class="back">← Account</a><h2 style="font-size:32px;margin-bottom:12px">What’s new</h2><div id="changes"></div></section>
+  <section id="v-roadmap"><a href="#account" class="back">← Account</a><h2 style="font-size:32px">Road map</h2><p style="margin:8px 0 0">What we’d like to build. The order can change, and your ideas help decide it. <a href="#feedback" style="color:inherit">Send an idea</a></p><div id="roadmap"></div></section>
 
   <section id="v-wrap">
     <div id="wrapup"></div>
@@ -596,11 +645,13 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2 15.5-3.5 1z"/></svg>Shelf</a>
   <a href="#add" data-v="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add book</a>
   <a href="#years" data-v="years"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Years</a>
+  <a href="#account" data-v="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Account</a>
   <a href="#admin" data-v="admin" id="admintab" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><b id="adminnew" hidden></b></span>Admin</a>
 </nav>
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
+<dialog id="whatsnew" aria-labelledby="newstitle"><div class="nhead"><h2 id="newstitle">What’s new</h2></div><div class="ledge"></div><div id="newslist" tabindex="0"></div><div class="nfoot"><button type="button" class="btn main" id="newsok">Got it</button><button type="button" class="btn quiet" id="newsall">See all changes</button></div></dialog>
 <dialog id="have" aria-labelledby="havetitle"></dialog>
 <dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover link</h2>
   <img id="howgif" alt="Animation of the four steps written below">
@@ -717,15 +768,16 @@ const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sort
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
   document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
-  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin'].includes(v);
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
+  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
   $(v==='reread'?'raterr':'rateadd').append($('w-rate'));if(v==='reread')$('w-rate').hidden=false; // one set of stars, shared by both forms
   if(v==='add'){if(editing)drawStatus();else resetForm()}
-  if(v==='years')$('grbox').append($('grtool'));
+  if(v==='account'){$('grbox').append($('grtool'));nameEdit=false;renderAccount()}
+  if(v==='features')renderFeatures();if(v==='changes')$('changes').innerHTML=newsHTML(CHANGES);if(v==='roadmap')renderRoadmap();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
@@ -745,7 +797,8 @@ function shelfReturn(){const y=shelfAt;shelfAt=null;if(y!==null)requestAnimation
 function route(){
   const h=location.hash.slice(1);
   if(h&&h!=='shelf'&&h!=='add'&&!h.startsWith('book-'))shelfAt=null;
-  if(isWelcome(h)){show('welcome');return}
+  if(h!=='features')fromWelcome=false;
+  if(isWelcome(h)){fromWelcome=true;show('welcome');return}
   if(welFor){if(welFor===uid)welMark(uid);welFor=null} // they have moved on, so it does not open by itself again
   if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]||wrapHash(h)?h:'';
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
@@ -789,6 +842,84 @@ $('welout').addEventListener('click',e=>{
 });
 /* imported books may all be from earlier years, so open the newest year that has any */
 $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().map(yearOf))])[0];if(y){statTab='read';shelfYear=y}});
+
+/* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
+/* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
+const CHANGES=[
+  {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
+  {v:28,date:'2026-12-27',title:'Log a book you read again',items:['Add a book you already have and choose “I read it again”','Each read keeps its own dates, rating and thoughts','A finished reread puts another copy on that year’s shelf','The finish date now starts blank']},
+  {v:27,date:'2026-12-27',title:'Safer saving',items:['Fixed: some Goodreads imports did not save to the account','Signing out saves waiting books first, and asks before losing any','The top of the page says how many books are not saved yet']},
+  {v:26,date:'2026-12-27',title:'Easier book covers',items:['“Search for book cover” opens Google Images for that book','Paste a link to a picture and the app keeps its own copy','“Show me how” plays a short animation of the steps']},
+  {v:23,date:'2026-12-27',title:'Your year in covers',items:['The Shelf page shows a year’s books as a grid of covers']},
+  {v:21,date:'2026-12-27',title:'Welcome page and feedback',items:['A welcome page for new readers, with help importing from Goodreads','“Send feedback” at the bottom of most pages']},
+  {v:19,date:'2026-12-26',title:'Year wrap-up',items:['A page for every year with totals, favorites and standouts','A picture of your year to save or share']},
+  {v:18,date:'2026-12-26',title:'A new name',items:['Reading journal is now called Bookshelf','Tap the title on any page to go back to your shelf']},
+  {v:16,date:'2026-12-26',title:'Series and tidying up',items:['Every book can have a series and a number','Search for a series to see it in order, with missing books shown','A Tidy up page for missing dates, covers and genres']},
+  {v:12,date:'2026-12-26',title:'More ways to track your reading',items:['Want to read, Reading now and Did not finish','Yearly goals and quarter-star ratings','Spines are as thick as the book is long','Backup files and password reset']},
+  {v:9,date:'2026-12-25',title:'A real bookcase',items:['The bookcase grows a shelf at a time through the year','Import from Goodreads','Audiobooks, with headphones and CDs','Missing genres and covers looked up for you']},
+  {v:2,date:'2026-12-15',title:'The first version',items:['Search for a book and its cover, rate it and write your thoughts','Compare your reading year by year','Sign in to keep your books safe']}
+];
+const LATEST=CHANGES[0].v;
+/* heading, page it is on, link words, then [name, what it does] */
+const FEATURES=[
+  ['Add books','add','Add a book',[['Search','Find a book by title, author or ISBN and the form fills itself in'],['Choose a cover','Pick from different editions, or paste a link to a picture'],['Read or listened','Mark a book as an audiobook'],['Edit or delete','Change any detail later, with Undo when you delete']]],
+  ['Rate and remember','add','Add a book',[['Star ratings','Up to 5 stars, in quarter-star steps'],['Thoughts','Write as much as you like about each book'],['Keywords and trigger warnings','Use the ready-made ones or add your own'],['Genres','24 genres, each with its own spine color, plus your own']]],
+  ['Track your reading','shelf','Open your Shelf',[['Reading now','Books in progress, with the date you started'],['Want to read','A list for later, with a store link to find a copy'],['Did not finish','Kept on your list, but not counted in the year'],['Read it again','Log a reread with its own dates, rating and thoughts'],['Yearly goal','Set a number of books and see if you’re on pace']]],
+  ['See your bookcase','shelf','Open your Shelf',[['A bookcase for each year','Every finished book stands on the shelf, and the case grows as you read'],['Flip between years','Use the arrows to see any year'],['Spines sized by pages','Long books are thicker than short ones'],['Series piles','Series lie together, with dashed outlines for missing books'],['Audiobook corner','Audiobooks stack up as CDs under the headphones']]],
+  ['Find a book','shelf','Open your Shelf',[['Search your shelf','By title, author, genre, keyword or your own thoughts'],['Cover grid','See a year’s books by their covers'],['Books with no date','Kept in their own list, out of the year counts']]],
+  ['Follow a series','sortseries','Sort my series',[['See a series in order','With the numbers you are missing'],['Suggestions','The app looks up which series a book belongs to'],['Group books yourself','Pick several and number them together']]],
+  ['Tidy up','tidy','Open Tidy up',[['Date my books','Quick buttons for books without a read date'],['Fill in genres','Looks up missing genres for you'],['Fill in ISBNs and covers','Finds missing covers, ISBNs and page counts']]],
+  ['Compare your years','years','Open Years',[['Year by year','Books, pages, ratings, genres and keywords'],['Library of every year','A small bookcase for each year'],['Favorite of each year','Your top-rated book from every year']]],
+  ['Wrap up your year','years','Open Years',[['Your year on one page','Totals, favorites, standouts and series'],['A picture to share','One image of your year. Ratings and thoughts are left out']]],
+  ['Your account','account','Open Account',[['Private to you','Other readers can’t see your books, ratings or thoughts'],['On every device','The same books on your phone and your computer'],['Import from Goodreads','Bring in your books, ratings and reviews'],['Backup','Download a file of everything, and bring it back'],['Your stats','Totals across all your years']]]
+];
+const ROADMAP=[
+  ['Next',[['Filter and sort your shelf','By genre, rating or author'],['Use it without internet','Open the app and see your books anywhere'],['Scan a barcode','Add a book by pointing your phone at its back cover']]],
+  ['Later',[['Check your library','See whether Libby or your local library has a book'],['Independent bookstores','Find a shop that sells the book you want'],['What’s next in a series','Know when there’s a book after your latest one'],['Spines like the real books','Colors and art that match the cover'],['A profile picture','Add a photo to your account']]]
+];
+let fromWelcome=false;
+const newsDate=d=>fmtDate(d);
+const newsHTML=l=>l.map(c=>'<div class="news"><h3>'+esc(c.title)+'</h3><ul>'+c.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><small>'+newsDate(c.date)+' · Version '+c.v+'</small></div>').join('');
+function renderFeatures(){
+  $('featback').href=fromWelcome?'#welcome':'#account';$('featback').textContent=fromWelcome?'← Welcome':'← Account';
+  $('features').innerHTML=FEATURES.map(([h,to,go,l],i)=>'<details class="feat"'+(i?'':' open')+'><summary>'+esc(h)+'<small>'+l.length+'</small></summary><ul>'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul><a class="linkbox" href="#'+to+'">'+esc(go)+' ›</a></details>').join('');
+}
+function renderRoadmap(){$('roadmap').innerHTML=ROADMAP.map(([h,l])=>'<h3>'+esc(h)+'</h3><ul class="plan">'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul>').join('')}
+/* The pop-up. `prefs.seen` is the newest version this reader has been shown. Someone new starts at the latest, because everything is new to them.
+   Accounts from before the pop-up existed have no `seen`, and start from version 28. Call only once the account's books have loaded. */
+function newsSeen(){if(prefs.seen===LATEST)return;prefs.seen=LATEST;aboutChanged()}
+function offerNews(){
+  if(!prefs.seen&&!Object.keys(books).length){newsSeen();return}
+  if(recovery||!['','shelf'].includes(location.hash.slice(1))||document.querySelector('dialog[open]'))return; // never on top of something they are doing
+  const l=CHANGES.filter(c=>c.v>(prefs.seen||28));if(!l.length)return;
+  $('newslist').innerHTML=newsHTML(l.slice(0,3))+(l.length>3?'<p class="note" style="margin:0 0 12px">And '+plural(l.length-3,'earlier change')+'.</p>':'');
+  $('whatsnew').showModal();$('newslist').scrollTop=0;$('newsok').focus({preventScroll:true});
+}
+$('whatsnew').addEventListener('close',newsSeen);
+$('newsok').onclick=()=>{newsSeen();$('whatsnew').close()}; // at once, in case the app is closed right after
+$('newsall').onclick=()=>{$('whatsnew').close();location.hash='changes'};
+
+/* ---------- the account page ---------- */
+let nameEdit=false;
+function renderAccount(){
+  const nm=String(prefs.name||'').trim(),typed=$('acctnm')?.value,typing=document.activeElement?.id==='acctnm'; // the page can redraw while someone is typing a name
+  $('acctname').innerHTML=nameEdit||!nm?'<h2>'+(nm?esc(nm):'Your account')+'</h2><form id="nameform"><label for="acctnm">What should we call you?</label><div class="tagadd" style="margin-top:0"><input type="text" id="acctnm" maxlength="40" autocomplete="nickname" value="'+esc(nm)+'"><button class="btn main" type="submit">Save</button></div><p class="note">Only you see this name.</p></form>'
+    :'<h2>'+esc(nm)+'<button type="button" class="linkbtn" id="nameedit" style="font:600 15px Figtree,system-ui,sans-serif">Change name</button></h2>';
+  if(typed&&$('acctnm')){$('acctnm').value=typed;if(typing)$('acctnm').focus()}
+  $('lastnew').textContent='Latest: '+CHANGES[0].title+', '+newsDate(CHANGES[0].date);
+  const all=allReads(),n=all.length,un=Object.values(books),one=x=>Number(x).toLocaleString(),y=String(new Date().getFullYear());
+  if(!n){$('account').innerHTML='<h3>Your book stats</h3><p>Your totals show up here once you finish a book. <a href="#add" style="color:inherit">Add a book</a></p>';return}
+  const top=f=>{const c={};for(const b of all){const k=f(b);if(k)c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]};
+  const rated=all.filter(b=>Number(b.rating)),pages=all.reduce((s,b)=>s+(Number(b.pages)||0),0),aud=all.filter(isAudio).length,re=all.filter(b=>b.isReread).length;
+  const now=un.filter(isReading).length,want=un.filter(b=>statusOf(b)==='want').length,yr=all.filter(b=>yearOf(b)===y).length,au=top(b=>b.author),ge=top(b=>b.genre);
+  const cell=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>',row=(t,v,sub)=>'<div><dt>'+t+'</dt><dd>'+esc(v)+' <small>'+sub+'</small></dd></div>';
+  $('account').innerHTML='<h3>Your book stats</h3><dl class="stats">'+cell(n===1?'book finished':'books finished',one(n))+cell('finished in '+y,one(yr))+(pages?cell('pages read',one(pages)):'')+(rated.length?cell('average rating',(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1)+'★'):'')+
+      (aud?cell(aud===1?'audiobook':'audiobooks',one(aud)):'')+(re?cell(re===1?'reread':'rereads',one(re)):'')+(now?cell('reading now',one(now)):'')+(want?cell('want to read',one(want)):'')+'</dl>'+
+    '<dl class="wlist" style="margin-top:20px">'+(au?row('Most-read author',au[0],countBooks(au[1])):'')+(ge?row('Most-read genre',ge[0],countBooks(ge[1])):'')+'</dl>'+
+    '<a class="job" href="#years"><span><b>Compare your years</b><small>Charts, goals and a wrap-up for each year</small></span><span aria-hidden="true">›</span></a>';
+}
+$('acctname').addEventListener('click',e=>{if(e.target.id==='nameedit'){nameEdit=true;renderAccount();$('acctnm').focus()}});
+$('acctname').addEventListener('submit',e=>{e.preventDefault();prefs.name=$('acctnm').value.trim();nameEdit=false;aboutChanged();$('acctname').innerHTML='';renderAccount();toast(prefs.name?'Name saved':'Name removed')});
 
 /* ---------- the bookcase ---------- */
 let shelfYear=String(new Date().getFullYear());
@@ -1830,6 +1961,7 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
+  if(h==='account')renderAccount();
   if(h==='tidy')renderTidy();
   if(h==='welcome-import')renderWelcome();
   if(wrapHash(h))renderWrap();
@@ -2270,6 +2402,23 @@ async function pullGoals(me){
   if(error||uid!==me||prefs.goalsDirty)return;
   prefs.goals=(data&&data.goals)||{};lsSet('rj-prefs-v1',prefs);renderShelf();renderYears();
 }
+/* the reader's name and the newest change they have seen. `aboutBy` is the account with a change still to save. */
+function aboutChanged(){prefs.aboutBy=uid;lsSet('rj-prefs-v1',prefs);return saveAbout()}
+async function saveAbout(){
+  if(!sb||!signedIn||prefs.aboutBy!==uid)return;
+  const name=prefs.name||'',seen=prefs.seen||null;
+  try{const {error}=await sb.from('profiles').upsert({user_id:uid,name,seen_version:seen});if(!error&&(prefs.name||'')===name&&(prefs.seen||null)===seen){delete prefs.aboutBy;lsSet('rj-prefs-v1',prefs)}}catch(e){}
+}
+async function pullAbout(me){
+  let res;try{res=await sb.from('profiles').select('name,seen_version').eq('user_id',me).maybeSingle()}catch(e){return}
+  if(res.error||uid!==me)return;
+  const d=res.data||{},mine=prefs.aboutBy===me;
+  if(!mine)prefs.name=d.name||'';
+  prefs.seen=Math.max(prefs.seen||0,d.seen_version||0); // a change seen on any device is seen
+  lsSet('rj-prefs-v1',prefs);if(mine)saveAbout();
+  if(location.hash==='#account')renderAccount();
+}
+function forgetAbout(){delete prefs.name;delete prefs.seen;delete prefs.aboutBy;nameEdit=false;$('acctname').innerHTML='';lsSet('rj-prefs-v1',prefs)}
 async function savePrefs(){
   lsSet('rj-prefs-v1',prefs);
   if(!sb||!signedIn)return;
@@ -2301,7 +2450,7 @@ async function pullNow(){
   if(!p.error){const d=p.data||{};const gs=[...(d.genres||[])];for(const x of prefs.genres||[])if(!gs.some(y=>y.name===x.name))gs.push(x);const m={...prefs,tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])],genres:gs};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length||gs.length!==(d.genres||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
   render();drawChips();
   setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  pushAll();pullGoals(me);offerWelcome();
+  pushAll();pullGoals(me);offerWelcome();await pullAbout(me);if(uid===me)offerNews();
 }
 async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
@@ -2366,7 +2515,8 @@ $('outgo').onclick=()=>leave();
 async function leave(){
   let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
   if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
-  $('outwarn').hidden=true;books={};pending={};cache();render();
+  $('outwarn').hidden=true;books={};pending={};forgetAbout();cache();render();
+  location.hash='shelf'; // whoever signs in next starts at the Shelf, or at the welcome page if they are new
 }
 }
 </script>
