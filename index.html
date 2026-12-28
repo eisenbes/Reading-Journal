@@ -73,7 +73,6 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 #looks button{color:#fff}#looks button.on{background:#fff;color:#23264f}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
-.case.mini .gap{border:4px dashed #a39a90}
 .gapkey{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#c9c8ec}
 .gapkey i{flex:none;width:20px;height:12px;border:1.5px dashed rgba(255,255,255,.6);border-radius:2px}
 .peek{position:fixed;z-index:50;width:160px;pointer-events:none;background:var(--card);color:var(--ink);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.3}
@@ -82,12 +81,22 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .peek b,.peek small{display:block;overflow-wrap:anywhere}
 .peek b{margin-top:6px}.peek small{color:var(--soft);font-size:12px}
 .case .empty{position:absolute;left:0;right:0;text-align:center;color:#c9c8ec;font-size:14px;padding:0 12px}
-.case.mini .bk span,.case.mini .flat span{visibility:hidden}
-.library{display:grid;align-items:end;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin:10px 0 6px}
-.library button{background:none;border:0;padding:0;text-align:center;color:inherit}
-.library .mini{overflow:hidden;margin:0 auto}
-.library small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
-.library b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:20px}
+#library{display:none;color:var(--bandink);text-align:center;margin:0 -16px;padding-bottom:6px}
+.onlib:not(.nolib) #library{display:block}
+#library h2{font-size:clamp(32px,8vw,46px)}
+#library p{margin:4px 16px 14px;color:#c9c8ec;font-size:15px;line-height:1.4}#library p a{color:#fff;font-weight:600;display:inline-block;padding:4px 0}
+.stage{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.libcase{position:absolute;left:50%;top:0;border:0;padding:34px 0 0;color:inherit;filter:brightness(.62)}
+.libcase.front{filter:none}.libcase.oak{background:linear-gradient(#c08a55,#a87443)}.libcase.gray{background:linear-gradient(#727b8c,#5c6473)}
+.libcase canvas{display:block;pointer-events:none}
+.libcase b{position:absolute;left:50%;top:3px;transform:translateX(-50%);background:linear-gradient(#f3d98f,#c99f45);color:#33240a;border-radius:3px;padding:2px 12px 4px;font-size:17px;font-weight:800;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.libcase:focus-visible{outline-offset:-3px}
+.walk{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 16px 10px}
+.walk button{min-width:46px;min-height:46px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:none;color:#fff;font-size:22px;line-height:1}
+.walk .open{background:var(--acc);border-color:var(--acc);color:#1b1c2e;font-size:16px;font-weight:800;padding:8px 24px}.walk small{font-size:14px;font-weight:600;margin-left:6px}
+.strip{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:3px 12px 6px}.strip::before,.strip::after{content:"";margin:auto}
+.strip button{flex:none;min-height:44px;padding:0 11px;border:0;border-radius:999px;background:none;color:#c9c8ec;font-size:15px}.strip button.on{background:rgba(255,255,255,.16);color:#fff;font-weight:800}
+.strip :focus-visible{outline-offset:-3px}
 .empty-shelf{color:#c9c8ec;align-self:center;font-size:15px;writing-mode:horizontal-tb}
 main{padding:16px}
 section{display:none}section.on{display:block}
@@ -383,7 +392,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 #grtool li{margin:8px 0}
 #grtool li small{display:block;color:var(--soft);font-size:14px}
 #grtool li a{color:inherit;font-weight:600}
-@media(prefers-reduced-motion:no-preference){.spine{transition:height .3s}}
+@media(prefers-reduced-motion:no-preference){.spine{transition:height .3s}.libcase{transition:transform .45s,filter .3s}}
 </style>
 </head>
 <body>
@@ -394,7 +403,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
   <div class="seg" id="looks" role="group" aria-label="How the spines look" hidden><button type="button" data-look="real">Like real books</button><button type="button" data-look="genre">Colors by genre</button></div>
   <div class="casewrap"><div id="bookcase"></div></div>
-</div><div class="ledge"></div></header>
+</div><div id="library"></div><div class="ledge"></div></header>
 
 <main class="wrap">
   <section id="v-welcome">
@@ -562,7 +571,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     </form>
   </section>
 
-  <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="years" class="cmp"></div>
+  <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="yearstats" class="cmp"></div>
     <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
   </section>
 
@@ -649,7 +658,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 <nav>
   <a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2 15.5-3.5 1z"/></svg>Shelf</a>
   <a href="#add" data-v="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add book</a>
-  <a href="#years" data-v="years"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Years</a>
+  <a href="#years" data-v="years"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M7 5v4M10 5v4M15 11v4M18 11v4M7 17v4M11 17v4"/></svg>Library</a>
   <a href="#account" data-v="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Account</a>
   <a href="#admin" data-v="admin" id="admintab" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><b id="adminnew" hidden></b></span>Admin</a>
 </nav>
@@ -781,7 +790,7 @@ function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
   if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
-  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
+  document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onlib',v==='years');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
   $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
@@ -790,6 +799,7 @@ function show(v){
   if(v==='account'){$('grbox').append($('grtool'));nameEdit=false;renderAccount()}
   if(v==='features')renderFeatures();if(v==='changes')$('changes').innerHTML=newsHTML(CHANGES);if(v==='roadmap')renderRoadmap();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
+  if(v==='years')renderLibrary();
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
   if(v==='tidy')renderTidy();
@@ -838,8 +848,8 @@ function renderWelcome(){
   welFor=signedIn?uid:null;
   const out=!!sb&&!signedIn,imp=!out&&location.hash==='#welcome-import';
   $('welstart').hidden=imp;$('welimport').hidden=!imp;$('welin').hidden=out;$('welout').hidden=!out;
-  if(imp){$('welgr').append($('grtool'));$('weldone').textContent=Object.keys(books).length?'See my bookshelf':'Skip for now'} // the one import tool, lent by the Years page
-  else $('welcase').innerHTML=caseHTML(WELBOOKS,Math.min(560,Math.max(260,$('welcase').clientWidth||340)),false,false).html;
+  if(imp){$('welgr').append($('grtool'));$('weldone').textContent=Object.keys(books).length?'See my bookshelf':'Skip for now'} // the one import tool, lent by the Account page
+  else $('welcase').innerHTML=caseHTML(WELBOOKS,Math.min(560,Math.max(260,$('welcase').clientWidth||340)),false).html;
 }
 /* call only once the account's books have loaded, so an empty shelf really means someone new */
 function offerWelcome(){
@@ -857,6 +867,7 @@ $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().
 /* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
 /* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
 const CHANGES=[
+  {v:34,date:'2026-12-27',title:'Walk around your library',items:['The Years tab is now the Library, with a bookcase for every year','Swipe or tap to bring a year to the front, then tap it to open that year','Your goals, wrap-up and year comparison are still there, below the bookcases']},
   {v:32,date:'2026-12-27',title:'Covers are easier on a phone',items:['Copy a cover from Google and tap “Paste cover”','“Show me how” now shows the steps for your device: Android, iPhone or iPad, or computer','Links shared from Google Images now bring in the picture too']},
   {v:31,date:'2026-12-27',title:'Spines like real books',items:['Spines take their colors, lettering and a piece of art from each book’s cover','A small band at the bottom still shows the genre','Prefer the old look? Tap “Colors by genre” above the bookcase']},
   {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
@@ -882,8 +893,8 @@ const FEATURES=[
   ['Find a book','shelf','Open your Shelf',[['Search your shelf','By title, author, genre, keyword or your own thoughts'],['Cover grid','See a year’s books by their covers'],['Books with no date','Kept in their own list, out of the year counts']]],
   ['Follow a series','sortseries','Sort my series',[['See a series in order','With the numbers you are missing'],['Suggestions','The app looks up which series a book belongs to'],['Group books yourself','Pick several and number them together']]],
   ['Tidy up','tidy','Open Tidy up',[['Date my books','Quick buttons for books without a read date'],['Fill in genres','Looks up missing genres for you'],['Fill in ISBNs and covers','Finds missing covers, ISBNs and page counts']]],
-  ['Compare your years','years','Open Years',[['Year by year','Books, pages, ratings, genres and keywords'],['Library of every year','A small bookcase for each year'],['Favorite of each year','Your top-rated book from every year']]],
-  ['Wrap up your year','years','Open Years',[['Your year on one page','Totals, favorites, standouts and series'],['A picture to share','One image of your year. Ratings and thoughts are left out']]],
+  ['Compare your years','years','Open the Library',[['Year by year','Books, pages, ratings, genres and keywords'],['Walk around your library','A bookcase for every year. Swipe through them and tap one to open it'],['Favorite of each year','Your top-rated book from every year']]],
+  ['Wrap up your year','years','Open the Library',[['Your year on one page','Totals, favorites, standouts and series'],['A picture to share','One image of your year. Ratings and thoughts are left out']]],
   ['Your account','account','Open Account',[['Private to you','Other readers can’t see your books, ratings or thoughts'],['On every device','The same books on your phone and your computer'],['Import from Goodreads','Bring in your books, ratings and reviews'],['Backup','Download a file of everything, and bring it back'],['Your stats','Totals across all your years']]]
 ];
 const ROADMAP=[
@@ -1047,17 +1058,17 @@ function caseLayout(list,W,gaps){
   const top=framed?16:0,bot=grand?14:0,H=top+n*(SH+PL)+bot+(framed?0:22);
   return{shelves,n,framed,grand,top,H};
 }
-function caseHTML(list,W,mini,gaps=true){
+function caseHTML(list,W,gaps=true){
   const {shelves,n,framed,grand,top,H}=caseLayout(list,W,gaps);
   const bk=({b,gap})=>gap?gapHTML(gap,'bk','width:22px;height:104px'):'<a class="bk" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+spineW(b)+'px;height:'+spineH(b)+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>';
   const fl=bs=>'<div class="stack">'+[...bs].reverse().map(({b,gap})=>gap?gapHTML(gap,'flat','width:100px'):'<a class="flat" href="#book-'+esc(b.id)+'" aria-label="'+esc(b.title)+'" style="width:'+flatW(b)+'px;height:'+flatH({b})+'px;background:'+bookColor(b)+'"><span>'+esc(cleanTitle(b.title)||b.title)+'</span></a>').join('')+'</div>';
-  let h='<div class="case'+(mini?' mini':'')+'" style="width:'+W+'px;height:'+H+'px">';
+  let h='<div class="case" style="width:'+W+'px;height:'+H+'px">';
   if(framed)h+='<div class="back"></div><div class="side l"></div><div class="side r"></div><div class="crown"></div>'+(grand?'<div class="plinth"></div>':'');
   shelves.forEach((row,i)=>{const y=top+i*(SH+PL);
     h+='<div class="row" style="top:'+y+'px;height:'+SH+'px;padding:0 12px">'+row.map(it=>it.flat?fl(it.flat):bk(it)).join('')+'</div>'+
       '<div class="plank" style="top:'+(y+SH)+'px'+(framed?'':';left:4px;right:4px')+'"></div>'+
       (framed?'':'<div class="bracket" style="top:'+(y+SH+PL)+'px;left:22px"></div><div class="bracket" style="top:'+(y+SH+PL)+'px;right:22px;transform:scaleX(-1)"></div>')});
-  if(!list.length&&!mini)h+='<p class="empty" style="top:'+(SH/2-20)+'px">Finish a book and it lands here. Fill a shelf and the next one appears.</p>';
+  if(!list.length)h+='<p class="empty" style="top:'+(SH/2-20)+'px">Finish a book and it lands here. Fill a shelf and the next one appears.</p>';
   return{html:h+'</div>',H,n};
 }
 function caseYears(){const ys=ysort([...new Set(allReads().filter(b=>!isAudio(b)).map(yearOf))]).filter(y=>y!==NODATE);const t=String(new Date().getFullYear());if(!ys.includes(t))ys.unshift(t);return ys}
@@ -1075,7 +1086,7 @@ function renderShelf(){
   const MAXCD=aud.length>4?3:4;
   $('listen').innerHTML=HEADPHONES+'<div class="cds">'+(aud.length?aud.slice(0,MAXCD).map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+(aud.length>MAXCD?'<a class="cdmore" href="#shelf" data-audio="1" style="text-decoration:none">+'+(aud.length-MAXCD)+' more</a>':''):'<p class="cdnone">Audiobooks you finish hang here as CDs.</p>')+'</div>';
   const W=Math.min(560,Math.max(260,$('bookcase').parentElement.clientWidth||340));
-  const c=caseHTML(list,W,false).html;
+  const c=caseHTML(list,W).html;
   $('bookcase').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
   $('looks').hidden=!list.some(imgOf);paintSpines($('bookcase'));
 }
@@ -1193,7 +1204,7 @@ function paintSpines(box){
   const put=(a,b,I)=>{const w=parseFloat(a.style.width),h=parseFloat(a.style.height),flat=a.classList.contains('flat');
     const key=[imgOf(b),b.title,b.author,b.genre,bookColor(b),w,h,k].join('|');
     a.style.background='url('+(spineDrawn[key]??=drawSpine(I,b,flat?w:h,flat?h:w,k,flat).toDataURL())+') 0 0/100% 100%';a.classList.add('real')};
-  for(const a of box.querySelectorAll('.case:not(.mini) :is(.bk,.flat):not(.gap)')){
+  for(const a of box.querySelectorAll('.case :is(.bk,.flat):not(.gap)')){
     const b=books[a.getAttribute('href').slice(6)],url=b&&imgOf(b);if(!url)continue;
     if(spineReady[url]&&spineFontsOk){put(a,b,spineReady[url]);continue}
     if(Date.now()-(spineMiss[url]||0)<6e5)continue;
@@ -1243,16 +1254,102 @@ function applyGap(){
 }
 function goYear(d){const ys=caseYears();const i=ys.indexOf(ys.includes(shelfYear)?shelfYear:ys[0]);const j=Math.min(ys.length-1,Math.max(0,i+d));shelfYear=ys[j];renderShelf();renderList()}
 $('yprev').onclick=()=>goYear(1);$('ynext').onclick=()=>goYear(-1);
-let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{renderShelf();renderYears();if(wrapHash(location.hash.slice(1)))renderWrap()},200)});
-function libraryHTML(){
-  const reads=allReads().filter(b=>!isAudio(b)).sort(byDate),ys=caseYears().filter(y=>reads.some(b=>yearOf(b)===y));
-  if(!ys.length)return '';
-  const LW=520,MW=150,sc=MW/LW;
-  return '<h3>Library</h3><p class="note" style="margin:4px 0 0">Every year gets its own bookcase. Tap one to open it.</p><div class="library">'+ys.map(y=>{
-    const list=reads.filter(b=>yearOf(b)===y).reverse();const c=caseHTML(list,LW,true);
-    return '<button type="button" data-ly="'+esc(y)+'" aria-label="Open the '+esc(y)+' bookcase, '+list.length+' books"><div class="mini" style="width:'+MW+'px;height:'+Math.ceil(c.H*sc)+'px"><div style="transform:scale('+sc+');transform-origin:0 0;pointer-events:none">'+c.html+'</div></div><b>'+esc(y)+'</b><small>'+list.length+' book'+(list.length===1?'':'s')+'</small></button>'}).join('')+'</div>';
+let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{renderShelf();if(lib&&lib.vw!==document.documentElement.clientWidth)renderLibrary();if(wrapHash(location.hash.slice(1)))renderWrap()},200)});
+/* ---------- the Library: every year's bookcase in a ring to walk around, one in front and the others angled beside it ---------- */
+const WOODS={oak:{side:['#a87443','#c08a55','#8a5c33'],back:['#5d3d22','#77502e'],plank:['#c9935c','#96653a'],top:['#cf9a63','#96653a'],edge:'#6b4426'},
+  gray:{side:['#5c6473','#727b8c','#474e5b'],back:['#2d323c','#3b414d'],plank:['#7f889a','#565e6d'],top:['#8a93a5','#565e6d'],edge:'#363c47'}};
+const LSIDE=9,LIN=LSIDE+3,LTOP=20,LFOOT=14,libH=rows=>LTOP+rows*(SH+PL)+LFOOT; // sizes in the same units as the Shelf's bookcase
+const itemW=it=>it.flat?Math.max(...it.flat.map(x=>flatW(x.b)))+6:spineW(it.b);
+function libRows(items,W){const rows=[[]];let used=0;
+  for(const it of items){const w=itemW(it);if(used&&used+w>W-LIN*2){rows.push([]);used=0}rows[rows.length-1].push(it);used+=w+2}
+  return rows}
+/* the fewest shelves, the same for every year, that keep the fullest bookcase taller than it is wide. Fuller years are wider. */
+function libSize(years){
+  for(let R=3;;R++){const max=Math.max(340,libH(R)*.47);let fits=true;
+    for(const y of years){y.W=300;while(y.W<=max&&libRows(y.items,y.W).length>R)y.W+=10;if(y.W>max){fits=false;break}}
+    if(fits)return R}
 }
-$('years').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;shelfYear=b.dataset.ly;location.hash='shelf';renderShelf();renderList();scrollTo(0,0)});
+function paintLibCase(y,R,s){
+  const T=WOODS[y.wood],W=y.W,H=libH(R),c=y.canvas,k=s*Math.min(3,Math.max(2,window.devicePixelRatio||1)),x=c.getContext('2d');
+  c.width=Math.round(W*k);c.height=Math.round(H*k);x.scale(c.width/W,c.height/H);x.imageSmoothingQuality='high';
+  const fill=(cols,X,Y,w,h,down)=>{const g=x.createLinearGradient(X,Y,down?X:X+w,down?Y+h:Y);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));x.fillStyle=g;x.fillRect(X,Y,w,h)};
+  const put=(b,X,Y,w,h,flat,lean=0)=>{ // X,Y is the book's bottom left corner
+    x.save();x.translate(X,Y);x.rotate(-lean);const I=shelfLook==='real'&&spineReady[imgOf(b)];
+    if(I)x.drawImage(drawSpine(I,b,flat?w:h,flat?h:w,k,flat),0,-h,w,h);
+    else{x.fillStyle=bookColor(b);x.fillRect(0,-h,w,h);fill(['rgba(0,0,0,.3)','rgba(255,255,255,.12)','rgba(0,0,0,.35)'],0,-h,w,h,flat);
+      x.fillStyle='#fff';x.textBaseline='middle';x.font='600 '+(flat?10:11)+'px Figtree,system-ui,sans-serif';const t=cleanTitle(b.title)||b.title;
+      if(flat)x.fillText(fitText(x,t,w-12),6,-h/2);else{x.translate(w/2,-h+6);x.rotate(Math.PI/2);x.fillText(fitText(x,t,h-12),0,0)}}
+    x.restore()};
+  fill([T.back[0],T.back[1],T.back[0]],0,0,W,H);
+  const rows=libRows(y.items,W);
+  for(let i=0;i<R;i++){const top=LTOP+i*(SH+PL),floor=top+SH,row=rows[i]||[];
+    fill(['rgba(0,0,0,.5)','rgba(0,0,0,0)'],LSIDE,top,W-LSIDE*2,46,true);
+    const room=W-LIN*2-row.reduce((n,it)=>n+itemW(it)+2,0);let at=LIN;
+    row.forEach((it,j)=>{const w=itemW(it);
+      if(it.flat){let up=floor;for(const {b} of it.flat){const fw=flatW(b),h=flatH({b});put(b,at+(w-fw)/2,up,fw,h,true);up-=h}}
+      else{const h=spineH(it.b),lean=room>30&&j&&j===row.length-1&&!row[j-1].flat?.16:0;put(it.b,at+(lean?h*Math.sin(lean)-3:0),floor,w,h,false,lean)} // the last book leans when there is room
+      at+=w+2});
+    fill(T.plank,LSIDE,floor,W-LSIDE*2,PL,true)}
+  for(const e of [0,W-LSIDE])fill(T.side,e,0,LSIDE,H);
+  fill(['rgba(0,0,0,.45)','rgba(0,0,0,0)'],LSIDE,LTOP,12,H-LTOP-LFOOT);
+  fill(T.plank,0,H-LFOOT,W,LFOOT,true);fill(T.top,0,0,W,LTOP,true);x.fillStyle=T.edge;x.fillRect(0,LTOP-2.5,W,2.5);
+}
+let lib=null,libYear=''; // libYear = the year in front
+function renderLibrary(){
+  const box=$('library');lib=null;
+  const by={};for(const b of allReads().filter(b=>!isAudio(b)).sort(byDate).reverse())if(yearOf(b)!==NODATE)(by[yearOf(b)]??=[]).push(b);
+  const years=ysort(Object.keys(by)).map((y,i)=>({y,list:by[y],items:caseItems(by[y],false),wood:i%2?'gray':'oak'}));
+  document.body.classList.toggle('nolib',!years.length);if(!years.length){box.innerHTML='';return}
+  if(!document.body.classList.contains('onlib'))return; // drawn when the page opens
+  const vw=document.documentElement.clientWidth,phone=vw<600,R=libSize(years),s=(phone?300:380)/libH(R),n=years.length;
+  if(!by[libYear])libYear=years[0].y;
+  const late=undated().length;
+  box.innerHTML='<h2>Library</h2><p>'+(n>1?'Swipe, or tap a bookcase to bring it forward. Tap the one in front to open that year.':'Tap the bookcase to open that year.')+'</p>'+
+    '<div class="stage" style="height:'+(libH(R)*s+56)+'px">'+years.map(({y,W,wood})=>'<button type="button" class="libcase '+wood+'" data-y="'+esc(y)+'" style="width:'+W*s+'px"><b>'+esc(y)+'</b><canvas style="width:'+W*s+'px;height:'+libH(R)*s+'px"></canvas></button>').join('')+'</div>'+
+    '<div class="walk">'+(n>1?'<button type="button" data-step="-1" aria-label="Bookcase to the left">‹</button>':'')+'<button type="button" class="open"></button>'+(n>1?'<button type="button" data-step="1" aria-label="Bookcase to the right">›</button>':'')+'</div>'+
+    (n>1?'<div class="strip" role="group" aria-label="Bring a year to the front">'+years.map(({y})=>'<button type="button" data-go="'+esc(y)+'">'+esc(y)+'</button>').join('')+'</div>':'')+
+    (late?'<p>'+plural(late,'more book')+(late===1?' has':' have')+' no read date, so '+(late===1?'it isn’t':'they aren’t')+' in a year yet. <a href="#dates">Date my books</a></p>':'');
+  years.forEach((y,i)=>{y.el=box.querySelectorAll('.libcase')[i];y.canvas=y.el.querySelector('canvas');y.w=y.W*s});
+  lib={years,R,s,vw,phone};turnLibrary(false);
+}
+/* puts libYear in front. The years go round, so there is always a bookcase on both sides once there are three. */
+function turnLibrary(smooth=true){
+  const {years,vw,phone}=lib,n=years.length,at=years.findIndex(y=>y.y===libYear),reach=phone?2:4,side={};
+  years.forEach((y,i)=>{let o=i-at;if(o>n/2)o-=n;if(o<-n/2)o+=n;y.off=o;side[o]=y});
+  const pos={0:0};
+  for(const d of [1,-1]){let x=side[0].w/2+(phone?2:16);for(let o=1;o<=reach+1&&side[o*d];o++){const seen=side[o*d].w*(phone?.5:.56);pos[o*d]=d*(x+seen/2);x+=seen+(phone?0:4)}}
+  for(const y of years){const o=y.off,near=Math.abs(o)<=reach,st=y.el.style;
+    st.visibility=near?'':'hidden';st.zIndex=20-Math.abs(o);y.el.classList.toggle('front',!o);
+    st.transform='translateX(-50%) translateX('+(pos[o]??Math.sign(o)*vw)+'px)'+(o?' perspective(900px) rotateY('+-Math.sign(o)*52+'deg)':'');
+    y.el.setAttribute('aria-label',(o?'Bring forward ':'Open ')+y.y+', '+countBooks(y.list.length));
+    if(Math.abs(o)<=reach+1)fillLibCase(y)}
+  const f=years[at],open=$('library').querySelector('.open');
+  open.innerHTML='Open '+esc(f.y)+' <small>'+countBooks(f.list.length)+'</small>';
+  const strip=$('library').querySelector('.strip');if(!strip)return;
+  for(const c of strip.children){const on=c.dataset.go===libYear;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);
+    if(on)strip.scrollTo({left:c.offsetLeft-(strip.clientWidth-c.offsetWidth)/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
+}
+/* draws a bookcase the first time it comes near the front, and again as its covers are read */
+function fillLibCase(y){
+  if(y.drawn)return;y.drawn=true;
+  const {R,s}=lib,draw=()=>paintLibCase(y,R,s);draw();
+  if(shelfLook!=='real')return;
+  let wait=0;const soon=()=>{wait||=setTimeout(()=>{wait=0;if(y.el.isConnected)draw()},250)};
+  if(!spineFontsOk)spineFonts().then(soon);
+  for(const b of y.list){const u=imgOf(b);if(u&&!spineReady[u]&&Date.now()-(spineMiss[u]||0)>6e5)spineOf(u).then(I=>{if(I)soon()})}
+}
+function stepLibrary(d){const ys=lib.years,i=ys.findIndex(y=>y.y===libYear);libYear=ys[(i+d+ys.length)%ys.length].y;turnLibrary()}
+function openYear(y){shelfYear=y;statTab='read';$('q').value='';shelfAt=null;location.hash='shelf'}
+{const box=$('library');let from=null,swiped=false;
+  box.addEventListener('pointerdown',e=>{swiped=false;from=e.target.closest('.stage')?e.clientX:null});
+  box.addEventListener('pointerup',e=>{if(from===null||!lib)return;const d=e.clientX-from;from=null;if(Math.abs(d)>35&&lib.years.length>1){swiped=true;setTimeout(()=>{swiped=false});stepLibrary(d<0?1:-1)}});
+  box.addEventListener('pointercancel',()=>{from=null});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||swiped||!lib)return;
+    if(b.dataset.step)stepLibrary(+b.dataset.step);
+    else if(b.dataset.go||b.dataset.y&&b.dataset.y!==libYear){libYear=b.dataset.go||b.dataset.y;turnLibrary()}
+    else openYear(libYear)});
+  box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||!lib||lib.years.length<2||!e.target.closest('.stage'))return;e.preventDefault();stepLibrary(d);lib.years.find(y=>y.y===libYear).el.focus({preventScroll:true})});
+}
 function renderKey(){
   const used=new Set(Object.values(books).map(b=>b.genre||''));
   const items=[...new Set([...allGenres(),...used])].filter(g=>g&&used.has(g)).map(g=>[g,genreColor(g)]);
@@ -1268,7 +1365,7 @@ function renderTidyLine(){ // series are left out of the count, because plenty o
   $('tidyline').hidden=!n||tidyHidden();
   $('tidytxt').textContent=countBooks(n)+(n===1?' needs details':' need details');
 }
-$('tidyhide').onclick=()=>{setTidyHidden(true);toast('Hidden. Tidy up is also on the Years page.',()=>setTidyHidden(false))};
+$('tidyhide').onclick=()=>{setTidyHidden(true);toast('Hidden. Tidy up is also on the Library page.',()=>setTidyHidden(false))};
 function renderTidy(){
   if(!Object.keys(books).length){$('tidy').innerHTML='<p>Nothing to tidy yet. Once you have added some books, anything missing from them shows up here.</p>';return}
   const miss=Object.values(books).filter(needsIsbn).length,ns=allSeries().length;
@@ -1775,14 +1872,13 @@ $('goals').addEventListener('click',e=>{const d=e.target.closest('button')?.data
   if(d.gedit){goalEdit=d.gedit;renderGoals();$('goal-'+d.gedit).focus()}else if(d.gcancel){goalEdit=null;renderGoals()}else if(d.gclear)setGoal(d.gclear,0)});
 
 function renderYears(){
-  renderGoals();$('tidyjob').hidden=!Object.keys(books).length;
+  renderGoals();renderLibrary();$('tidyjob').hidden=!Object.keys(books).length;
   const wy=wrapYear();$('wrapjob').hidden=!wy;if(wy){$('wrapjob').href='#wrap-'+wy;$('wrapjobt').textContent='Your '+wy+' wrap-up'}
   const all=allReads();
-  if(!all.length){$('years').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>Once you have logged a few books, this page compares your years: how many you read, how you rated them, and pages turned.</p>';return}
+  if(!all.length){$('yearstats').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>Once you have logged a few books, this page compares your years: how many you read, how you rated them, and pages turned.</p>';return}
   const by={};for(const b of all)if(!b.noReadDate)(by[yearOf(b)]??=[]).push(b);
-  const missing=all.length-Object.values(by).reduce((s,g)=>s+g.length,0);
   const ys=ysort(Object.keys(by));
-  if(!ys.length){$('years').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>None of your books has a read date yet. <a href="#dates" style="color:inherit">Date my books</a></p>';return}
+  if(!ys.length){$('yearstats').innerHTML='<h2 style="font-size:30px">Year by year</h2><p>None of your books has a read date yet. <a href="#dates" style="color:inherit">Date my books</a></p>';return}
   const st=ys.map(y=>{const g=by[y],r=g.filter(b=>b.rating);return{y,n:g.length,avg:r.length?r.reduce((s,b)=>s+Number(b.rating),0)/r.length:0,pages:g.reduce((s,b)=>s+(Number(b.pages)||0),0),best:[...r].sort((a,b)=>b.rating-a.rating||(b.date||'').localeCompare(a.date||''))[0]}});
   const cur=st[0],prev=st[1];
   let head;
@@ -1790,7 +1886,7 @@ function renderYears(){
   else head='<em>'+cur.n+'</em> book'+(cur.n>1?'s':'')+' in '+esc(cur.y);
   const maxN=Math.max(...st.map(s=>s.n)),maxP=Math.max(...st.map(s=>s.pages));
   const rows=(f,max,fmt)=>st.map((s,i)=>'<div class="cmprow"><span>'+esc(s.y)+'</span><div class="track"><div class="fill'+(i===0?' cur':'')+'" style="width:'+(max?Math.max(2,f(s)/max*100):0)+'%"></div></div><span class="v">'+fmt(s)+'</span></div>').join('');
-  $('years').innerHTML='<p class="big">'+head+'</p>'+libraryHTML()+(missing?'<p class="note">'+missing+' book'+(missing===1?' has':'s have')+' no read date, so '+(missing===1?'it is':'they are')+' left out here. '+(undated().length?'<a href="#dates" style="color:inherit">Date my books</a>':'Find '+(missing===1?'it':'them')+' on the Shelf page under <b>No date</b>.')+'</p>':'')+
+  $('yearstats').innerHTML='<p class="big">'+head+'</p>'+
     '<h3>Books read</h3>'+rows(s=>s.n,maxN,s=>s.n)+
     (all.some(isAudio)?'<h3>Read and listened</h3>'+st.map(s=>{const a=by[s.y].filter(isAudio).length,rd=s.n-a;return '<div class="cmprow"><span>'+esc(s.y)+'</span><div class="stackbar"><div style="width:'+(rd/s.n*100)+'%;background:var(--band)"></div><div style="width:'+(a/s.n*100)+'%;background:var(--acc)"></div></div><span class="v">'+s.n+'</span></div>'}).join('')+'<p class="key"><span><i class="dot" style="background:var(--band)"></i>Read</span><span><i class="dot" style="background:var(--acc)"></i>Audiobook</span></p>':'')+
     '<h3>Average rating</h3>'+rows(s=>s.avg,5,s=>s.avg?s.avg.toFixed(1)+'★':'–')+
@@ -1804,7 +1900,7 @@ function renderYears(){
 const wrapHash=h=>(String(h).match(/^wrap-(\d{4})$/)||[])[1]||'';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const wrapYears=()=>ysort([...new Set(allReads().map(yearOf))]).filter(y=>/^\d{4}$/.test(y));
-/* the year to offer on the Years page: in January that is still the year that just ended */
+/* the year to offer on the Library page: in January that is still the year that just ended */
 function wrapYear(){const d=new Date(),y=d.getFullYear(),ys=wrapYears(),last=String(y-1);return d.getMonth()===0&&ys.includes(last)?last:ys.find(x=>+x<=y)||''}
 const inYear=y=>allReads().filter(b=>yearOf(b)===y).sort(byDate).reverse();
 const onceEach=list=>[...new Map(list.map(b=>[b.id,b])).values()]; // a book read twice in a year is still one book
@@ -1832,7 +1928,7 @@ function wrapSeries(list,y){
 let wGoalEdit=false,wrapShown='',wrapPicRun=0,wrapPicUrl='';
 function wrapHTML(y){
   const d=new Date(),thisY=d.getFullYear(),cur=+y===thisY,list=inYear(y),once=onceEach(list),n=list.length;
-  let h='<div class="wband whero"><a href="#years" class="note" style="color:inherit">← Back to Years</a><h2>Your '+y+' in books</h2>';
+  let h='<div class="wband whero"><a href="#years" class="note" style="color:inherit">← Back to Library</a><h2>Your '+y+' in books</h2>';
   if(!n)return h+'<p>'+(cur?'Nothing finished yet this year. Your wrap-up fills in as you finish books.':'No books are logged for '+y+'.')+'</p><p class="actions"><a class="btn main linkbox" href="#add">Add a book</a></p></div>';
   const paper=list.filter(b=>!isAudio(b)),aud=list.filter(isAudio),pages=pagesOf(list),noPages=list.filter(b=>!Number(b.pages)).length,again=list.filter(b=>b.isReread).length,g=goalOf(y);
   // 1. the year in numbers
@@ -1845,7 +1941,7 @@ function wrapHTML(y){
     '<p class="n"><b>'+n+'</b> '+(n===1?'book':'books')+'<br>finished</p>'+(facts.length?'<ul class="wfacts">'+facts.map(f=>'<li>'+f+'</li>').join('')+'</ul>':'')+'</div>';
   // 2. the bookcase
   const W=Math.min(560,Math.max(260,$('wrapup').clientWidth||340));
-  h+='<div class="wband wcase"><h3>'+(cur?'Your bookcase so far':'Your finished bookcase')+'</h3>'+(paper.length?'<div style="margin-top:16px">'+caseHTML(paper,W,false,false).html+'</div>':'')+
+  h+='<div class="wband wcase"><h3>'+(cur?'Your bookcase so far':'Your finished bookcase')+'</h3>'+(paper.length?'<div style="margin-top:16px">'+caseHTML(paper,W,false).html+'</div>':'')+
     (aud.length?'<div class="listen" style="margin-top:20px">'+HEADPHONES+'<div class="cds">'+aud.map(b=>'<a class="cd" href="#book-'+esc(b.id)+'" style="background:'+bookColor(b)+'" aria-label="'+esc(b.title)+'"><i></i><span>'+esc(b.title)+'</span></a>').join('')+'</div></div>':'')+'</div><div class="wledge"></div>';
   // 3. favorites
   const fav=favesOf(list),show=fav.slice(0,5),best=fav[0]?Number(fav[0].rating):0,same=fav.filter(b=>Number(b.rating)===best).length;
@@ -1998,7 +2094,7 @@ function renderBook(id){
   $('del').onclick=()=>{const gone={...b};removeBook(id);toast('Deleted “'+b.title+'”',()=>{saveBook(gone);location.hash='book-'+gone.id});location.hash='shelf'};
 }
 
-$('years').addEventListener('click',e=>{const a=e.target.closest('[data-q]');if(a){$('q').value=a.dataset.q;renderList()}});
+$('yearstats').addEventListener('click',e=>{const a=e.target.closest('[data-q]');if(a){$('q').value=a.dataset.q;renderList()}});
 $('listen').addEventListener('click',e=>{if(e.target.closest('[data-audio]')){$('q').value='audiobook';renderList()}});
 $('book').addEventListener('click',e=>{const a=e.target.closest('[data-q]');if(a){$('q').value=a.dataset.q;renderList()}});
 /* ---------- reading status and rereads ---------- */
