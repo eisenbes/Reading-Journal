@@ -13,12 +13,18 @@ const CORS = {
 
 const fail = (reason: string, status: number) => Response.json({ error: reason }, { status, headers: CORS });
 
+/** Supabase is replacing its older keys, so use the newer one where the project has it. */
+function publicKey(): string {
+  const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+  return keys.default ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+}
+
 /** The app's public key also counts as a valid token, so ask who this is rather than trusting the token alone. */
 async function signedIn(req: Request): Promise<boolean> {
   const auth = req.headers.get("Authorization");
   if (!auth) return false;
   const res = await fetch(Deno.env.get("SUPABASE_URL") + "/auth/v1/user", {
-    headers: { Authorization: auth, apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "" },
+    headers: { Authorization: auth, apikey: publicKey() },
   });
   await res.body?.cancel();
   return res.ok;
