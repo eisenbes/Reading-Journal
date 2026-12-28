@@ -285,6 +285,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 #admin dd small{display:block}
 .reader b,.reader small{display:block;overflow-wrap:anywhere;line-height:1.35}
 .reader>small{text-align:end}
+.reader.idle{flex-wrap:wrap}.reader.idle>span{flex:1 1 0;min-width:0}.reader.idle .actions{flex:1 0 100%;margin:0}
 #admin h3{font-size:26px;margin:36px 0 10px}#admin h3:first-child{margin-top:18px}
 /* rereads */
 .nth{position:absolute;left:0;right:0;bottom:0;background:var(--acc);color:#1b1c2e;font-size:12px;font-weight:800;line-height:20px;text-align:center}
@@ -295,8 +296,8 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .read .linkbtn{flex:none;min-width:44px;margin:-8px 0}.read p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .read a{color:inherit;font-weight:600;font-size:15px;display:inline-flex;align-items:center;min-height:44px}
 .own{display:inline-block;background:var(--band);color:#fff;border-radius:999px;font-size:12px;font-weight:600;padding:2px 10px;margin-top:4px}
-#have{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(--ink)}
-#have::backdrop{background:rgba(10,10,25,.6)}#have h2{font-size:28px}
+#have,#delacct{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(--ink)}
+#have::backdrop,#delacct::backdrop{background:rgba(10,10,25,.6)}#have h2,#delacct h2{font-size:28px}#delacct p{overflow-wrap:anywhere}
 .havebk,.rrbk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
 .havebk .wcov b,.rrbk .wcov b{font-size:10px}
 .havebk b,.havebk small,.rrbk b,.rrbk small{display:block;line-height:1.35}.havebk small,.rrbk small{color:var(--soft)}
@@ -657,6 +658,9 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
 <dialog id="whatsnew" aria-labelledby="newstitle"><div class="nhead"><h2 id="newstitle">What’s new</h2></div><div class="ledge"></div><div id="newslist" tabindex="0"></div><div class="nfoot"><button type="button" class="btn main" id="newsok">Got it</button><button type="button" class="btn quiet" id="newsall">See all changes</button></div></dialog>
 <dialog id="have" aria-labelledby="havetitle"></dialog>
+<dialog id="delacct" aria-labelledby="deltitle"><h2 id="deltitle">Delete this account?</h2>
+  <p><b id="delwho"></b></p><p id="deltxt"></p><p id="delmsg" role="status"></p>
+  <div class="actions"><button type="button" class="btn" id="delkeep">Keep account</button><button type="button" class="btn danger" id="delgo">Delete account</button></div></dialog>
 <dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover from Google</h2>
   <img id="howgif" alt="Animation of the steps written below">
   <div data-for="computer"><ol><li>Click <b>Search for book cover</b>. Google opens in a new tab with the search done.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol></div>
@@ -2481,7 +2485,7 @@ const FBKIND={idea:'Idea',problem:'Problem',other:'Something else'};
 const DBMAX=500,COVERMAX=1024; // MB on Supabase's free plan
 const dayOf=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const ADMINKEY='rj-admin-v1'; // the account that was an admin last time, so its tab is there at once instead of popping in
-let isAdmin=null,fbNew=0,fbDone=false,fbMax=50,fbRows=[],fbTotal=0,adStats=null,adMax=50,adErr=false,adRun=0; // isAdmin: null until the database has answered
+let isAdmin=null,fbNew=0,fbDone=false,fbMax=50,fbRows=[],fbTotal=0,adStats=null,adMax=50,adIdle=false,adErr=false,adRun=0; // isAdmin: null until the database has answered
 $('fbform').addEventListener('submit',async e=>{
   e.preventDefault();const message=$('fbtext').value.trim();
   if(!message){$('fbnote').textContent='Write a message first.';$('fbtext').focus();return}
@@ -2506,7 +2510,7 @@ function drawAdminLinks(){
   $('adminnew').hidden=!fbNew;$('adminnew').textContent=fbNew>99?'99+':fbNew;$('admintab').setAttribute('aria-label','Admin'+(fbNew?', '+fbNew+' new':''));
   $('fbline').hidden=!isAdmin||!fbNew;$('fbtxt').textContent=fbNew===1?'1 new feedback message':fbNew.toLocaleString()+' new feedback messages';
 }
-function forgetAdmin(){isAdmin=null;fbNew=0;fbDone=false;fbMax=adMax=50;fbRows=[];adStats=null;adRun++;$('admin').innerHTML='';$('fbform').reset();drawAdminLinks()}
+function forgetAdmin(){isAdmin=null;fbNew=0;fbDone=adIdle=false;fbMax=adMax=50;fbRows=[];adStats=null;adRun++;$('admin').innerHTML='';$('fbform').reset();$('delacct').close();drawAdminLinks()}
 async function openAdmin(){
   if(!adStats)$('admin').innerHTML='<p>Loading. This page needs an internet connection.</p>';
   if(!sb||!signedIn)return;const me=uid;
@@ -2527,6 +2531,7 @@ function renderAdmin(){
   if(!s){$('admin').innerHTML='<p>This page could not load. Check your connection and try again.</p>'+again;return}
   const who=Object.fromEntries(s.readers.map(r=>[r.id,r.email])),n=x=>Number(x).toLocaleString(),mb=b=>{const m=b/1048576;return m>0&&m<1?'under 1':n(Math.round(m))};
   const tab=(d,t)=>'<button type="button" class="chip'+(fbDone===d?' on':'')+'" aria-pressed="'+(fbDone===d)+'" data-fbtab="'+(d?1:0)+'">'+t+'</button>';
+  const idle=s.readers.filter(r=>r.inactive),shown=adIdle?idle:s.readers,seg=(on,t)=>'<button type="button" class="chip'+(adIdle===on?' on':'')+'" aria-pressed="'+(adIdle===on)+'" data-idle="'+(on?1:0)+'">'+t+'</button>';
   const row=(t,v,sub)=>'<div><dt>'+t+'</dt><dd>'+v+(sub?' <small>'+sub+'</small>':'')+'</dd></div>';
   $('admin').innerHTML=(adErr?'<p>The latest numbers could not load, so these may be out of date.</p>'+again:'')+
     '<h3>Feedback</h3><div class="chips yearbar" role="group" aria-label="Which feedback to show">'+tab(false,'New'+(fbNew?' '+n(fbNew):''))+tab(true,'Done')+'</div>'+
@@ -2540,8 +2545,10 @@ function renderAdmin(){
       row('Database space',mb(s.dbBytes)+' MB','of '+n(DBMAX)+' MB on the free plan')+
       row('Saved cover space',mb(s.coverBytes)+' MB','of '+n(COVERMAX)+' MB on the free plan')+'</dl>'+
     '<h3>Accounts</h3><p class="note">You can see how many books someone has, but not which ones, or their ratings and thoughts.</p>'+
-    s.readers.slice(0,adMax).map(r=>'<div class="serrow reader"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small></span><small>'+countBooks(r.books)+'<br>'+(r.active?'Active '+dayOf(r.active):'Never signed in')+'</small></div>').join('')+
-    (s.readers.length>adMax?'<div class="actions"><button type="button" class="btn quiet" data-admore="1">Show more</button></div>':'');
+    '<div class="chips yearbar" role="group" aria-label="Which accounts to show">'+seg(false,'All '+n(s.readers.length))+seg(true,'Inactive '+n(idle.length))+'</div>'+
+    (adIdle?'<p class="note">'+(idle.length?'Nobody has used these accounts for 30 days or more. Nothing is deleted unless you delete it.':'No inactive accounts. One shows up here when nobody has used it for 30 days.')+'</p>':'')+
+    shown.slice(0,adMax).map(r=>'<div class="serrow reader'+(r.inactive?' idle':'')+'"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small>'+(r.inactive?'<span class="own">Inactive for '+n(Math.floor((Date.now()-new Date(r.active||r.joined))/864e5))+' days</span>':'')+'</span><small>'+countBooks(r.books)+'<br>'+(r.active?'Active '+dayOf(r.active):'Never signed in')+'</small>'+(r.inactive?'<div class="actions"><button type="button" class="btn danger" data-delacct="'+esc(r.id)+'" aria-label="Delete the account '+esc(r.email||'with no email')+'">Delete account</button></div>':'')+'</div>').join('')+
+    (shown.length>adMax?'<div class="actions"><button type="button" class="btn quiet" data-admore="1">Show more</button></div>':'');
 }
 async function markFeedback(id,done){
   let error;try{({error}=await sb.from('feedback').update({done}).eq('id',id))}catch(e){error=e}
@@ -2549,11 +2556,37 @@ async function markFeedback(id,done){
   toast(done?'Marked as done':'Moved back to New',()=>markFeedback(id,!done));
   await checkAdmin();if(location.hash==='#admin')loadAdmin();
 }
+/* Deleting an inactive account. The database checks again that it is inactive, so an old page cannot delete one that is back in use. */
+let delId='',delBusy=false;
+function askDelete(id){
+  const r=adStats?.readers.find(x=>x.id===id);if(!r||delBusy)return;delId=id;
+  $('delwho').textContent=r.email||'No email';
+  $('deltxt').textContent=(r.books?'This erases the account and its '+countBooks(r.books)+', with every rating, thought and saved cover.':'This erases the account. It has no books.')+' It cannot be undone, and the person is not told.';
+  $('delmsg').textContent='';$('delkeep').textContent='Keep account';$('delgo').textContent='Delete account';$('delgo').hidden=false;$('delacct').showModal();
+}
+async function deleteAccount(){
+  if(delBusy||!delId)return;const me=uid;
+  delBusy=true;$('delgo').disabled=$('delkeep').disabled=true;$('delmsg').textContent='Deleting…';
+  let data=null,why='';
+  try{const res=await sb.functions.invoke('delete-account',{body:{id:delId}});data=res.data;if(res.error)why=(await res.error.context?.json?.().catch(()=>null))?.error||'failed'}catch(e){why='failed'}
+  delBusy=false;$('delgo').disabled=$('delkeep').disabled=false;
+  if(uid!==me)return;
+  if(!why&&data?.covers){$('delacct').close();toast('Account deleted');loadAdmin();return}
+  $('delkeep').textContent='Close';$('delgo').textContent='Try again';
+  if(why==='in-use'){$('delgo').hidden=true;$('delmsg').textContent='Not deleted. Someone has used this account in the last 30 days.'}
+  else $('delmsg').textContent=why?'That did not go through, so the account may still be there. Check your connection and try again.':'The account is deleted, but its saved covers could not be removed. Try again to remove them.';
+  loadAdmin();
+}
+$('delgo').onclick=deleteAccount;
+$('delkeep').onclick=()=>$('delacct').close();
+$('delacct').addEventListener('cancel',e=>{if(delBusy)e.preventDefault()});
 $('admin').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.adretry)openAdmin();
   else if(d.fbtab){fbMax=50;loadAdmin(d.fbtab==='1')}
   else if(d.fbmore){fbMax+=50;loadAdmin()}
+  else if(d.idle){adIdle=d.idle==='1';adMax=50;renderAdmin()}
+  else if(d.delacct)askDelete(d.delacct)
   else if(d.admore){adMax+=50;renderAdmin()}
   else if(d.fbdone){b.disabled=true;markFeedback(Number(d.fbdone),!fbDone).finally(()=>{b.disabled=false})}
 });
@@ -2602,11 +2635,19 @@ async function allRows(){
     rows.push(...data);last=data[data.length-1].id;
   }
 }
+/* Notes that this reader used the app, at most once an hour, so that someone who only looks at their books never counts as inactive. */
+let seenAt=0,seenBy='';
+async function markSeen(){
+  if(seenBy===uid&&Date.now()-seenAt<36e5)return;
+  const me=seenBy=uid;seenAt=Date.now();
+  let error;try{({error}=await sb.rpc('mark_seen'))}catch(e){error=e}
+  if(error&&seenBy===me)seenAt=0;
+}
 let pulling=null;
 function pull(){return pulling??=pullNow().finally(()=>{pulling=null})}
 async function pullNow(){
   if(!sb||!signedIn)return;
-  const me=uid,before={...books};
+  const me=uid,before={...books};markSeen();
   const [b,p]=await Promise.all([allRows(),sb.from('profiles').select('tags,warnings,genres').eq('user_id',uid).maybeSingle()]);
   if(uid!==me)return;
   if(b.error){syncFailed();return}

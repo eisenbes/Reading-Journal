@@ -87,6 +87,58 @@ revoke execute on function public.feedback_limit() from public, anon, authentica
 create or replace trigger feedback_limit before insert on public.feedback
   for each row execute function public.feedback_limit();
 
+-- v29: when each reader last used the app, and deleting accounts nobody has used for 30 days.
+-- Signing out erases the session, which is the only other record of someone just looking at their books,
+-- so the app notes the visit here too.
+alter table public.profiles add column if not exists last_seen timestamptz;
+create or replace function public.mark_seen() returns void
+language sql set search_path = '' as $$
+  insert into public.profiles (user_id, last_seen) values ((select auth.uid()), now())
+  on conflict (user_id) do update set last_seen = excluded.last_seen;
+$$;
+revoke execute on function public.mark_seen() from public, anon;
+grant execute on function public.mark_seen() to authenticated;
+
+-- The one place that decides whether an account is inactive. Opening the app, signing in, saving a book and
+-- sending feedback all count as use. An account that was never used counts from the day it was made.
+-- An admin's account is never inactive, so it can never be deleted from the app.
+create or replace function public.account_activity() returns table (user_id uuid, last_active timestamptz, inactive boolean)
+language sql stable security definer set search_path = '' as $$
+  select u.id, a.at,
+    coalesce(a.at, u.created_at) < now() - interval '30 days'
+      and not exists (select 1 from public.admins d where d.user_id = u.id)
+  from auth.users u cross join lateral (select greatest(
+    u.last_sign_in_at,
+    (select p.last_seen from public.profiles p where p.user_id = u.id),
+    (select max(greatest(s.created_at, s.refreshed_at at time zone 'utc')) from auth.sessions s where s.user_id = u.id),
+    (select max(b.updated_at) from public.books b where b.user_id = u.id),
+    (select max(f.created_at) from public.feedback f where f.user_id = u.id)
+  ) as at) a;
+$$;
+revoke execute on function public.account_activity() from public, anon, authenticated;
+
+-- Deletes one inactive account with its books and lists. Feedback stays, without a name. Refuses anyone who is not
+-- an admin, and any account used in the last 30 days, whatever the page showed. False means it was already gone.
+-- Saved covers are files, which SQL cannot delete: the delete-account function calls this and then removes them.
+create or replace function public.delete_inactive_account(target uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.admins a where a.user_id = (select auth.uid())) then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  perform 1 from auth.users u where u.id = target for update; -- a sign-in at this moment waits, or is seen below
+  if not found then
+    return false;
+  end if;
+  if not exists (select 1 from public.account_activity() a where a.user_id = target and a.inactive) then
+    raise exception 'account is in use' using errcode = 'P0001';
+  end if;
+  delete from auth.users u where u.id = target;
+  return true;
+end $$;
+revoke execute on function public.delete_inactive_account(uuid) from public, anon;
+grant execute on function public.delete_inactive_account(uuid) to authenticated;
+
 -- Totals and the list of accounts for the admin page. Refuses anyone who is not an admin.
 -- It returns counts only: never a title, rating or thought from someone's books.
 create or replace function public.admin_stats() returns jsonb
@@ -100,18 +152,14 @@ begin
       select user_id, count(*) as books,
         count(*) filter (where coalesce(data->>'status', 'read') = 'read') as finished,
         count(*) filter (where data->>'format' = 'audio' or (data->>'format' is null and data->'tags' ? 'Audiobook')) as audio,
-        count(*) filter (where id like 'gr-%') as goodreads,
-        max(updated_at) as last_change
+        count(*) filter (where id like 'gr-%') as goodreads
       from public.books group by user_id
-    ), s as (
-      select user_id, max(coalesce(refreshed_at at time zone 'utc', created_at)) as last_seen
-      from auth.sessions group by user_id
     ), r as (
       select u.id, u.email, u.created_at as joined, u.email_confirmed_at is not null as confirmed,
-        greatest(u.last_sign_in_at, s.last_seen, b.last_change) as last_active,
+        a.last_active, a.inactive,
         coalesce(b.books, 0) as books, coalesce(b.finished, 0) as finished,
         coalesce(b.audio, 0) as audio, coalesce(b.goodreads, 0) as goodreads
-      from auth.users u left join b on b.user_id = u.id left join s on s.user_id = u.id
+      from auth.users u join public.account_activity() a on a.user_id = u.id left join b on b.user_id = u.id
     )
     select jsonb_build_object(
       'accounts', count(*),
@@ -127,7 +175,7 @@ begin
       'dbBytes', pg_catalog.pg_database_size(pg_catalog.current_database()),
       'coverBytes', (select coalesce(sum((o.metadata->>'size')::bigint), 0) from storage.objects o where o.bucket_id = 'covers'),
       'readers', coalesce(jsonb_agg(jsonb_build_object('id', id, 'email', email, 'joined', joined, 'confirmed', confirmed,
-        'active', last_active, 'books', books) order by last_active desc nulls last), '[]')
+        'active', last_active, 'inactive', inactive, 'books', books) order by last_active desc nulls last), '[]')
     ) from r
   );
 end $$;

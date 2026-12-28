@@ -8,6 +8,7 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 - Book search and automatic covers come from [Open Library](https://openlibrary.org) (free, no key).
 - Sign-in and storage use [Supabase](https://supabase.com). The tables and privacy rules are in `supabase/schema.sql`: each person can only read and change their own books, keyword lists and saved covers. Feedback can only be read by an admin, and who is an admin is set by hand in the database (see the note in that file).
 - `supabase/functions/fetch-cover` is a small helper that runs on Supabase. It fetches a cover from a link, because a web page may not copy pictures from other sites itself. Only signed-in readers can use it. Its tests run with `deno test supabase/functions/fetch-cover/`.
+- `supabase/functions/delete-account` is a second helper. It deletes one account that nobody has used for 30 days, with its books and saved covers. It works only for an admin, and the database checks both rules itself. Its tests run with `deno test supabase/functions/delete-account/`.
 - If `SUPABASE_URL` / `SUPABASE_KEY` in `index.html` are empty, the app still works, saving books on the phone only.
 
 ## Versions
@@ -46,4 +47,5 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v26 | "Search for book cover" opens Google Images in a new tab, already searching for that book; the box for the link is waiting on return |
 | v27 | Two readers can both save the same Goodreads book; signing out saves waiting books first and asks before losing any; the top of the page says how many books are not saved yet |
 | v28 | Adding a book that is already on the bookshelf asks whether it was read again, is a different edition, or was a mistake. Each read has its own dates, rating and thoughts on the book's page, and a finished reread puts another copy, marked "2nd read", on that year's shelf. The finish date starts blank, and saving a finished book without one asks for it |
+| v29 | The Admin page marks accounts nobody has used for 30 days, lists them on their own, and lets an admin delete one after a warning. Nothing is deleted automatically |
 | v32 | On phones, "Paste cover" takes a picture copied from Google (or a link), because phones do not offer the picture's address. "Show me how" plays its own animation on Android, on iPhone and iPad, and on computers. Links to Google's results are followed to the picture when they name it, and explained when they do not |
