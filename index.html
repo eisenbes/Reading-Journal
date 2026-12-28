@@ -734,9 +734,9 @@ let books={};
 /* A "forgot password" email link comes back to this page with its result after the # */
 let recovery=/[#&]type=recovery(&|$)/.test(location.hash);
 const linkFailed=/[#&]error(_code|_description)?=/.test(location.hash);
-/* Fill these in to turn on sign-in and syncing (Supabase project URL and its public "anon" key). Left empty, books stay on this phone. */
+/* Fill these in to turn on sign-in and syncing (Supabase project URL and its public "publishable" key). Left empty, books stay on this phone. */
 const SUPABASE_URL='https://rwlknbiisjfjvoksewnk.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3bGtuYmlpc2pmanZva3Nld25rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjIzMDQsImV4cCI6MjExMjkzODMwNH0.YJLGWb0h2NmVouLMR8MbPPiY-YwVBArjJw_X8ivLdco';
+const SUPABASE_KEY='sb_publishable_KLP23OuV-heaCjHqE3jgYA_oiCgg49k';
 let coverUrl='', sb=null, uid=null, signedIn=false;
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
 const imgOf=b=>safeUrl(b.coverUrl);          // id -> book
@@ -868,6 +868,7 @@ $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().
 /* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
 const CHANGES=[
   {v:34,date:'2026-12-27',title:'Walk around your library',items:['The Years tab is now the Library, with a bookcase for every year','Swipe or tap to bring a year to the front, then tap it to open that year','Your goals, wrap-up and year comparison are still there, below the bookcases']},
+  {v:33,date:'2026-12-27',title:'Security update',items:[]},
   {v:32,date:'2026-12-27',title:'Covers are easier on a phone',items:['Copy a cover from Google and tap “Paste cover”','“Show me how” now shows the steps for your device: Android, iPhone or iPad, or computer','Links shared from Google Images now bring in the picture too']},
   {v:31,date:'2026-12-27',title:'Spines like real books',items:['Spines take their colors, lettering and a piece of art from each book’s cover','A small band at the bottom still shows the genre','Prefer the old look? Tap “Colors by genre” above the bookcase']},
   {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
@@ -903,7 +904,7 @@ const ROADMAP=[
 ];
 let fromWelcome=false;
 const newsDate=d=>fmtDate(d);
-const newsHTML=l=>l.map(c=>'<div class="news"><h3>'+esc(c.title)+'</h3><ul>'+c.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><small>'+newsDate(c.date)+' · Version '+c.v+'</small></div>').join('');
+const newsHTML=l=>l.map(c=>'<div class="news"><h3>'+esc(c.title)+'</h3>'+(c.items.length?'<ul>'+c.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'<small>'+newsDate(c.date)+' · Version '+c.v+'</small></div>').join('');
 function renderFeatures(){
   $('featback').href=fromWelcome?'#welcome':'#account';$('featback').textContent=fromWelcome?'← Welcome':'← Account';
   $('features').innerHTML=FEATURES.map(([h,to,go,l],i)=>'<details class="feat"'+(i?'':' open')+'><summary>'+esc(h)+'<small>'+l.length+'</small></summary><ul>'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul><a class="linkbox" href="#'+to+'">'+esc(go)+' ›</a></details>').join('');
