@@ -284,7 +284,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .fbmsg .actions{margin-top:12px}.fbmsg .btn{color:inherit}
 #admin dd small{display:block}
 .reader b,.reader small{display:block;overflow-wrap:anywhere;line-height:1.35}
-.reader>small{text-align:end}
+.reader>small{text-align:end}.reader .at{white-space:nowrap}@media(max-width:520px){.reader .at{display:block}}
 .reader.idle{flex-wrap:wrap}.reader.idle>span{flex:1 1 0;min-width:0}.reader.idle .actions{flex:1 0 100%;margin:0}
 #admin h3{font-size:26px;margin:36px 0 10px}#admin h3:first-child{margin-top:18px}
 /* rereads */
@@ -2485,6 +2485,7 @@ $('grfile').addEventListener('change',async e=>{
 const FBKIND={idea:'Idea',problem:'Problem',other:'Something else'};
 const DBMAX=500,COVERMAX=1024; // MB on Supabase's free plan
 const dayOf=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const timeOf=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const ADMINKEY='rj-admin-v1'; // the account that was an admin last time, so its tab is there at once instead of popping in
 let isAdmin=null,fbNew=0,fbDone=false,fbMax=50,fbRows=[],fbTotal=0,adStats=null,adMax=50,adIdle=false,adErr=false,adRun=0; // isAdmin: null until the database has answered
 $('fbform').addEventListener('submit',async e=>{
@@ -2548,7 +2549,7 @@ function renderAdmin(){
     '<h3>Accounts</h3><p class="note">You can see how many books someone has, but not which ones, or their ratings and thoughts.</p>'+
     '<div class="chips yearbar" role="group" aria-label="Which accounts to show">'+seg(false,'All '+n(s.readers.length))+seg(true,'Inactive '+n(idle.length))+'</div>'+
     (adIdle?'<p class="note">'+(idle.length?'Nobody has used these accounts for 30 days or more. Nothing is deleted unless you delete it.':'No inactive accounts. One shows up here when nobody has used it for 30 days.')+'</p>':'')+
-    shown.slice(0,adMax).map(r=>'<div class="serrow reader'+(r.inactive?' idle':'')+'"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small>'+(r.inactive?'<span class="own">Inactive for '+n(Math.floor((Date.now()-new Date(r.active||r.joined))/864e5))+' days</span>':'')+'</span><small>'+countBooks(r.books)+'<br>'+(r.active?'Active '+dayOf(r.active):'Never signed in')+'</small>'+(r.inactive?'<div class="actions"><button type="button" class="btn danger" data-delacct="'+esc(r.id)+'" aria-label="Delete the account '+esc(r.email||'with no email')+'">Delete account</button></div>':'')+'</div>').join('')+
+    shown.slice(0,adMax).map(r=>'<div class="serrow reader'+(r.inactive?' idle':'')+'"><span><b>'+esc(r.email||'No email')+'</b><small>Joined '+dayOf(r.joined)+(r.confirmed?'':', email not confirmed')+'</small>'+(r.inactive?'<span class="own">Inactive for '+n(Math.floor((Date.now()-new Date(r.active||r.joined))/864e5))+' days</span>':'')+'</span><small>'+countBooks(r.books)+'<br>'+(r.active?'<span class="at">Active '+dayOf(r.active)+',</span> <span class="at">'+timeOf(r.active)+'</span>':'Never signed in')+'</small>'+(r.inactive?'<div class="actions"><button type="button" class="btn danger" data-delacct="'+esc(r.id)+'" aria-label="Delete the account '+esc(r.email||'with no email')+'">Delete account</button></div>':'')+'</div>').join('')+
     (shown.length>adMax?'<div class="actions"><button type="button" class="btn quiet" data-admore="1">Show more</button></div>':'');
 }
 async function markFeedback(id,done){
