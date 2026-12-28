@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800&family=League+Gothic&family=Bebas+Neue&family=Baloo+2:wght@700&family=EB+Garamond:wght@600&family=Cinzel:wght@700&family=Oswald:wght@600&family=Cormorant+Garamond:wght@600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121326);--ink:light-dark(#1b1c2e,#eceaf6);--soft:light-dark(#5d5f78,#a9abc6);--band:#23264f;--bandink:#f4f2ff;--acc:#ff5a3c;--line:light-dark(#e3e3ee,#2b2d4a);--card:light-dark(#f5f5fa,#1b1d36);--wood:light-dark(#c9b79a,#4a3f33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +43,7 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .seg button{border:0;background:none;min-height:44px;padding:8px 16px;font-weight:600}
 .seg button.on{background:var(--band);color:#fff}
 
-.noshelf header .sub,.noshelf .yearnav,.noshelf .shelfrow,.noshelf .casewrap{display:none}
+.noshelf header .sub,.noshelf #looks,.noshelf .yearnav,.noshelf .shelfrow,.noshelf .casewrap{display:none}
 .noshelf header .top{padding-bottom:14px}
 .noshelf header h1{font-size:26px}
 .ledge{height:12px;background:var(--wood);margin:0 -16px}
@@ -68,6 +68,9 @@ header .sub{color:#c9c8ec;font-size:15px;margin:6px 0 0}
 .case .stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin:0 3px}
 .case .flat{flex:none;display:flex;align-items:center;height:15px;border-radius:2px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
 .case .flat span{overflow:hidden;text-overflow:ellipsis}
+.case .real{box-shadow:none}.case .bk.real{transform:none}.case .real span{visibility:hidden}
+#looks{margin:14px auto 0;border-color:rgba(255,255,255,.35)}
+#looks button{color:#fff}#looks button.on{background:#fff;color:#23264f}
 .case .gap{background:none!important;border:1.5px dashed rgba(255,255,255,.6);box-shadow:none;color:rgba(255,255,255,.85)}
 .case .flat.gap{justify-content:center}
 .case.mini .gap{border:4px dashed #a39a90}
@@ -150,7 +153,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .how{display:inline-flex;align-items:center;gap:8px}.how::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--acc)}
 #linkhow{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
 #linkhow::backdrop{background:rgba(10,10,25,.6)}#linkhow h2{font-size:26px;margin:0 0 12px}
-#linkhow img{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--card)}#linkhow ol{margin:14px 0;padding-left:24px}#linkhow li{margin:4px 0}
+#linkhow img{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--card)}#linkhow img.tall{width:auto;aspect-ratio:3/5;height:min(440px,52dvh);margin:0 auto}#linkhow ol{margin:14px 0;padding-left:24px}#linkhow li{margin:4px 0}
 .bigcover{width:140px;max-width:40%;border-radius:6px;float:right;margin:0 0 10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .book b{display:block;font-size:17px;line-height:1.25}
 .book small{color:var(--soft);font-size:14px}
@@ -183,7 +186,7 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .formbar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;border-top:1px solid var(--line);z-index:4}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--band);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 4px 12px;font-weight:600;font-size:14px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav a{color:#c9c8ec;text-decoration:none;text-align:center;padding:10px 2px 12px;font-weight:600;font-size:14px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 nav a .ic{position:relative;display:flex}nav a .ic b{position:absolute;left:14px;top:-6px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;background:#c8331a;color:#fff;font-size:12px;font-weight:800;line-height:18px}
 nav a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
@@ -302,6 +305,35 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .pick b,.pick small{display:block;line-height:1.35}.pick small{color:var(--soft);font-size:14px}
 .pick.first{border-color:var(--acc);border-width:2px}
 .lands{background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+/* account, what the app can do, what's new, road map */
+#account h3,#v-account>h3,#acct>h3{font-size:26px;margin:34px 0 10px}
+#v-account details{margin:0;padding:0}#v-account summary,.feat summary{list-style:none}#v-account summary::-webkit-details-marker{display:none}#v-account summary{justify-content:space-between;min-height:56px;font-size:18px}#v-account summary::after{content:"▾";color:var(--soft);font-size:14px}#v-account details[open] summary::after{content:"▴"}
+#v-account #grbox[open]{padding-bottom:18px}#v-account .restore{margin-top:18px;border-bottom:1px solid var(--line)}
+#v-account{padding-bottom:72px} /* so a message at the bottom never covers Sign out */
+.acctname h2{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}
+.acctname .linkbtn{margin-left:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 14px;margin:0;padding:0}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.stats dd{margin:0;font-family:"DM Serif Display",Georgia,serif;font-size:40px;line-height:1.05}
+.stats dt{color:var(--soft);font-size:14px;line-height:1.35}
+.feat{margin:0;padding:0}.feat summary{justify-content:space-between;gap:12px;min-height:56px;list-style:none;font-size:18px}
+.feat summary::-webkit-details-marker{display:none}
+.feat summary small{color:var(--soft);font-weight:400;font-size:14px;white-space:nowrap}
+.feat summary small::after{content:"▾";margin-left:8px}.feat[open] summary small::after{content:"▴"}
+.feat ul,.news ul,.plan{list-style:none;margin:0;padding:0}
+.feat li,.plan li{padding:0 0 14px;line-height:1.4}.feat li b,.feat li span,.plan li b,.plan li span{display:block}
+.feat li span,.plan li span{color:var(--soft);font-size:15px}
+.feat .linkbox{color:inherit;font-weight:600;min-height:44px;margin-bottom:8px}
+.news{border-top:1px solid var(--line);padding:14px 0 4px}.news:first-child{border-top:0}
+.news small{color:var(--soft);font-size:14px}.news h3{font-size:22px;margin:0 0 6px}
+.news li{padding:0 0 8px 18px;position:relative;line-height:1.45}.news li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+#v-roadmap h3{font-size:26px;margin:30px 0 12px}
+#whatsnew{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
+#whatsnew[open]{display:flex;flex-direction:column}
+#whatsnew::backdrop{background:rgba(10,10,25,.6)}
+#whatsnew .nhead{background:var(--band);color:var(--bandink);padding:20px 18px 18px}#whatsnew .ledge{margin:0;flex:none}#whatsnew .nhead h2{font-size:32px}
+#newslist{overflow:auto;padding:4px 18px;flex:1}
+#whatsnew .nfoot{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--line)}
 /* year wrap-up */
 .wraplink{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
 .onwrap .ledge,.onwelcome .ledge{display:none}
@@ -360,6 +392,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <p class="sub" id="sub">Your shelf for this year</p>
   <div class="yearnav"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="ylabel"></b><button type="button" id="ynext" aria-label="Next year">›</button><a class="wraplink" id="ywrap" href="#years" hidden></a></div>
   <div class="shelfrow"><div class="listen" id="listen" aria-label="Audiobooks you listened to this year"></div></div>
+  <div class="seg" id="looks" role="group" aria-label="How the spines look" hidden><button type="button" data-look="real">Like real books</button><button type="button" data-look="genre">Colors by genre</button></div>
   <div class="casewrap"><div id="bookcase"></div></div>
 </div><div class="ledge"></div></header>
 
@@ -375,8 +408,11 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div class="wledge"></div>
       <div class="welnext" id="welin">
         <h3>Do you use Goodreads?</h3>
-        <p>Start with the books you’ve already logged there, along with their ratings and reviews. This is optional, and you can do it later from the Years page.</p>
+        <p>Start with the books you’ve already logged there, along with their ratings and reviews. This is optional, and you can do it later from your Account page.</p>
         <div class="actions"><a class="btn main linkbox" href="#welcome-import">Import from Goodreads</a><a class="btn quiet linkbox" style="color:inherit" href="#shelf">Start without it</a></div>
+        <h3 style="margin-top:28px">See what the app can do</h3>
+        <p>Covers, series, audiobooks, yearly goals and more, all in one list.</p>
+        <div class="actions"><a class="btn quiet linkbox" style="color:inherit" href="#features">See all features</a></div>
       </div>
       <div class="welnext" id="welout">
         <p style="margin:0">Make a free account to keep your books safe and see them on any device. If you use Goodreads, you can bring your books with you.</p>
@@ -442,7 +478,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div id="coverwrap">
         <label>Cover</label>
         <div id="coverpick" class="finder" hidden></div>
-        <div class="coverbox"><img id="coverimg" alt="" hidden><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button><button type="button" class="btn quiet" id="coversearch">Search for book cover</button></div>
+        <div class="coverbox"><img id="coverimg" alt="" hidden><button type="button" class="btn quiet" id="coverdel" hidden>Remove</button><button type="button" class="btn quiet" id="coverfind">Find covers</button><button type="button" class="btn quiet" id="coversearch">Search for book cover</button><button type="button" class="btn quiet" id="coverpaste" hidden>Paste cover</button></div>
         <div class="tagadd"><input type="text" inputmode="url" id="f-clink" placeholder="Or paste a link to a cover" aria-label="Link to a cover" autocomplete="off" enterkeyhint="go"><button type="button" class="btn quiet" id="clinkbtn">Get cover</button></div>
         <p class="note" id="covernote" role="status"></p>
         <button type="button" class="btn quiet how" data-how>Show me how</button>
@@ -489,7 +525,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-covers"><a href="#tidy" class="back">← Tidy up</a><h2 style="font-size:32px">ISBNs and covers</h2>
     <div class="finder"><p style="margin:0" id="isbntxt" role="status"></p><div class="actions" style="margin-top:10px" id="isbnact"><button type="button" class="btn main" id="isbnbtn"></button></div></div>
-    <div id="linkhelp"><p>You can also search Google for a cover and paste its link.</p><button type="button" class="btn quiet how" data-how>Show me how</button></div>
+    <div id="linkhelp"><p>You can also search Google for a cover and paste it here.</p><button type="button" class="btn quiet how" data-how>Show me how</button></div>
     <div id="coverlist"></div>
   </section>
 
@@ -528,6 +564,18 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 
   <section id="v-years"><a class="job" id="wrapjob" style="margin:0 0 14px" href="#years" hidden><span><b id="wrapjobt"></b><small>Your bookcase, favorites and standouts, with a picture to share</small></span><span aria-hidden="true">›</span></a><div id="goals"></div><div id="years" class="cmp"></div>
     <a class="job" id="tidyjob" style="margin-top:24px" href="#tidy" hidden><span><b>Tidy up</b><small>Fill in missing dates, covers and genres, and sort your series</small></span><span aria-hidden="true">›</span></a>
+  </section>
+
+  <section id="v-account">
+    <div id="acctname" class="acctname"></div>
+    <p class="note" id="acctwho"></p>
+    <div id="account"></div>
+    <h3>About Bookshelf</h3>
+    <a class="job" href="#features"><span><b>What you can do</b><small>Everything in the app, and where to find it</small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#changes"><span><b>What’s new</b><small id="lastnew"></small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#roadmap"><span><b>Road map</b><small>What we’d like to build next</small></span><span aria-hidden="true">›</span></a>
+    <a class="job" href="#feedback"><span><b>Send feedback</b><small>Share an idea, or tell us what isn’t working</small></span><span aria-hidden="true">›</span></a>
+    <h3>Your books</h3>
     <details id="grbox"><summary>Import from Goodreads</summary>
       <div id="grtool">
         <ol>
@@ -542,11 +590,8 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <div id="grprev" aria-live="polite"></div>
       </div>
     </details>
-    <details id="acct"><summary>Account and backup</summary>
-      <p class="note" id="acctwho"></p>
-      <div class="actions"><button class="btn main" type="button" id="savebk">Download backup file</button><button class="btn quiet" type="button" id="copybk">Copy backup as text</button><button class="btn quiet" type="button" id="signout">Sign out</button></div>
-      <div id="outwarn" class="finder" role="alert" hidden><p style="margin:0" id="outtxt"></p><div class="actions" style="margin-top:12px"><button class="btn main" type="button" id="outstay">Stay signed in</button><button class="btn danger" type="button" id="outgo">Sign out and lose them</button></div></div>
-      <p class="note" id="outmsg" role="status"></p>
+    <div id="acct"><details class="restore" style="margin:0"><summary>Backup</summary>
+      <div class="actions"><button class="btn main" type="button" id="savebk">Download backup file</button><button class="btn quiet" type="button" id="copybk">Copy backup as text</button></div>
       <p class="note" id="bklast"></p>
       <p class="note" id="bkmsg" aria-live="polite"></p>
       <h3 style="font-size:20px;margin-top:22px">Bring in books from a backup</h3>
@@ -555,9 +600,17 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <label for="imp">Or paste a copied backup</label>
       <textarea id="imp" placeholder="Paste a backup here" style="min-height:90px"></textarea>
       <div class="actions"><button class="btn quiet" type="button" id="impbtn">Add these books</button></div>
-      <p class="note" id="impmsg" aria-live="polite"></p>
-    </details>
+      <p class="note" id="impmsg" aria-live="polite" style="margin-bottom:16px"></p>
+      </details>
+      <div class="actions"><button class="btn quiet" type="button" id="signout">Sign out</button></div>
+      <div id="outwarn" class="finder" role="alert" hidden><p style="margin:0" id="outtxt"></p><div class="actions" style="margin-top:12px"><button class="btn main" type="button" id="outstay">Stay signed in</button><button class="btn danger" type="button" id="outgo">Sign out and lose them</button></div></div>
+      <p class="note" id="outmsg" role="status"></p>
+    </div>
   </section>
+
+  <section id="v-features"><a href="#account" class="back" id="featback">← Account</a><h2 style="font-size:32px">What you can do</h2><p style="margin:8px 0 14px">Tap a heading to see everything under it.</p><div id="features"></div></section>
+  <section id="v-changes"><a href="#account" class="back">← Account</a><h2 style="font-size:32px;margin-bottom:12px">What’s new</h2><div id="changes"></div></section>
+  <section id="v-roadmap"><a href="#account" class="back">← Account</a><h2 style="font-size:32px">Road map</h2><p style="margin:8px 0 0">What we’d like to build. The order can change, and your ideas help decide it. <a href="#feedback" style="color:inherit">Send an idea</a></p><div id="roadmap"></div></section>
 
   <section id="v-wrap">
     <div id="wrapup"></div>
@@ -597,19 +650,24 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <a href="#shelf" data-v="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2 15.5-3.5 1z"/></svg>Shelf</a>
   <a href="#add" data-v="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add book</a>
   <a href="#years" data-v="years"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Years</a>
+  <a href="#account" data-v="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Account</a>
   <a href="#admin" data-v="admin" id="admintab" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><b id="adminnew" hidden></b></span>Admin</a>
 </nav>
 
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
+<dialog id="whatsnew" aria-labelledby="newstitle"><div class="nhead"><h2 id="newstitle">What’s new</h2></div><div class="ledge"></div><div id="newslist" tabindex="0"></div><div class="nfoot"><button type="button" class="btn main" id="newsok">Got it</button><button type="button" class="btn quiet" id="newsall">See all changes</button></div></dialog>
 <dialog id="have" aria-labelledby="havetitle"></dialog>
 <dialog id="delacct" aria-labelledby="deltitle"><h2 id="deltitle">Delete this account?</h2>
   <p><b id="delwho"></b></p><p id="deltxt"></p><p id="delmsg" role="status"></p>
   <div class="actions"><button type="button" class="btn" id="delkeep">Keep account</button><button type="button" class="btn danger" id="delgo">Delete account</button></div></dialog>
-<dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover link</h2>
-  <img id="howgif" alt="Animation of the four steps written below">
-  <ol><li>Tap <b>Search for book cover</b>. Google opens in a new tab with the search done.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol>
-  <p class="note">On a phone, press and hold the big picture, choose <b>Open image in new tab</b>, then copy the address at the top of that tab.</p>
+<dialog id="linkhow" aria-labelledby="howtitle"><h2 id="howtitle">Copy a cover from Google</h2>
+  <img id="howgif" alt="Animation of the steps written below">
+  <div data-for="computer"><ol><li>Click <b>Search for book cover</b>. Google opens in a new tab with the search done.</li><li>Click a cover you like.</li><li>Right-click the big picture and choose <b>Copy image address</b>. Some browsers call it Copy image link.</li><li>Come back here and paste it into the box.</li></ol></div>
+  <div data-for="android"><ol><li>Tap <b>Search for book cover</b>. Google opens with the search done.</li><li>Tap a cover you like.</li><li>Press and hold the big picture, then tap <b>Copy image</b>.</li><li>Come back here and tap <b>Paste cover</b>. If your phone asks, allow it.</li></ol>
+  <p class="note">No Copy image in the menu? Choose <b>Open image in new tab</b>, copy the address at the top of that tab, and paste it into the box.</p></div>
+  <div data-for="apple"><ol><li>Tap <b>Search for book cover</b>. Google opens with the search done.</li><li>Tap a cover you like.</li><li>Press and hold the big picture, then tap <b>Copy</b> (not Copy Link).</li><li>Come back here and tap <b>Paste cover</b>. If a small Paste button appears, tap that too.</li></ol>
+  <p class="note">No Copy in the menu? Tap through to the website the picture came from and press and hold it there. You can also paste a link to the book’s Goodreads page into the box.</p></div>
   <div class="actions"><button type="button" class="btn main" id="howclose">Got it</button></div></dialog>
 <script>
 {
@@ -721,15 +779,16 @@ const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sort
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
   document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
-  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin'].includes(v);
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
+  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
   $(v==='reread'?'raterr':'rateadd').append($('w-rate'));if(v==='reread')$('w-rate').hidden=false; // one set of stars, shared by both forms
   if(v==='add'){if(editing)drawStatus();else resetForm()}
-  if(v==='years')$('grbox').append($('grtool'));
+  if(v==='account'){$('grbox').append($('grtool'));nameEdit=false;renderAccount()}
+  if(v==='features')renderFeatures();if(v==='changes')$('changes').innerHTML=newsHTML(CHANGES);if(v==='roadmap')renderRoadmap();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
@@ -749,7 +808,8 @@ function shelfReturn(){const y=shelfAt;shelfAt=null;if(y!==null)requestAnimation
 function route(){
   const h=location.hash.slice(1);
   if(h&&h!=='shelf'&&h!=='add'&&!h.startsWith('book-'))shelfAt=null;
-  if(isWelcome(h)){show('welcome');return}
+  if(h!=='features')fromWelcome=false;
+  if(isWelcome(h)){fromWelcome=true;show('welcome');return}
   if(welFor){if(welFor===uid)welMark(uid);welFor=null} // they have moved on, so it does not open by itself again
   if(h!=='add'&&!h.startsWith('book-'))backTo=TIDY[h]||wrapHash(h)?h:'';
   if(h.startsWith('book-')){const id=h.slice(5);if(books[id]){renderBook(id);show('book');return}}
@@ -793,6 +853,86 @@ $('welout').addEventListener('click',e=>{
 });
 /* imported books may all be from earlier years, so open the newest year that has any */
 $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().map(yearOf))])[0];if(y){statTab='read';shelfYear=y}});
+
+/* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
+/* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
+const CHANGES=[
+  {v:32,date:'2026-12-27',title:'Covers are easier on a phone',items:['Copy a cover from Google and tap “Paste cover”','“Show me how” now shows the steps for your device: Android, iPhone or iPad, or computer','Links shared from Google Images now bring in the picture too']},
+  {v:31,date:'2026-12-27',title:'Spines like real books',items:['Spines take their colors, lettering and a piece of art from each book’s cover','A small band at the bottom still shows the genre','Prefer the old look? Tap “Colors by genre” above the bookcase']},
+  {v:30,date:'2026-12-27',title:'Your account page',items:['An Account page with your name and your all-time book stats','A list of everything the app can do','A note like this one whenever something changes','A road map of what may come next','The Goodreads import and backups moved here from the Years page']},
+  {v:28,date:'2026-12-27',title:'Log a book you read again',items:['Add a book you already have and choose “I read it again”','Each read keeps its own dates, rating and thoughts','A finished reread puts another copy on that year’s shelf','The finish date now starts blank']},
+  {v:27,date:'2026-12-27',title:'Safer saving',items:['Fixed: some Goodreads imports did not save to the account','Signing out saves waiting books first, and asks before losing any','The top of the page says how many books are not saved yet']},
+  {v:26,date:'2026-12-27',title:'Easier book covers',items:['“Search for book cover” opens Google Images for that book','Paste a link to a picture and the app keeps its own copy','“Show me how” plays a short animation of the steps']},
+  {v:23,date:'2026-12-27',title:'Your year in covers',items:['The Shelf page shows a year’s books as a grid of covers']},
+  {v:21,date:'2026-12-27',title:'Welcome page and feedback',items:['A welcome page for new readers, with help importing from Goodreads','“Send feedback” at the bottom of most pages']},
+  {v:19,date:'2026-12-26',title:'Year wrap-up',items:['A page for every year with totals, favorites and standouts','A picture of your year to save or share']},
+  {v:18,date:'2026-12-26',title:'A new name',items:['Reading journal is now called Bookshelf','Tap the title on any page to go back to your shelf']},
+  {v:16,date:'2026-12-26',title:'Series and tidying up',items:['Every book can have a series and a number','Search for a series to see it in order, with missing books shown','A Tidy up page for missing dates, covers and genres']},
+  {v:12,date:'2026-12-26',title:'More ways to track your reading',items:['Want to read, Reading now and Did not finish','Yearly goals and quarter-star ratings','Spines are as thick as the book is long','Backup files and password reset']},
+  {v:9,date:'2026-12-25',title:'A real bookcase',items:['The bookcase grows a shelf at a time through the year','Import from Goodreads','Audiobooks, with headphones and CDs','Missing genres and covers looked up for you']},
+  {v:2,date:'2026-12-15',title:'The first version',items:['Search for a book and its cover, rate it and write your thoughts','Compare your reading year by year','Sign in to keep your books safe']}
+];
+const LATEST=CHANGES[0].v;
+/* heading, page it is on, link words, then [name, what it does] */
+const FEATURES=[
+  ['Add books','add','Add a book',[['Search','Find a book by title, author or ISBN and the form fills itself in'],['Choose a cover','Pick from different editions, or bring one in from Google'],['Read or listened','Mark a book as an audiobook'],['Edit or delete','Change any detail later, with Undo when you delete']]],
+  ['Rate and remember','add','Add a book',[['Star ratings','Up to 5 stars, in quarter-star steps'],['Thoughts','Write as much as you like about each book'],['Keywords and trigger warnings','Use the ready-made ones or add your own'],['Genres','24 genres, each with its own color, plus your own']]],
+  ['Track your reading','shelf','Open your Shelf',[['Reading now','Books in progress, with the date you started'],['Want to read','A list for later, with a store link to find a copy'],['Did not finish','Kept on your list, but not counted in the year'],['Read it again','Log a reread with its own dates, rating and thoughts'],['Yearly goal','Set a number of books and see if you’re on pace']]],
+  ['See your bookcase','shelf','Open your Shelf',[['A bookcase for each year','Every finished book stands on the shelf, and the case grows as you read'],['Flip between years','Use the arrows to see any year'],['Spines like real books','Colors and art from each cover, or switch to colors by genre'],['Spines sized by pages','Long books are thicker than short ones'],['Series piles','Series lie together, with dashed outlines for missing books'],['Audiobook corner','Audiobooks stack up as CDs under the headphones']]],
+  ['Find a book','shelf','Open your Shelf',[['Search your shelf','By title, author, genre, keyword or your own thoughts'],['Cover grid','See a year’s books by their covers'],['Books with no date','Kept in their own list, out of the year counts']]],
+  ['Follow a series','sortseries','Sort my series',[['See a series in order','With the numbers you are missing'],['Suggestions','The app looks up which series a book belongs to'],['Group books yourself','Pick several and number them together']]],
+  ['Tidy up','tidy','Open Tidy up',[['Date my books','Quick buttons for books without a read date'],['Fill in genres','Looks up missing genres for you'],['Fill in ISBNs and covers','Finds missing covers, ISBNs and page counts']]],
+  ['Compare your years','years','Open Years',[['Year by year','Books, pages, ratings, genres and keywords'],['Library of every year','A small bookcase for each year'],['Favorite of each year','Your top-rated book from every year']]],
+  ['Wrap up your year','years','Open Years',[['Your year on one page','Totals, favorites, standouts and series'],['A picture to share','One image of your year. Ratings and thoughts are left out']]],
+  ['Your account','account','Open Account',[['Private to you','Other readers can’t see your books, ratings or thoughts'],['On every device','The same books on your phone and your computer'],['Import from Goodreads','Bring in your books, ratings and reviews'],['Backup','Download a file of everything, and bring it back'],['Your stats','Totals across all your years']]]
+];
+const ROADMAP=[
+  ['Next',[['Filter and sort your shelf','By genre, rating or author'],['Use it without internet','Open the app and see your books anywhere'],['Scan a barcode','Add a book by pointing your phone at its back cover']]],
+  ['Later',[['Check your library','See whether Libby or your local library has a book'],['Independent bookstores','Find a shop that sells the book you want'],['What’s next in a series','Know when there’s a book after your latest one'],['The actual spines','Show the real printed spine of a book, where a picture of it can be found'],['A profile picture','Add a photo to your account']]]
+];
+let fromWelcome=false;
+const newsDate=d=>fmtDate(d);
+const newsHTML=l=>l.map(c=>'<div class="news"><h3>'+esc(c.title)+'</h3><ul>'+c.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><small>'+newsDate(c.date)+' · Version '+c.v+'</small></div>').join('');
+function renderFeatures(){
+  $('featback').href=fromWelcome?'#welcome':'#account';$('featback').textContent=fromWelcome?'← Welcome':'← Account';
+  $('features').innerHTML=FEATURES.map(([h,to,go,l],i)=>'<details class="feat"'+(i?'':' open')+'><summary>'+esc(h)+'<small>'+l.length+'</small></summary><ul>'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul><a class="linkbox" href="#'+to+'">'+esc(go)+' ›</a></details>').join('');
+}
+function renderRoadmap(){$('roadmap').innerHTML=ROADMAP.map(([h,l])=>'<h3>'+esc(h)+'</h3><ul class="plan">'+l.map(([n,d])=>'<li><b>'+esc(n)+'</b><span>'+esc(d)+'</span></li>').join('')+'</ul>').join('')}
+/* The pop-up. `prefs.seen` is the newest version this reader has been shown. Someone new starts at the latest, because everything is new to them.
+   Accounts from before the pop-up existed have no `seen`, and start from version 28. Call only once the account's books have loaded. */
+function newsSeen(){if(prefs.seen===LATEST)return;prefs.seen=LATEST;aboutChanged()}
+function offerNews(){
+  if(!prefs.seen&&!Object.keys(books).length){newsSeen();return}
+  if(recovery||!['','shelf'].includes(location.hash.slice(1))||document.querySelector('dialog[open]'))return; // never on top of something they are doing
+  const l=CHANGES.filter(c=>c.v>(prefs.seen||28));if(!l.length)return;
+  $('newslist').innerHTML=newsHTML(l.slice(0,3))+(l.length>3?'<p class="note" style="margin:0 0 12px">And '+plural(l.length-3,'earlier change')+'.</p>':'');
+  $('whatsnew').showModal();$('newslist').scrollTop=0;$('newsok').focus({preventScroll:true});
+}
+$('whatsnew').addEventListener('close',newsSeen);
+$('newsok').onclick=()=>{newsSeen();$('whatsnew').close()}; // at once, in case the app is closed right after
+$('newsall').onclick=()=>{$('whatsnew').close();location.hash='changes'};
+
+/* ---------- the account page ---------- */
+let nameEdit=false;
+function renderAccount(){
+  const nm=String(prefs.name||'').trim(),typed=$('acctnm')?.value,typing=document.activeElement?.id==='acctnm'; // the page can redraw while someone is typing a name
+  $('acctname').innerHTML=nameEdit||!nm?'<h2>'+(nm?esc(nm):'Your account')+'</h2><form id="nameform"><label for="acctnm">What should we call you?</label><div class="tagadd" style="margin-top:0"><input type="text" id="acctnm" maxlength="40" autocomplete="nickname" value="'+esc(nm)+'"><button class="btn main" type="submit">Save</button></div><p class="note">Only you see this name.</p></form>'
+    :'<h2>'+esc(nm)+'<button type="button" class="linkbtn" id="nameedit" style="font:600 15px Figtree,system-ui,sans-serif">Change name</button></h2>';
+  if(typed&&$('acctnm')){$('acctnm').value=typed;if(typing)$('acctnm').focus()}
+  $('lastnew').textContent='Latest: '+CHANGES[0].title+', '+newsDate(CHANGES[0].date);
+  const all=allReads(),n=all.length,un=Object.values(books),one=x=>Number(x).toLocaleString(),y=String(new Date().getFullYear());
+  if(!n){$('account').innerHTML='<h3>Your book stats</h3><p>Your totals show up here once you finish a book. <a href="#add" style="color:inherit">Add a book</a></p>';return}
+  const top=f=>{const c={};for(const b of all){const k=f(b);if(k)c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]};
+  const rated=all.filter(b=>Number(b.rating)),pages=all.reduce((s,b)=>s+(Number(b.pages)||0),0),aud=all.filter(isAudio).length,re=all.filter(b=>b.isReread).length;
+  const now=un.filter(isReading).length,want=un.filter(b=>statusOf(b)==='want').length,yr=all.filter(b=>yearOf(b)===y).length,au=top(b=>b.author),ge=top(b=>b.genre);
+  const cell=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>',row=(t,v,sub)=>'<div><dt>'+t+'</dt><dd>'+esc(v)+' <small>'+sub+'</small></dd></div>';
+  $('account').innerHTML='<h3>Your book stats</h3><dl class="stats">'+cell(n===1?'book finished':'books finished',one(n))+cell('finished in '+y,one(yr))+(pages?cell('pages read',one(pages)):'')+(rated.length?cell('average rating',(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1)+'★'):'')+
+      (aud?cell(aud===1?'audiobook':'audiobooks',one(aud)):'')+(re?cell(re===1?'reread':'rereads',one(re)):'')+(now?cell('reading now',one(now)):'')+(want?cell('want to read',one(want)):'')+'</dl>'+
+    '<dl class="wlist" style="margin-top:20px">'+(au?row('Most-read author',au[0],countBooks(au[1])):'')+(ge?row('Most-read genre',ge[0],countBooks(ge[1])):'')+'</dl>'+
+    '<a class="job" href="#years"><span><b>Compare your years</b><small>Charts, goals and a wrap-up for each year</small></span><span aria-hidden="true">›</span></a>';
+}
+$('acctname').addEventListener('click',e=>{if(e.target.id==='nameedit'){nameEdit=true;renderAccount();$('acctnm').focus()}});
+$('acctname').addEventListener('submit',e=>{e.preventDefault();prefs.name=$('acctnm').value.trim();nameEdit=false;aboutChanged();$('acctname').innerHTML='';renderAccount();toast(prefs.name?'Name saved':'Name removed')});
 
 /* ---------- the bookcase ---------- */
 let shelfYear=String(new Date().getFullYear());
@@ -937,7 +1077,136 @@ function renderShelf(){
   const W=Math.min(560,Math.max(260,$('bookcase').parentElement.clientWidth||340));
   const c=caseHTML(list,W,false).html;
   $('bookcase').innerHTML=c+(c.includes(' gap"')?'<p class="gapkey"><i></i>Not read yet in a series. Tap one to add or open it.</p>':'');
+  $('looks').hidden=!list.some(imgOf);paintSpines($('bookcase'));
 }
+/* ---------- spines that look like the real books: the colors, lettering and art come from each front cover ---------- */
+/* Everything here happens on this device. What was read from a cover is kept in a small browser store, so each cover is read once. */
+let shelfLook=lsGet('rj-look-v1','real'); // 'real' or 'genre'
+const SPINEV=1; // raise this when readCover changes, so covers are read again
+const lum=([r,g,b])=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const rgb=(c,a=1)=>'rgba('+c.map(Math.round).join(',')+','+a+')';
+const mixed=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const vivid=c=>(Math.max(...c)-Math.min(...c))/255;
+const apart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+/* reads one cover: its main color, the color its lettering stands out in, how the color runs down the left edge, and a small piece of art */
+function readCover(img){
+  const W=80,H=120,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
+  let d=x.getImageData(0,0,W,H).data;const at=(i,j)=>{const p=(j*W+i)*4;return[d[p],d[p+1],d[p+2]]};
+  // some pictures come with white margins; cut them off
+  const white=i=>{for(let j=0;j<H;j+=3)if(Math.min(...at(i,j))<238)return false;return true};
+  let l=0,r=W-1;while(l<W/3&&white(l))l++;while(r>W*2/3&&white(r))r--;
+  const crop=l||r<W-1?{x:(l+1)/W*img.width,w:(r-l-1)/W*img.width}:{x:0,w:img.width};
+  x.drawImage(img,crop.x,0,crop.w,img.height,0,0,W,H);d=x.getImageData(0,0,W,H).data;
+  const bins={};
+  for(let j=2;j<H-2;j++)for(let i=1;i<W-1;i++){const p=at(i,j),k=p.map(v=>v>>5).join(),b=bins[k]??={n:0,e:0,s:[0,0,0]};b.n++;if(i<W*.16)b.e++;for(let q=0;q<3;q++)b.s[q]+=p[q]}
+  const cols=Object.values(bins).map(b=>({n:b.n/(W*H),e:b.e/(W*H*.16),c:b.s.map(v=>v/b.n)}));
+  for(const a of cols){a.m=0;a.me=0;for(const b of cols)if(apart(a.c,b.c)<52){a.m+=b.n;a.me+=b.e}}
+  const weight=a=>a.m+a.me*1.2+vivid(a.c)*.12,base=cols.reduce((a,b)=>weight(b)>weight(a)?b:a).c;
+  let ink=null,best=0;
+  for(const a of cols){if(a.m<.012)continue;const k=contrast(a.c,base);if(k<4)continue;const s=Math.sqrt(a.m)*(.35+vivid(a.c))*Math.min(k,9);if(s>best){best=s;ink=a.c}}
+  const light=lum(base)>.3;ink??=light?[24,20,28]:[250,246,236];
+  const letters=ink,edge=[]; // 20 steps from the top of the cover to the bottom
+  for(let j=3;j<H;j+=6){let s=[0,0,0],n=0;for(let q=Math.max(0,j-7);q<=Math.min(H-1,j+7);q++)for(let i=1;i<7;i++){const p=at(i,q);s=s.map((v,z)=>v+p[z]);n++}edge.push(mixed(base,s.map(v=>v/n),.42).map(Math.round))}
+  // art: a colorful square without sharp light and dark edges or much of the lettering's color, because those are usually words
+  let art=null,bs=-1e9;const S=26;
+  for(let j=8;j<H-S-4;j+=4)for(let i=2;i<W-S-2;i+=4){let v=0,e=0,m=[0,0,0],n=0,w=0,hard=0;
+    for(let a=0;a<S;a+=2)for(let b=0;b<S;b+=2){const p=at(i+b,j+a),q=at(i+b+1,j+a),u=at(i+b,j+a+1),t=(Math.abs(p[1]-q[1])+Math.abs(p[1]-u[1]))/510;m=m.map((t,z)=>t+p[z]);n++;v+=vivid(p);e+=t;if(t>.16)hard++;if(apart(p,letters)<60)w++}
+    if(e/n>.06||hard/n>.07||w/n>.12)continue;
+    const sc=v/n*1.1+Math.min(apart(m.map(t=>t/n),base),140)/260-e/n*4-hard/n*3-w/n*2;if(sc>bs){bs=sc;art={x:i/W,y:j/H}}}
+  // lettering must stay readable where it sits
+  const worst=()=>Math.min(...edge.slice(1,15).map(p=>contrast(ink,p))),to=light?[15,12,18]:[255,252,240];
+  for(let i=0;i<12&&worst()<5.5;i++)ink=mixed(ink,to,.15);
+  let pic='';if(art){const a=document.createElement('canvas'),s=crop.w*S/W;a.width=a.height=96;a.getContext('2d').drawImage(img,crop.x+art.x*crop.w,art.y*img.height,s,Math.min(s,img.height*(1-art.y)),0,0,96,96);pic=a.toDataURL('image/jpeg',.82)}
+  return{v:SPINEV,light,ink:ink.map(Math.round),edge,pic};
+}
+/* the small store. If the browser has none, covers are simply read again next time. */
+let spineDb=null;
+const spineStore=()=>spineDb??=new Promise(ok=>{try{const q=indexedDB.open('rj-spines',1);q.onupgradeneeded=()=>q.result.createObjectStore('spines');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}});
+async function spineDo(mode,act){const db=await spineStore();if(!db)return;return new Promise(ok=>{try{const t=db.transaction('spines',mode),q=act(t.objectStore('spines'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ok()}catch(e){ok()}})}
+const forgetSpines=()=>{for(const k in spineReady)delete spineReady[k];for(const k in spineAsked)delete spineAsked[k];for(const k in spineDrawn)delete spineDrawn[k];return spineDo('readwrite',s=>s.clear())};
+/* covers from most places can be read directly; for the rest the fetch-cover helper hands the picture over */
+async function coverBlob(url){
+  let r;try{r=await fetch(url,{signal:AbortSignal.timeout?.(20000)})}catch(e){
+    if(!navigator.onLine||!sb||!signedIn)return null;
+    const {data,error}=await sb.functions.invoke('fetch-cover',{body:{url}});return error?null:data}
+  return r.ok?r.blob():null;
+}
+const spineReady={},spineAsked={},spineDrawn={}; // by cover address, by cover address, by everything that shows on the spine
+const loadPic=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+let spineBusy=0;const spineQueue=[];
+async function spineTurn(work){ // four covers at a time
+  if(spineBusy>=4)await new Promise(ok=>spineQueue.push(ok));else spineBusy++;
+  try{return await work()}finally{const next=spineQueue.shift();if(next)next();else spineBusy--}
+}
+const spineOf=url=>spineAsked[url]??=(async()=>{
+  let s=await spineDo('readonly',t=>t.get(url));
+  if(s?.v!==SPINEV)s=await spineTurn(async()=>{
+    const blob=await coverBlob(url);if(!blob)return null;
+    const img=await createImageBitmap(blob);if(img.width<10)return null;
+    const got=readCover(img);img.close();spineDo('readwrite',t=>t.put(got,url));return got});
+  if(!s){delete spineAsked[url];spineMiss[url]=Date.now();return null}
+  spineReady[url]={...s,img:s.pic?await loadPic(s.pic):null};return spineReady[url];
+})().catch(()=>{delete spineAsked[url];spineMiss[url]=Date.now();return null});
+const spineMiss={}; // covers that could not be read; left alone for ten minutes
+let spineFontsOk=false,spineFontsAsked=null;
+const spineFonts=()=>spineFontsAsked??=Promise.race([Promise.all(['700 20px "League Gothic"','400 20px "Bebas Neue"','700 20px "Baloo 2"','600 20px "EB Garamond"','700 20px "Cinzel"','600 20px "Oswald"','600 20px "Cormorant Garamond"'].map(f=>document.fonts?.load?.(f)?.catch(()=>{}))),new Promise(ok=>setTimeout(ok,5000))]).then(()=>{spineFontsOk=true});
+/* lettering by kind of book, and by author, so a series matches. The number evens out how tall each one looks. */
+const BEBAS=['400 {}px "Bebas Neue",Impact,sans-serif',1],GARAMOND=['600 {}px "EB Garamond",Georgia,serif',1];
+const FACES={'Mystery & thriller':['700 {}px "League Gothic",Impact,sans-serif',1.14],"Children's":['700 {}px "Baloo 2",system-ui,sans-serif',.92],'Historical fiction':GARAMOND,'Poetry & classics':GARAMOND,'Literary fiction':GARAMOND};
+const OTHERFACES=[['700 {}px "Cinzel",Georgia,serif',.84],['600 {}px "Oswald",Impact,sans-serif',.86],BEBAS,['600 {}px "Cormorant Garamond",Georgia,serif',1.02]];
+const faceOf=b=>{let h=0;for(const c of b.author||'')h=(h*33+c.charCodeAt(0))>>>0;return FACES[b.genre]||(/lit ?rpg/i.test(b.genre||'')?BEBAS:OTHERFACES[h%4])};
+/* draws the spine lying down, title reading left to right; a standing book is the same picture turned a quarter */
+function drawSpine(I,b,len,th,k,flat){
+  const c=document.createElement('canvas');c.width=Math.round((flat?len:th)*k);c.height=Math.round((flat?th:len)*k);
+  const x=c.getContext('2d');x.scale(k,k);if(!flat){x.translate(th,0);x.rotate(Math.PI/2)}
+  const g=x.createLinearGradient(0,0,len,0);I.edge.forEach((p,i)=>g.addColorStop(i/(I.edge.length-1),rgb(p)));x.fillStyle=g;x.fillRect(0,0,len,th);
+  const band=Math.max(3.5,len*.045),artL=I.img?Math.min(th*.95,len*.2):0,artX=len-band-artL;
+  if(I.img){ // the art stays upright on a standing book, so on a lying one it is on its side, as on a real spine
+    x.save();x.beginPath();x.rect(artX,0,artL,th);x.clip();x.translate(artX+artL/2,th/2);x.rotate(-Math.PI/2);
+    x.drawImage(I.img,0,0,96,96*artL/th,-th/2,-artL/2,th,artL);x.restore();
+    const e=I.edge[Math.round(artX/len*(I.edge.length-1))],f=x.createLinearGradient(artX,0,artX+artL*.45,0);f.addColorStop(0,rgb(e));f.addColorStop(1,rgb(e,0));x.fillStyle=f;x.fillRect(artX-.3,0,artL*.5,th)}
+  x.fillStyle=bookColor(b);x.fillRect(len-band,0,band,th);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(len-band-.6,0,.6,th); // the genre
+  const [face,adj]=faceOf(b),plainCase=/Baloo|Garamond/.test(face),name=cleanTitle(b.title)||b.title,title=plainCase?name:name.toUpperCase();
+  const last=(b.author||'').trim().split(/\s+/).pop().toUpperCase(),pad=len*.045,small='600 {}px "Oswald",Impact,sans-serif';
+  x.textBaseline='middle';x.fillStyle=rgb(I.ink);x.shadowColor=I.light?'rgba(255,255,255,.4)':'rgba(0,0,0,.55)';x.shadowBlur=1.2*k;
+  const set=(s,f=face)=>{x.font=f.replace('{}',s)};
+  let as=Math.max(5.5,Math.min(8,th*.26));set(as,small);let aw=x.measureText(last).width;if(aw>len*.24){as*=len*.24/aw;aw=len*.24}
+  const foot=artX-len*(I.img?.012:.035),room=foot-pad-aw-len*.06,words=title.split(/\s+/),widest=l=>Math.max(...l.map(t=>x.measureText(t).width));
+  const fit=(l,max)=>{set(max);const w=widest(l);return w>room?max*room/w:max};
+  let lines=[title],s=fit(lines,Math.min(th*.62,22)*adj);
+  if(words.length>1&&th>15){let two=null,m=0;for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(' '),words.slice(i).join(' ')],z=fit(l,th*.4*adj);if(z>m){m=z;two=l}}if(m>s*1.12){lines=two;s=m}}
+  if(s<4.2){s=4.2;set(s);lines=lines.map(l=>fitText(x,l,room))}
+  set(s);const lh=s*(plainCase?.9:.98),y0=th/2-(lines.length-1)*lh/2+s*(plainCase?.02:.05);
+  lines.forEach((l,i)=>x.fillText(l,pad,y0+i*lh));
+  set(as,small);x.globalAlpha=.92;x.fillText(last,foot-aw,th/2+as*.05);x.globalAlpha=1;x.shadowBlur=0;x.shadowColor='transparent';
+  // light across the rounded back, and the edge of the cover at the top
+  const r=x.createLinearGradient(0,0,0,th);[[0,'rgba(0,0,0,.5)'],[.1,'rgba(0,0,0,.12)'],[.28,'rgba(255,255,255,.11)'],[.5,'rgba(255,255,255,.01)'],[.86,'rgba(0,0,0,.2)'],[1,'rgba(0,0,0,.55)']].forEach(a=>r.addColorStop(...a));x.fillStyle=r;x.fillRect(0,0,len,th);
+  x.fillStyle='rgba(255,255,255,.28)';x.fillRect(0,0,.7,th);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(.7,0,.8,th);
+  return c;
+}
+/* puts the spines on a bookcase that is already on the page. Books without a readable cover keep the plain spine in their genre's color. */
+function paintSpines(box){
+  if(shelfLook!=='real')return;
+  const k=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const put=(a,b,I)=>{const w=parseFloat(a.style.width),h=parseFloat(a.style.height),flat=a.classList.contains('flat');
+    const key=[imgOf(b),b.title,b.author,b.genre,bookColor(b),w,h,k].join('|');
+    a.style.background='url('+(spineDrawn[key]??=drawSpine(I,b,flat?w:h,flat?h:w,k,flat).toDataURL())+') 0 0/100% 100%';a.classList.add('real')};
+  for(const a of box.querySelectorAll('.case:not(.mini) :is(.bk,.flat):not(.gap)')){
+    const b=books[a.getAttribute('href').slice(6)],url=b&&imgOf(b);if(!url)continue;
+    if(spineReady[url]&&spineFontsOk){put(a,b,spineReady[url]);continue}
+    if(Date.now()-(spineMiss[url]||0)<6e5)continue;
+    Promise.all([spineOf(url),spineFonts()]).then(([I])=>{if(I&&a.isConnected&&shelfLook==='real')put(a,b,I)});
+  }
+}
+function setLook(v){
+  shelfLook=v;lsSet('rj-look-v1',v);wrapShown=''; // the wrap-up page is drawn again next time it opens
+  drawLook();renderShelf();
+}
+function drawLook(){for(const b of $('looks').children){const on=b.dataset.look===shelfLook;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+$('looks').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(b&&b.dataset.look!==shelfLook)setLook(b.dataset.look)});
+drawLook();
 /* with a mouse, pointing at a book shows its cover; touch screens just open the book */
 const peek=document.createElement('div');peek.className='peek';peek.hidden=true;peek.setAttribute('aria-hidden','true');document.body.append(peek);
 let peekAt=null;
@@ -1132,15 +1401,18 @@ function renderCovers(){
   $('linkhelp').hidden=list.every(b=>b.coverUrl);
   $('coverlist').innerHTML=jobList(list,coverMax,b=>noIsbn(b)?(b.coverUrl?'no ISBN':'no ISBN or cover'):'no cover',linkRow);
 }
+/* phones have no "Copy image address", so there the picture itself is copied and read from the clipboard */
+const isPhone=matchMedia('(pointer:coarse)').matches,isApple=/iP(hone|ad|od)/.test(navigator.userAgent)||(isPhone&&/Mac/.test(navigator.userAgent));
 /* books without a cover can be given one right here, one link at a time */
 let linkFor=null,linkText='',linkMsg='',linkBusy=false;
 const coverSearch=(title,author)=>'https://www.google.com/search?'+new URLSearchParams({udm:'2',q:[cleanTitle(title)||title,author,'cover image'].filter(Boolean).join(' ')}); // udm=2 is Google's Images page
 const linkRow=b=>b.coverUrl?'':'<div class="linkrow"><a class="btn quiet" data-search="'+esc(b.id)+'" href="'+esc(coverSearch(b.title,b.author))+'" target="_blank" rel="noopener" aria-label="Search for a book cover for '+esc(b.title)+', opens Google">Search for book cover</a>'+(linkFor!==b.id?'<button type="button" class="btn quiet" data-link="'+esc(b.id)+'" aria-label="Paste a link to a cover for '+esc(b.title)+'"'+(linkBusy?' disabled':'')+'>Paste a link</button>':
-  '<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="Link to a cover" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
-async function useRowLink(){
-  const id=linkFor;if(linkBusy||!id||!linkText.trim())return;
+  (isPhone?'<button type="button" class="btn main" id="rowpaste"'+(linkBusy?' disabled':'')+'>Paste cover</button>':'')+'<div class="tagadd"><input type="text" inputmode="url" id="rowlink" placeholder="'+(isPhone?'Or paste a link':'Link to a cover')+'" aria-label="Link to a cover for '+esc(b.title)+'" autocomplete="off" enterkeyhint="go" value="'+esc(linkText)+'"'+(linkBusy?' disabled':'')+'><button type="button" class="btn quiet" id="rowget"'+(linkBusy?' disabled':'')+'>Get cover</button></div><p class="note" role="status">'+esc(linkMsg||LINKTIP)+'</p>')+'</div>';
+async function useRowLink(from){
+  const id=linkFor;if(linkBusy||!id||!from&&!linkText.trim())return;
+  const got=from?from():coverFromLink(linkText); // asked for first: a phone only lets the copied picture be read right after a tap
   linkBusy=true;linkMsg='Getting the cover…';renderCovers();
-  let c=null;try{c=await coverFromLink(linkText)}catch(e){linkMsg=linkWhy(e)}
+  let c=null;try{c=await got}catch(e){linkMsg=linkWhy(e)}
   linkBusy=false;
   const old=books[id];
   if(!c||!old||old.coverUrl){if(c){linkFor=null;linkText='';linkMsg=''}renderCovers();return}
@@ -1153,7 +1425,8 @@ $('coverlist').addEventListener('click',e=>{
   const s=e.target.closest('[data-search]');
   if(s&&!linkBusy&&linkFor!==s.dataset.search)setTimeout(()=>{linkFor=s.dataset.search;linkText='';linkMsg='';renderCovers()}); // the box is waiting when they come back with a link
   const l=e.target.closest('[data-link]');
-  if(l){linkFor=l.dataset.link;linkText='';linkMsg='';renderCovers();$('rowlink').focus()}
+  if(l){linkFor=l.dataset.link;linkText='';linkMsg='';renderCovers();if(!isPhone)$('rowlink').focus()}
+  else if(e.target.id==='rowpaste')useRowLink(coverFromClipboard);
   else if(e.target.id==='rowget'){if(linkText.trim())useRowLink();else $('rowlink').focus()}});
 $('coverlist').addEventListener('input',e=>{if(e.target.id==='rowlink'){const was=linkText;linkText=e.target.value;if(pastedLink(was,linkText))useRowLink()}});
 $('coverlist').addEventListener('keydown',e=>{if(e.target.id==='rowlink'&&e.key==='Enter'){e.preventDefault();useRowLink()}});
@@ -1617,7 +1890,7 @@ function wrapHTML(y){
 function renderWrap(){
   const y=wrapHash(location.hash.slice(1));if(!y||document.activeElement?.closest?.('#wgoalform'))return; // someone is typing a goal
   const h=wrapHTML(y);if(h===wrapShown)return; // nothing changed, so keep the picture and the place on the page
-  wrapShown=h;$('wrapup').innerHTML=h;
+  wrapShown=h;$('wrapup').innerHTML=h;paintSpines($('wrapup'));
   $('wrapshare').hidden=!inYear(y).length;clearWrapPic();
   const ys=wrapYears();$('wrapyears').innerHTML=ys.some(x=>x!==y)?'<p style="margin:0 0 10px"><b>See another year</b></p><div class="chips yearbar" style="overflow:visible">'+ys.map(x=>'<a class="chip linkbox'+(x===y?' on':'')+'" href="#wrap-'+x+'"'+(x===y?' aria-current="page"':'')+' style="'+(x===y?'':'color:inherit')+'">'+x+'</a>').join('')+'</div>':'';
 }
@@ -1649,6 +1922,7 @@ function drawCase(c,list,x,y,bw,bh){
   l.shelves.forEach((row,i)=>{
     const floor=l.top+i*(SH+PL)+SH;let at=12;
     const spine=(b,px,py,w,h,flat)=>{
+      const I=shelfLook==='real'&&spineReady[imgOf(b)];if(I){c.drawImage(drawSpine(I,b,flat?w:h,flat?h:w,s*2,flat),px,py,w,h);return}
       c.save();c.beginPath();c.roundRect(px,py,w,h,flat?2:[2,2,0,0]);c.clip();c.fillStyle=bookColor(b);c.fillRect(px,py,w,h);
       c.fillStyle='rgba(0,0,0,.2)';if(flat)c.fillRect(px,py+h-2,w,2);else c.fillRect(px,py,3,h);
       c.fillStyle='#fff';c.font='600 '+(flat?10:11)+'px '+PICSANS;const t=cleanTitle(b.title)||b.title;
@@ -1666,6 +1940,7 @@ function drawCase(c,list,x,y,bw,bh){
 async function wrapPicture(y){
   const list=inYear(y),paper=list.filter(b=>!isAudio(b)),n=list.length,audio=n-paper.length,fav=favesOf(list).slice(0,5),W=1080,H=1350,M=64;
   const [imgs]=await Promise.all([Promise.all(fav.map(picCover)),document.fonts?.load?.('80px "DM Serif Display"').catch(()=>{}),document.fonts?.load?.('600 30px Figtree').catch(()=>{})]);
+  if(shelfLook==='real')await Promise.race([Promise.all([spineFonts(),...paper.map(b=>imgOf(b)&&spineOf(imgOf(b)))]),new Promise(ok=>setTimeout(ok,15000))]);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#23264f';c.fillRect(0,0,W,H);c.fillStyle='#c9b79a';c.fillRect(0,H-22,W,22);
   c.textBaseline='alphabetic';c.textAlign='left';
@@ -1834,6 +2109,7 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
+  if(h==='account')renderAccount();
   if(h==='tidy')renderTidy();
   if(h==='welcome-import')renderWelcome();
   if(wrapHash(h))renderWrap();
@@ -1939,14 +2215,34 @@ async function storeCover(blob){
 }
 
 /* ---------- cover from a link: the fetch-cover helper on Supabase gets the picture, then a smaller copy is stored ---------- */
-const LINKTIP='Paste the address of a picture, or of the book’s page on a site like Goodreads.';
-const COVERTIP='Find covers looks in Open Library and Google Books. Search for book cover opens Google in a new tab: copy the address of the picture you like, then paste it here.';
-const LINKWHY={'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
+const LINKTIP=isPhone?'Copy a cover from Google, then tap Paste cover. The box also takes a link to a picture, or to the book’s page on a site like Goodreads.':'Paste the address of a picture, or of the book’s page on a site like Goodreads.';
+const COVERTIP='Find covers looks in Open Library and Google Books. Search for book cover opens Google in a new tab: '+(isPhone?'copy the picture you like, come back and tap Paste cover.':'copy the address of the picture you like, then paste it here.');
+const LINKWHY={google:'That link goes to Google’s results, not to the picture. '+(isPhone?'Press and hold the picture and copy it, then tap Paste cover.':'Right-click the big picture and choose Copy image address.'),
+  'clip-empty':'There is no picture to paste yet. Copy a cover first, then tap Paste cover.','clip-no':'Your phone did not let Bookshelf paste. Tap Paste cover again and allow it, or put a link in the box.','clip-old':'This browser cannot paste pictures. Put a link to the cover in the box instead.','clip-in':'Sign in to save a copied cover.',
+  'bad-link':'That does not look like a web link. It should start with https://.','not-found':'Nothing was found at that link. Check that all of it was copied.',
   'not-picture':'No picture was found at that link. Tap Show me how to see which link to copy.','too-big':'That picture is too large to copy. Try a smaller one.',
   refused:'That site does not let its pictures be copied. Try the same cover on another site.','sign-in':'Sign in to save a cover from this link.',store:'The picture was found but could not be saved. Try again.'};
 const linkWhy=e=>LINKWHY[e.message]||'That link could not be reached. Check your connection, or try another link.';
 const pastedLink=(was,now)=>now.length-was.length>10&&/^\s*(https?:\/\/|data:image\/)\S+\s*$/i.test(now); // pasted in one go, so there is no need to tap the button
 const shows=u=>new Promise(ok=>{const im=new Image(),t=setTimeout(()=>ok(false),10000);im.onload=()=>{clearTimeout(t);ok(im.naturalWidth>9)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=u});
+async function coverFromPicture(blob){
+  let small;try{small=await shrink(blob)}catch(e){throw new Error('not-picture')}
+  try{return{url:await storeCover(small),copied:true}}catch(e){throw new Error('store')}
+}
+/* what was copied on the phone: the picture itself if there is one, otherwise a link */
+async function coverFromClipboard(){
+  const stop=r=>{throw new Error(r)};
+  if(!navigator.clipboard?.read)stop('clip-old');
+  let items=[];try{items=await navigator.clipboard.read()}catch(e){stop(e.name==='NotAllowedError'?'clip-no':'clip-empty')}
+  const read=async test=>{for(const i of items){const t=i.types.find(x=>test.test(x));if(t)try{return await i.getType(t)}catch(e){}}return null};
+  const pic=await read(/^image\/(?!svg)/);
+  if(pic){if(!(sb&&signedIn))stop('clip-in');return coverFromPicture(pic)}
+  const html=await read(/^text\/html$/),src=html&&new DOMParser().parseFromString(await html.text(),'text/html').querySelector('img')?.getAttribute('src');
+  if(/^(https?:|data:image\/)/i.test(src||''))return coverFromLink(src);
+  const text=await read(/^text\/(uri-list|plain)$/),link=text?(await text.text()).trim():'';
+  if(!/^(https?:\/\/|www\.|data:image\/)\S+$/i.test(link))stop('clip-empty');
+  return coverFromLink(link);
+}
 /* gives back the cover's address and whether it is our own copy; throws one of the LINKWHY reasons */
 async function coverFromLink(text){
   let link=text.trim();const mine=!!(sb&&signedIn),stop=r=>{throw new Error(r)};
@@ -1964,29 +2260,32 @@ async function coverFromLink(text){
       if(error){why='';try{why=(await error.context.json()).error}catch(e){}}else blob=data;
     }
   }
-  if(blob){let small;try{small=await shrink(blob)}catch(e){stop('not-picture')}
-    try{return{url:await storeCover(small),copied:true}}catch(e){stop('store')}}
+  if(blob)return coverFromPicture(blob);
   if(safeUrl(link)&&await shows(link))return{url:link,copied:false}; // the site refused a copy but lets the picture be shown
   stop(why);
 }
-/* the animated how-to: a fresh address each time makes it start from step 1 */
+/* the how-to for this device: a fresh address each time makes the animation start from step 1 */
+const howFor=!isPhone?'computer':isApple?'apple':'android',HOWGIF={computer:'cover-link-help.gif',android:'cover-android-help.gif',apple:'cover-iphone-help.gif'}[howFor];
+for(const d of document.querySelectorAll('#linkhow [data-for]'))d.hidden=d.dataset.for!==howFor;
+$('howgif').className=isPhone?'tall':'';
 let howBlob=null,howUrl='';
 document.addEventListener('click',async e=>{
   if(!e.target.closest('[data-how]'))return;
   $('howgif').removeAttribute('src');$('howgif').style.visibility='';$('linkhow').showModal();$('linkhow').scrollTop=0;
-  try{howBlob??=await fetch('cover-link-help.gif').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.blob()});if($('linkhow').open)$('howgif').src=howUrl=URL.createObjectURL(howBlob)}catch(x){$('howgif').src='cover-link-help.gif'}
+  try{howBlob??=await fetch(HOWGIF).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.blob()});if($('linkhow').open)$('howgif').src=howUrl=URL.createObjectURL(howBlob)}catch(x){$('howgif').src=HOWGIF}
 });
 $('howclose').onclick=()=>$('linkhow').close();
 $('linkhow').addEventListener('click',e=>{if(e.target===$('linkhow'))$('linkhow').close()}); // a tap outside the box
 $('linkhow').addEventListener('close',()=>{URL.revokeObjectURL(howUrl);howUrl=''});
 let linkRun=0,linkFailedOn='';
-function resetLink(){linkRun++;linkFailedOn='';$('f-clink').value=clinkWas='';$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=false;$('covernote').textContent=COVERTIP}
-async function useFormLink(){
-  const link=$('f-clink').value.trim();if(!link){$('f-clink').focus();return false}
+function resetLink(){linkRun++;linkFailedOn='';$('f-clink').value=clinkWas='';$('f-clink').disabled=$('clinkbtn').disabled=$('coverpaste').disabled=$('save').disabled=false;$('covernote').textContent=COVERTIP}
+async function useFormLink(from){
+  const link=from?'':$('f-clink').value.trim();if(!from&&!link){$('f-clink').focus();return false}
   if($('clinkbtn').disabled)return false;
-  const run=++linkRun,busy=on=>{$('f-clink').disabled=$('clinkbtn').disabled=$('save').disabled=on};
+  const got=from?from():coverFromLink(link);
+  const run=++linkRun,busy=on=>{$('f-clink').disabled=$('clinkbtn').disabled=$('coverpaste').disabled=$('save').disabled=on};
   busy(true);$('covernote').textContent='Getting the cover…';
-  let c=null,why='';try{c=await coverFromLink(link)}catch(e){why=linkWhy(e)}
+  let c=null,why='';try{c=await got}catch(e){why=linkWhy(e)}
   if(run!==linkRun)return false; // the form has moved on to another book
   busy(false);
   if(!c){linkFailedOn=link;$('covernote').textContent=why;return false}
@@ -1994,7 +2293,8 @@ async function useFormLink(){
   $('covernote').textContent=c.copied?'Cover copied. It saves when you save the book.':'Cover added, but that site did not allow a copy. It will show for as long as the site keeps the picture. It saves when you save the book.';
   return true;
 }
-$('clinkbtn').onclick=useFormLink;
+$('clinkbtn').onclick=()=>useFormLink();
+$('coverpaste').hidden=!isPhone;$('coverpaste').onclick=()=>useFormLink(coverFromClipboard);
 $('f-clink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();useFormLink()}});
 let clinkWas='';
 $('f-clink').addEventListener('input',e=>{const was=clinkWas;clinkWas=e.target.value;if(pastedLink(was,clinkWas))useFormLink()});
@@ -2303,6 +2603,23 @@ async function pullGoals(me){
   if(error||uid!==me||prefs.goalsDirty)return;
   prefs.goals=(data&&data.goals)||{};lsSet('rj-prefs-v1',prefs);renderShelf();renderYears();
 }
+/* the reader's name and the newest change they have seen. `aboutBy` is the account with a change still to save. */
+function aboutChanged(){prefs.aboutBy=uid;lsSet('rj-prefs-v1',prefs);return saveAbout()}
+async function saveAbout(){
+  if(!sb||!signedIn||prefs.aboutBy!==uid)return;
+  const name=prefs.name||'',seen=prefs.seen||null;
+  try{const {error}=await sb.from('profiles').upsert({user_id:uid,name,seen_version:seen});if(!error&&(prefs.name||'')===name&&(prefs.seen||null)===seen){delete prefs.aboutBy;lsSet('rj-prefs-v1',prefs)}}catch(e){}
+}
+async function pullAbout(me){
+  let res;try{res=await sb.from('profiles').select('name,seen_version').eq('user_id',me).maybeSingle()}catch(e){return}
+  if(res.error||uid!==me)return;
+  const d=res.data||{},mine=prefs.aboutBy===me;
+  if(!mine)prefs.name=d.name||'';
+  prefs.seen=Math.max(prefs.seen||0,d.seen_version||0); // a change seen on any device is seen
+  lsSet('rj-prefs-v1',prefs);if(mine)saveAbout();
+  if(location.hash==='#account')renderAccount();
+}
+function forgetAbout(){delete prefs.name;delete prefs.seen;delete prefs.aboutBy;nameEdit=false;$('acctname').innerHTML='';lsSet('rj-prefs-v1',prefs)}
 async function savePrefs(){
   lsSet('rj-prefs-v1',prefs);
   if(!sb||!signedIn)return;
@@ -2342,7 +2659,7 @@ async function pullNow(){
   if(!p.error){const d=p.data||{};const gs=[...(d.genres||[])];for(const x of prefs.genres||[])if(!gs.some(y=>y.name===x.name))gs.push(x);const m={...prefs,tags:[...new Set([...(d.tags||[]),...prefs.tags])],warnings:[...new Set([...(d.warnings||[]),...prefs.warnings])],genres:gs};const grew=m.tags.length!==(d.tags||[]).length||m.warnings.length!==(d.warnings||[]).length||gs.length!==(d.genres||[]).length;prefs=m;lsSet('rj-prefs-v1',prefs);if(grew)savePrefs()}
   render();drawChips();
   setSync(Object.keys(pending).length?'Syncing…':'Saved to your account');
-  pushAll();pullGoals(me);offerWelcome();
+  pushAll();pullGoals(me);offerWelcome();await pullAbout(me);if(uid===me)offerNews();
 }
 async function onSession(session){
   const was=signedIn;signedIn=!!session;uid=session?session.user.id:null;
@@ -2407,7 +2724,8 @@ $('outgo').onclick=()=>leave();
 async function leave(){
   let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
   if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
-  $('outwarn').hidden=true;books={};pending={};cache();render();
+  $('outwarn').hidden=true;books={};pending={};forgetAbout();forgetSpines();cache();render();
+  location.hash='shelf'; // whoever signs in next starts at the Shelf, or at the welcome page if they are new
 }
 }
 </script>

@@ -4,6 +4,9 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const TIMEOUT_MS = 15000;
 const MAX_HOPS = 5;
 
+/** Google's search pages and its share links. Not Google Books, whose pages do name a cover. */
+const GOOGLE = /^(www\.|images\.|consent\.)?google\.[a-z.]+$|^share\.google$|^images\.app\.goo\.gl$/;
+
 /** A reason the app can explain to the reader. */
 export class CoverError extends Error {}
 
@@ -27,6 +30,8 @@ async function checkUrl(link: string, base: string | undefined, resolve: typeof 
     throw new CoverError("bad-link");
   }
   if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port) throw new CoverError("bad-link");
+  const inside = GOOGLE.test(u.hostname) ? u.searchParams.get("imgurl") : null;
+  if (inside && inside !== link) return checkUrl(inside, undefined, resolve); // a Google Images result names the picture inside its link
   const host = u.hostname.replace(/^\[|\]$/g, "");
   const ips = host.includes(":") || /^[\d.]+$/.test(host) ? [host] : await resolve(host);
   if (!ips.length) throw new CoverError("unreachable");
@@ -96,6 +101,7 @@ export async function getCover(link: string, get: typeof fetch = fetch, resolve 
     const bytes = await readCapped(res);
     const type = imageType(bytes);
     if (type) return { bytes, type };
+    if (GOOGLE.test(url.hostname)) throw new CoverError("google"); // its preview picture would be a Google logo
     const preview = pageSeen ? "" : previewImage(new TextDecoder().decode(bytes));
     if (!preview) throw new CoverError("not-picture");
     pageSeen = true;
