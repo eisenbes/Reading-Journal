@@ -53,3 +53,5 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v32 | On phones, "Paste cover" takes a picture copied from Google (or a link), because phones do not offer the picture's address. "Show me how" plays its own animation on Android, on iPhone and iPad, and on computers. Links to Google's results are followed to the picture when they name it, and explained when they do not |
 | v33 | Security update |
 | v34 | The Years tab is now the Library: a bookcase for every year in a ring to walk around. Tapping the one in front opens that year on the Shelf; the goals, wrap-up and comparison are below |
+| v35 | The Admin page shows the time of each account's last visit |
+| v36 | "I finished it" opens a well-done screen with stars to tap, then an optional form (rating, hours listened, thoughts, keywords, trigger warnings, genre, date). The book's pages riffle back to the front and it goes to its place on the shelf; an audiobook's CD goes into its case. Audiobooks on the Shelf are CD cases, thicker for longer ones, and have a length (`minutes` on the book) |
