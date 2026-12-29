@@ -440,6 +440,20 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 @keyframes finland{0%{filter:brightness(1.9)}100%{filter:none}}
 .landed{animation:finland 1.1s ease-out}
 @media(max-height:700px){#finhi{padding:12px 20px}#finart{height:25vh}#finhi h2{margin-top:12px;font-size:36px}#finhi p{margin-top:6px;font-size:16px}#finq{margin-top:8px}#finhi .btns{margin-top:8px;gap:8px}}
+/* barcode scanner */
+.scanbox{position:relative;height:min(58vw,300px);background:#0d0e1c;border-radius:12px;overflow:hidden;margin:12px 0 0}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox .aim{position:absolute;inset:16% 10% 26%;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none}
+.scanbox.hit .aim{border-color:#5fd38a}
+.scanbox.off .aim{display:none}
+.scanbox p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 14px;background:rgba(13,14,28,.78);color:#fff;font-size:14px;line-height:1.35;text-align:center}
+.scanbox.off p{top:0;display:flex;align-items:center;justify-content:center;background:none;font-size:15px;padding:16px 20px}
+#scanlight{position:absolute;right:10px;top:10px;min-height:44px;padding:6px 14px;border-radius:999px;border:0;background:rgba(13,14,28,.78);color:#fff;font-size:14px;font-weight:600}
+#scanlight[aria-pressed=true]{background:#fff;color:#1b1c2e}
+#scancard .finder{margin:12px 0 0}#scancard .havebk{margin:0}#scancard .actions{margin-top:12px}
+.scanrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border:0;border-radius:10px;padding:8px 12px;margin:8px 0;min-height:60px}
+.scanrow .wcov{font-size:0;padding:0;border-radius:3px}
+.scanrow b,.scanrow small{display:block;line-height:1.35;overflow-wrap:anywhere}.scanrow small{color:var(--soft)}
 </style>
 </head>
 <body>
@@ -497,6 +511,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
       <div class="finder" id="finder">
         <label for="f-find" style="margin-top:0">Find the book</label>
         <div class="bar"><input type="search" id="f-find" placeholder="Book name, author or ISBN" enterkeyhint="search"><button type="button" class="btn main" id="findbtn">Search</button></div>
+        <a class="btn quiet linkbox" id="scanlink" href="#scan" style="color:inherit;margin-top:10px" hidden>Scan a barcode</a>
         <div id="hits" aria-live="polite"></div>
       </div>
       <details id="formfind" class="getit" hidden><summary>Find a copy to borrow or buy</summary><div id="formget"></div></details>
@@ -555,6 +570,21 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
         <button type="button" class="btn quiet" id="cancel">Cancel</button>
       </div>
     </form>
+  </section>
+
+  <section id="v-scan">
+    <a href="#add" class="back">← Add a book</a>
+    <h2 style="font-size:32px">Scan a barcode</h2>
+    <p class="note">Only admin accounts can see this page while it is being tested.</p>
+    <div class="scanbox off" id="scanbox"><video id="scanvid" playsinline muted aria-label="Camera picture"></video><div class="aim"></div><button type="button" id="scanlight" aria-pressed="false" hidden>Light</button><p id="scanmsg" role="status"></p></div>
+    <div class="actions" id="scanretry" style="margin-top:12px" hidden><button type="button" class="btn main" id="scanagain">Try the camera again</button></div>
+    <div id="scancard" aria-live="polite"></div>
+    <label for="scanto">When a book is found</label>
+    <select id="scanto"><option value="ask">Ask me each time</option><option value="want">Put it on Want to read</option><option value="before">Mark it as read, no date</option></select>
+    <label for="scanisbn">No barcode, or it won’t scan?</label>
+    <div class="bar"><input type="text" id="scanisbn" inputmode="numeric" placeholder="Type the ISBN" autocomplete="off" enterkeyhint="search" style="flex:1;width:auto"><button type="button" class="btn quiet" id="scanlook">Look up</button></div>
+    <h3 style="margin-top:28px">Scanned books</h3>
+    <div id="scanlist"></div>
   </section>
 
   <section id="v-reread">
@@ -848,18 +878,20 @@ const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sort
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap','scan'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(v==='scan'&&!adminHere())v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
   document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onlib',v==='years');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
-  $('foot').hidden=!signedIn||['add','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='add'&&v==='scan')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
+  $('foot').hidden=!signedIn||['add','scan','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
   $(v==='reread'?'raterr':'rateadd').append($('w-rate'));if(v==='reread')$('w-rate').hidden=false; // one set of stars, shared by both forms
   if(v==='add'){if(editing)drawStatus();else resetForm()}
   if(v==='account'){$('grbox').append($('grtool'));nameEdit=false;renderAccount()}
   if(v==='features')renderFeatures();if(v==='changes')$('changes').innerHTML=newsHTML(CHANGES);if(v==='roadmap')renderRoadmap();
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='years')renderLibrary();
+  if(v==='scan')openScan();else stopCam();
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
   if(v==='tidy')renderTidy();
@@ -877,6 +909,7 @@ document.addEventListener('click',e=>{if(e.target.closest('nav a,header h1 a'))s
 function shelfReturn(){const y=shelfAt;shelfAt=null;if(y!==null)requestAnimationFrame(()=>window.scrollTo(0,y))}
 function route(){
   const h=location.hash.slice(1);
+  if(h!=='add'){fromScan=false;scanIsbn=''}
   if(h&&h!=='shelf'&&h!=='add'&&!h.startsWith('book-'))shelfAt=null;
   if(h!=='features')fromWelcome=false;
   if(isWelcome(h)){fromWelcome=true;show('welcome');return}
@@ -2559,7 +2592,7 @@ function drawStatus(){const v=$('f-status').value;drawFormGet();
   $('w-again').hidden=!(v==='reading'&&editing&&books[editing]&&isRead(books[editing]))}
 $('f-date').addEventListener('input',()=>{$('f-dnote').hidden=true});
 $('f-status').onchange=()=>{if(!$('f-dnote').textContent.startsWith('Saved as'))$('f-dnote').hidden=true;if($('f-status').value==='reading'&&!$('f-start').value)$('f-start').value=today();drawStatus()};
-function resetForm(){sameOk=false;resetLink();genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value='';$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap()}
+function resetForm(){sameOk=false;resetLink();genreOptions('');editing=null;rating=0;format='book';drawFmt();trimMode=false;pickRun++;$('coverpick').hidden=true;$('coverpick').innerHTML='';tagSel=new Set();warnSel=new Set();drawChips();$('warnnote').textContent='Tap to select. Tap again to remove.';$('form').reset();$('f-date').value='';$('f-dnote').hidden=true;drawStatus();$('hits').innerHTML='';setCover('');$('formtitle').textContent='Add a book';$('save').textContent='Save book';drawRate();serTouched=false;setSeriesBoxes();applyGap();applyScan()}
 function fillForm(b){resetLink();gapFor=null;$('gapnote').hidden=true;rating=Number(b.rating)||0;format=isAudio(b)?'audio':'book';drawFmt();tagSel=new Set(b.tags||[]);warnSel=new Set(b.warnings||[]);drawChips();$('f-title').value=b.title||'';$('f-author').value=b.author||'';const yo=!b.noReadDate&&yearOnly(b.date);$('f-date').value=b.noReadDate||yo?'':(b.date||'');$('f-dnote').hidden=!yo;$('f-dnote').textContent='Saved as '+b.date+'. Leave blank to keep just the year.';$('f-status').value=statusOf(b);$('f-start').value=b.started||'';$('f-again').checked=true;drawStatus();$('f-pages').value=b.pages||'';minsOut('f-hr','f-min',Number(b.minutes)||0);$('f-isbn').value=b.isbn||'';genreOptions(b.genre||'');$('f-genre').value=b.genre||'';setCover(b.coverUrl||'');$('hits').innerHTML='';$('f-thoughts').value=b.thoughts||'';$('formtitle').textContent='Edit book';$('save').textContent='Save changes';drawRate();serTouched=b.series!==undefined;setSeriesBoxes(seriesList(b)[0])}
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
@@ -2582,9 +2615,9 @@ $('form').addEventListener('submit',e=>{
   if(again){b.again=start||today()}else{if(status==='read')delete b.status;else b.status=status;if(start&&status!=='want')b.started=start;else if(status!=='want')delete b.started}
   if(old&&isRead(old)&&status==='reading'&&!again){b.date='';delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
   if(dated&&old&&old.noReadDate&&!keepNoDate){b.added=addedOf(old);delete b.noReadDate;delete b.dateSkip;delete b.addedLater}
-  saveBook(b);editing=null;location.hash='book-'+b.id;
+  const back=fromScan;saveBook(b);editing=null;location.hash=back?'scan':'book-'+b.id;if(back)toast('Saved “'+b.title+'”');
 });
-$('cancel').onclick=()=>{const id=editing;editing=null;location.hash=id?'book-'+id:'shelf'};
+$('cancel').onclick=()=>{const id=editing;editing=null;location.hash=id?'book-'+id:fromScan?'scan':'shelf'};
 
 /* ---------- toast / undo ---------- */
 function toast(msg,undo){undoFn=undo||null;$('undo').hidden=!undo;$('toastmsg').textContent=msg;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),6000)}
@@ -2720,6 +2753,7 @@ async function searchGB(q,isbn){
   const d=await getJSON('https://www.googleapis.com/books/v1/volumes?'+new URLSearchParams({q:isbn?'isbn:'+isbn:q,maxResults:'6',printType:'books'}));
   return (d.items||[]).map(gbItem).filter(x=>x.title);
 }
+function useHit(x){$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=scanIsbn||x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();drawFormGet();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)}
 async function findBook(){
   const q=$('f-find').value.trim();if(!q||finding)return;
   finding=true;$('findbtn').disabled=true;$('hits').innerHTML='<p class="note">Searching…</p>';
@@ -2732,10 +2766,160 @@ async function findBook(){
     const list=all.slice(0,8);
     if(!list.length){$('hits').innerHTML='<p class="note">'+(ol.status==='rejected'&&gb.status==='rejected'?'Search did not work this time. Check your connection, or type the details below.':'No matches. Try different words, or just type the details below.')+'</p>';return}
     $('hits').innerHTML='<p class="note">Tap the right one to fill in the details:</p>'+list.map((x,i)=>'<button type="button" class="hit" data-i="'+i+'" style="display:flex;gap:10px;align-items:center">'+(x.thumb?'<img alt="" src="'+esc(x.thumb)+'" style="width:36px;height:54px;object-fit:cover;border-radius:3px;flex:none">':'<span style="width:36px;height:54px;border-radius:3px;background:var(--line);flex:none"></span>')+'<span><b>'+esc(x.title)+'</b><small>'+esc(x.author)+(x.year?' · '+x.year:'')+(x.pages?' · '+x.pages+' pages':'')+' · '+esc(x.src)+'</small>'+(alreadyHave(x.title,x.author,x.isbn)?'<span class="own">You have this one</span>':'')+'</span></button>').join('');
-    const useHit=x=>{$('f-title').value=x.title;$('f-author').value=x.author;if(x.pages)$('f-pages').value=x.pages;$('f-isbn').value=x.isbn;if(GCOLOR[x.genre])$('f-genre').value=x.genre;for(const t of x.tags)tagSel.add(t);drawChips();drawFormGet();if(x.cover)setCover(x.cover);$('hits').innerHTML='<p class="note">Filled in. Now pick a cover below, then add your stars, keywords and thoughts.</p>';pickCovers(x)};
     $('hits').onclick=e=>{const x=list[e.target.closest('.hit')?.dataset.i];if(!x)return;const b=!editing&&alreadyHave(x.title,x.author,x.isbn);if(b)askHave(b,typedRead(),()=>useHit(x));else useHit(x)};
   }catch(err){$('hits').innerHTML='<p class="note">Search did not work this time. Check your connection, or type the details below.</p>'}
   finally{finding=false;$('findbtn').disabled=false}
+}
+
+/* ---------- scan a barcode (admin accounts only while it is being tested) ---------- */
+/* The barcode on a book is its ISBN, so scanning is reading that number and looking it up. The camera picture never leaves the phone.
+   Chrome on Android reads barcodes itself. Other browsers, such as those on iPhones, load the reader in scanner/ the first time. */
+const SCANS='rj-scans-v1',SCANMAX=100; // the last books scanned on this device, newest first
+let camRun=0,cam=null,reader=null,scanCur=null,scanHeld=null,scanRead=null,nextScan=null,fromScan=false,scanIsbn='',scanAsk=0,scanBad=false;
+const scans=()=>{const x=lsGet(SCANS,{});return x.uid===uid&&Array.isArray(x.list)?x.list:[]};
+const keepScan=e=>lsSet(SCANS,{uid,list:[e,...scans().filter(x=>x.isbn!==e.isbn)].slice(0,SCANMAX)});
+function forgetScans(){try{localStorage.removeItem(SCANS)}catch(e){}scanCur=scanHeld=nextScan=null;scanAsk++;$('scancard').innerHTML=$('scanlist').innerHTML=''}
+/* a typed or scanned number as a 13-digit ISBN, or '' when it is not one. 979-0 is sheet music. */
+function toIsbn(v){
+  let c=String(v||'').toUpperCase().replace(/[^0-9X]/g,'');
+  const last=d=>String((10-[...d].reduce((s,x,i)=>s+x*(i%2?3:1),0)%10)%10);
+  if(/^\d{9}[\dX]$/.test(c)){if([...c].reduce((s,x,i)=>s+(x==='X'?10:+x)*(10-i),0)%11)return '';c='978'+c.slice(0,9);return c+last(c)}
+  return /^97(8|9(?!0))\d{10}$/.test(c)&&last(c.slice(0,12))===c[12]?c:'';
+}
+const scanSay=(t,off)=>{$('scanmsg').textContent=t;if(off!==undefined){$('scanbox').classList.toggle('off',off);$('scanretry').hidden=true}};
+const AIM='Point the camera at the barcode on the back of the book.';
+function openScan(){$('scanto').value=lsGet('rj-scanto-v1','ask');drawScanCard();drawScans();startCam()}
+function stopCam(){camRun++;if(cam){for(const t of cam.getTracks())t.stop();cam=null}$('scanvid').srcObject=null;$('scanlight').hidden=true}
+async function startCam(){
+  stopCam();const run=camRun,v=$('scanvid');scanRead=null;scanBad=false;$('scanbox').classList.remove('hit');
+  const fail=t=>{stopCam();scanSay(t+' You can also type the ISBN below.',true);$('scanretry').hidden=false};
+  if(!navigator.mediaDevices?.getUserMedia)return fail('This browser can’t use the camera here.');
+  scanSay('Starting the camera. If your phone asks, allow it.',true);
+  let s;
+  try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){if(run===camRun)fail(e.name==='NotAllowedError'?'The camera is blocked for Bookshelf. Allow it in your browser’s settings for this site, then try again.':e.name==='NotFoundError'?'No camera was found on this device.':'The camera did not start. Another app may be using it.');return}
+  if(run!==camRun){for(const t of s.getTracks())t.stop();return} // they left the page while it was starting
+  cam=s;v.srcObject=s;try{await v.play()}catch(e){}if(run!==camRun)return;
+  const t=s.getVideoTracks()[0],can=t.getCapabilities?.()||{};
+  t.addEventListener('ended',()=>{if(run===camRun)fail('The camera stopped.')});
+  if(can.focusMode?.includes('continuous'))t.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  $('scanlight').hidden=!can.torch;$('scanlight').setAttribute('aria-pressed','false');
+  scanSay('Getting the scanner ready…',false);
+  try{await getReader()}catch(e){if(run===camRun)fail('The scanner could not load. Check your connection.');return}
+  if(run!==camRun)return;scanSay(AIM,false);
+  let slips=0,turn=0;const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  while(run===camRun){
+    if(v.videoWidth&&v.clientWidth){
+      // read only the part of the picture that shows on screen
+      const k=Math.min(v.videoWidth/v.clientWidth,v.videoHeight/v.clientHeight),w=v.clientWidth*k,h=v.clientHeight*k,z=Math.min(1,1600/w);
+      c.width=Math.round(w*z);c.height=Math.round(h*z);x.translate(c.width/2,c.height/2);
+      if(++turn%3===0)x.rotate(Math.PI/4); // the reader in scanner/ misses a book held at a slant, so every third look is turned
+      x.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,-c.width/2,-c.height/2,c.width,c.height);
+      try{const found=await reader.detect(c);slips=0;if(run===camRun)sawCodes(found,c)}
+      catch(e){if(++slips===5){try{await getReader(true)}catch(e){}}if(slips>10&&run===camRun)return fail('The scanner stopped working.')}
+    }
+    await new Promise(ok=>setTimeout(ok,120));
+  }
+}
+async function getReader(own){ // own: the phone's reader keeps failing, so use the one in scanner/
+  const formats=['ean_13','upc_a'];
+  if(reader&&!own)return;
+  if(!own&&window.BarcodeDetector)try{const has=await BarcodeDetector.getSupportedFormats();if(has.includes('ean_13')){reader=new BarcodeDetector({formats:formats.filter(f=>has.includes(f))});return}}catch(e){}
+  if(!window.BarcodeDetectionAPI)await loadScript('scanner/barcode-detector.js');
+  await BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:f=>'scanner/'+f},fireImmediately:true});
+  reader=new BarcodeDetectionAPI.BarcodeDetector({formats});
+}
+function sawCodes(found,c){
+  const mid=q=>Math.hypot(q.boundingBox.x+q.boundingBox.width/2-c.width/2,q.boundingBox.y+q.boundingBox.height/2-c.height/2);
+  const code=(found.sort((a,b)=>!!toIsbn(b.rawValue)-!!toIsbn(a.rawValue)||mid(a)-mid(b))[0]||{}).rawValue||'',now=Date.now();
+  if(scanHeld&&(code===scanHeld.code||now-scanHeld.at<2000)){if(code===scanHeld.code)scanHeld.at=now;if(code===scanHeld.code||!code)return} // still pointing at the book just read
+  else if(scanHeld){scanHeld=null;$('scanbox').classList.remove('hit');if(!scanBad)scanSay(AIM)}
+  if(!code)return;
+  if(code!==scanRead?.code||now-scanRead.at>1500){scanRead={code,at:now};return} // the same number twice, so a blurry misread does not count
+  scanRead=null;scanHeld={code,at:now};
+  const isbn=toIsbn(code);scanBad=!isbn;
+  if(!isbn){$('scanbox').classList.remove('hit');scanSay('That is a store barcode, not a book number. Look for one that starts with 978, sometimes inside the front cover.');return}
+  $('scanbox').classList.add('hit');scanSay('Got it. Point at the next book when you’re ready.');try{navigator.vibrate?.(60)}catch(e){}
+  scanFound(isbn);
+}
+/* looks up one ISBN, notes it in the list, and then asks or adds it */
+async function scanFound(isbn){
+  const me=uid,ask=++scanAsk,to=$('scanto').value;scanCur={isbn,busy:true};drawScanCard();
+  const e=await lookupScan(isbn);if(uid!==me||!adminHere())return;
+  if(!e.down)keepScan(e);
+  let auto='';if(e.title&&to!=='ask'&&!scanHas(e))auto=addScan(e,to);
+  if(ask===scanAsk){scanCur={...e,auto};drawScanCard()}
+  drawScans();
+}
+async function lookupScan(isbn){
+  const soon=p=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(new Error('slow')),12000))]);
+  const [a,b,g]=await Promise.allSettled([soon(getJSON('https://openlibrary.org/isbn/'+isbn+'.json')),soon(searchOL('',isbn)),soon(searchGB('',isbn))]);
+  // the exact edition in hand comes first, then the book in general
+  const ed=a.value||{},ol=b.value?.[0]||{},gb=g.value?.[0]||{},work=String(ed.works?.[0]?.key||ol.work||''),c=(ed.covers||[]).map(Number).find(n=>n>0);
+  let author=ol.author||gb.author||'';const title=String(ed.title||ol.title||gb.title||'').trim();
+  if(title&&!author)try{
+    let k=ed.authors?.[0]?.key;if(!k&&/^\/works\/OL\d+W$/.test(work))k=(await soon(getJSON('https://openlibrary.org'+work+'.json'))).authors?.[0]?.author?.key;
+    if(/^\/authors\/OL\d+A$/.test(k||''))author=String((await soon(getJSON('https://openlibrary.org'+k+'.json'))).name||'');
+  }catch(e){}
+  const pic=s=>'https://covers.openlibrary.org/b/id/'+c+'-'+s+'.jpg',down=!title&&(b.status==='rejected'||(a.status==='rejected'&&a.reason?.message!=='http 404'));
+  return{isbn,title,author,work,down,pages:Number(ed.number_of_pages)||ol.pages||gb.pages||0,cover:c?pic('L'):ol.cover||gb.cover||'',thumb:c?pic('S'):ol.thumb||gb.thumb||'',genre:ol.genre||gb.genre||'',tags:[...new Set([...(ol.tags||[]),...(gb.tags||[])])],src:c||ol.cover?'Open Library':'Google Books',at:Date.now()};
+}
+const scanHas=e=>Object.values(books).find(b=>toIsbn(b.isbn)===e.isbn)||(e.title?alreadyHave(e.title,e.author,e.isbn):null);
+const scanWhere=b=>isReading(b)?'You’re reading it now':b.status==='want'?'On your Want to read list':b.status==='dnf'?'You stopped reading it':b.noReadDate?'You’ve read it, no date':'You finished it '+(yearOnly(b.date)?'in ':'on ')+fmtDate(b.date);
+function addScan(e,to){
+  const b={id:newId(),title:e.title,author:e.author,date:'',pages:e.pages||0,isbn:e.isbn,genre:GCOLOR[e.genre]?e.genre:'',format:'book',tags:[...(e.tags||[])],warnings:[],coverUrl:safeUrl(e.cover),rating:0,thoughts:'',created:Date.now(),updated:Date.now()};
+  if(to==='before')Object.assign(b,{noReadDate:true,addedLater:true,dateSkip:true}); // read before it was added here
+  else b.status=to;
+  if(to==='reading')b.started=today();
+  saveBook(b);
+  toast('Added “'+b.title+'”',()=>{removeBook(b.id);if(scanCur?.isbn===e.isbn)scanCur={...scanCur,auto:'',other:false};drawScanCard();drawScans()});
+  return b.id;
+}
+const scanBook=e=>'<div class="havebk">'+miniCover({title:e.title,genre:e.genre,coverUrl:e.cover})+'<span><b>'+esc(e.title)+'</b><small>'+esc(e.author||'Unknown author')+'</small>'+(e.pages?'<small>'+Number(e.pages).toLocaleString()+' pages</small>':'');
+function drawScanCard(){
+  const e=scanCur,box=$('scancard');if(!e){box.innerHTML='';return}
+  const btn=(k,t,main)=>'<button type="button" class="btn '+(main?'main':'quiet')+'" data-scan="'+k+'">'+t+'</button>';
+  let h;
+  if(e.busy)h='<p style="margin:0">Looking up '+esc(e.isbn)+'…</p>';
+  else if(e.down)h='<p style="margin:0">The lookup did not work this time. Check your connection.</p><div class="actions">'+btn('retry','Try again',1)+btn('form','Type it in')+'</div>';
+  else if(!e.title)h='<p style="margin:0"><b>No match for '+esc(e.isbn)+'.</b> This happens with some indie, older and brand-new books. Search by title instead, and the ISBN is filled in for you.</p><div class="actions">'+btn('form','Search by title',1)+'</div>';
+  else{
+    const b=e.other?null:books[e.auto]||scanHas(e);
+    h=scanBook(e)+(b?'<span class="own">'+(e.auto===b.id?'Added. ':'You have this one. ')+esc(scanWhere(b))+'</span>':'')+'</span></div>';
+    h+='<div class="actions">'+(b?btn('open','Open it',1)+(e.auto===b.id?'':btn('other','Different edition')):btn('want','Want to read',1)+btn('reading','Reading now')+btn('read','I’ve read it')+btn('before','Read it, no date'))+'</div>';
+  }
+  box.innerHTML='<div class="finder">'+h+'</div>';
+}
+function drawScans(){
+  const l=scans();
+  $('scanlist').innerHTML=l.length?'<p class="note">Your last '+SCANMAX+' scans on this device. Tap one to add it or open it.</p>'+l.map((e,i)=>{const b=scanHas(e);return '<button type="button" class="scanrow" data-i="'+i+'">'+miniCover({title:e.title||'?',genre:e.genre,coverUrl:e.thumb||e.cover})+'<span><b>'+esc(e.title||'No match')+'</b><small>'+esc(e.title?e.author:e.isbn)+'</small></span><small>'+(b?'Added':e.title?'Not added':'')+'</small></button>'}).join('')+'<div class="actions"><button type="button" class="btn quiet" id="scanclear">Clear this list</button></div>':'<p class="note">Every book you scan is listed here, so you can scan a pile now and sort it later.</p>';
+}
+$('scancard').onclick=ev=>{
+  const k=ev.target.closest('[data-scan]')?.dataset.scan,e=scanCur;if(!k||!e)return;
+  if(k==='retry')scanFound(e.isbn);
+  else if(k==='open'){const b=books[e.auto]||scanHas(e);if(b)location.hash='book-'+b.id}
+  else if(k==='other'){scanCur={...e,other:true};drawScanCard()}
+  else if(k==='form'||k==='read'){nextScan=e;editing=null;location.hash='add'}
+  else{const auto=addScan(e,k);scanCur={...e,auto,other:false};drawScanCard();drawScans()}
+};
+$('scanlist').onclick=ev=>{
+  if(ev.target.closest('#scanclear')){const old=scans();lsSet(SCANS,{uid,list:[]});drawScans();toast('List cleared. Books you added are still on your shelf.',()=>{lsSet(SCANS,{uid,list:old});drawScans()});return}
+  const e=scans()[ev.target.closest('.scanrow')?.dataset.i];if(!e)return;scanAsk++;scanCur={...e,auto:''};drawScanCard();$('scancard').scrollIntoView({block:'center'});
+};
+$('scanto').onchange=()=>lsSet('rj-scanto-v1',$('scanto').value);
+$('scanagain').onclick=startCam;
+$('scanlight').onclick=async()=>{const on=$('scanlight').getAttribute('aria-pressed')!=='true';try{await cam.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});$('scanlight').setAttribute('aria-pressed',on)}catch(e){$('scanlight').hidden=true}};
+$('scanlook').onclick=()=>{const c=toIsbn($('scanisbn').value);if(!c){toast('That is not a full ISBN. It has 10 or 13 digits.');return}$('scanisbn').value='';$('scanisbn').blur();scanFound(c)};
+$('scanisbn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('scanlook').click()}});
+/* the camera is off whenever the page is out of sight */
+document.addEventListener('visibilitychange',()=>{if(!$('v-scan').classList.contains('on'))return;if(document.hidden)stopCam();else startCam()});
+addEventListener('pagehide',stopCam);
+/* "I've read it" and "Search by title" carry the scanned book over to the form, and saving there comes back to the scanner */
+function applyScan(){
+  const e=nextScan;nextScan=null;scanIsbn=e?e.isbn:'';fromScan=!!e;if(!e)return;
+  $('f-isbn').value=e.isbn;
+  if(!e.title){$('hits').innerHTML='<p class="note">Nothing matched '+esc(e.isbn)+'. Search by title or author above, or type the details below.</p>';return}
+  sameOk=!!e.other;useHit(e);seriesFromTitle();if(!$('f-series').value)seriesForForm();
 }
 
 /* ---------- find a copy ---------- */
@@ -2885,6 +3069,7 @@ const FBKIND={idea:'Idea',problem:'Problem',other:'Something else'};
 const DBMAX=500,COVERMAX=1024; // MB on Supabase's free plan
 const dayOf=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const timeOf=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const adminHere=()=>!!uid&&!!(isAdmin??lsGet(ADMINKEY,'')===uid);
 const ADMINKEY='rj-admin-v1'; // the account that was an admin last time, so its tab is there at once instead of popping in
 let isAdmin=null,fbNew=0,fbDone=false,fbMax=50,fbRows=[],fbTotal=0,adStats=null,adMax=50,adIdle=false,adErr=false,adRun=0; // isAdmin: null until the database has answered
 $('fbform').addEventListener('submit',async e=>{
@@ -2907,7 +3092,7 @@ async function checkAdmin(){
   }catch(e){}finally{if(uid===me)drawAdminLinks()}
 }
 function drawAdminLinks(){
-  $('admintab').hidden=!uid||!(isAdmin??lsGet(ADMINKEY,'')===uid);
+  const on=adminHere();$('admintab').hidden=$('scanlink').hidden=!on;if(!on&&uid&&location.hash==='#scan')location.hash='shelf';
   $('adminnew').hidden=!fbNew;$('adminnew').textContent=fbNew>99?'99+':fbNew;$('admintab').setAttribute('aria-label','Admin'+(fbNew?', '+fbNew+' new':''));
   $('fbline').hidden=!isAdmin||!fbNew;$('fbtxt').textContent=fbNew===1?'1 new feedback message':fbNew.toLocaleString()+' new feedback messages';
 }
@@ -3125,7 +3310,7 @@ $('outgo').onclick=()=>leave();
 async function leave(){
   let error;try{({error}=await sb.auth.signOut())}catch(e){error=e}
   if(error){$('outmsg').textContent='Could not sign out. Check your connection and try again.';return}
-  $('outwarn').hidden=true;books={};pending={};forgetAbout();forgetSpines();cache();render();
+  $('outwarn').hidden=true;books={};pending={};forgetAbout();forgetSpines();forgetScans();cache();render();
   location.hash='shelf'; // whoever signs in next starts at the Shelf, or at the welcome page if they are new
 }
 }

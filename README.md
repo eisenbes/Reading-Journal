@@ -9,6 +9,7 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 - Sign-in and storage use [Supabase](https://supabase.com). The tables and privacy rules are in `supabase/schema.sql`: each person can only read and change their own books, keyword lists and saved covers. Feedback can only be read by an admin, and who is an admin is set by hand in the database (see the note in that file).
 - `supabase/functions/fetch-cover` is a small helper that runs on Supabase. It fetches a cover from a link, because a web page may not copy pictures from other sites itself. Only signed-in readers can use it. Its tests run with `deno test supabase/functions/fetch-cover/`.
 - `supabase/functions/delete-account` is a second helper. It deletes one account that nobody has used for 30 days, with its books and saved covers. It works only for an admin, and the database checks both rules itself. Its tests run with `deno test supabase/functions/delete-account/`.
+- `scanner/` reads barcodes on phones whose browser cannot do it by itself, such as iPhones. See the note in that folder for where it comes from.
 - If `SUPABASE_URL` / `SUPABASE_KEY` in `index.html` are empty, the app still works, saving books on the phone only.
 
 ## Versions
@@ -55,3 +56,4 @@ A personal phone app for logging books: star rating, thoughts, genre, keywords, 
 | v34 | The Years tab is now the Library: a bookcase for every year in a ring to walk around. Tapping the one in front opens that year on the Shelf; the goals, wrap-up and comparison are below |
 | v35 | The Admin page shows the time of each account's last visit |
 | v36 | "I finished it" opens a well-done screen with stars to tap, then an optional form (rating, hours listened, thoughts, keywords, trigger warnings, genre, date). The book's pages riffle back to the front and it goes to its place on the shelf; an audiobook's CD goes into its case. Audiobooks on the Shelf are CD cases, thicker for longer ones, and have a length (`minutes` on the book) |
+| v37 | Scan a book’s barcode to add it, with a list of the last 100 scans. On admin accounts only while it is tested, from the Add book page |
