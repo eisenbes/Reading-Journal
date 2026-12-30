@@ -454,6 +454,47 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .scanrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border:0;border-radius:10px;padding:8px 12px;margin:8px 0;min-height:60px}
 .scanrow .wcov{font-size:0;padding:0;border-radius:3px}
 .scanrow b,.scanrow small{display:block;line-height:1.35;overflow-wrap:anywhere}.scanrow small{color:var(--soft)}
+/* pick my next read */
+#v-pick{background:#1a1c3c;color:#f4f2ff;box-shadow:0 0 0 100vmax #1a1c3c;clip-path:inset(0 -100vmax -100vmax);margin:-16px;padding:8px 0 18px;text-align:center;color-scheme:dark}
+#v-pick .back{display:flex;width:max-content;margin:0 16px;border:0;background:none;padding:0}
+#v-pick h2{font-size:clamp(28px,8vw,40px);padding:0 16px;text-wrap:balance}
+#v-pick h3{font-size:clamp(27px,7.6vw,38px);margin-top:16px;text-wrap:balance;overflow-wrap:break-word}
+#pksub{margin:6px auto 0;padding:0 16px;color:#c9c8ec;min-height:26px;max-width:34em}
+#pkcv{display:block;width:min(100%,620px);margin:8px auto 0;cursor:pointer}
+#pkfoot{padding:10px 16px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#v-pick .btn{min-height:48px;border-color:rgba(255,255,255,.45)}
+#v-pick .btn.main{background:var(--acc);border-color:var(--acc);color:#1b1c2e;font-weight:800;font-size:18px}
+#v-pick .lnk{border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:8px 14px;font-size:15px}
+#v-pick :focus-visible{outline-color:#fff}
+#pkout{max-width:620px;margin:0 auto;padding:4px 16px 0}
+.pkcov{display:block;margin:8px auto 0;height:clamp(180px,29vh,300px);aspect-ratio:2/3;border-radius:3px 7px 7px 3px;box-shadow:0 20px 46px rgba(0,0,0,.6);text-decoration:none}
+.pkcov .wcov{height:100%;border-radius:inherit;font-size:19px}
+#pkout p{margin:6px 0 0}#pkout .facts{color:#c9c8ec;font-size:15px}
+#pkout .facts .dot{margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.pkbtns{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:16px auto 0}
+.pkget{margin:16px auto 0;max-width:480px;text-align:start}.pkget h4{font-size:16px;margin:0 0 8px}
+.pkget ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pkget li{display:grid}
+.pkget button{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:start;background:#26283f;border:1.5px dashed #5b5d78;border-radius:10px;padding:9px 10px;color:#a9abbf}
+.pkget button:active{background:#32344f}
+.pkget svg{flex:none;width:22px;height:22px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.pkget b,.pkget small,.pkget em{display:block;line-height:1.25}.pkget b{font-size:15px;font-weight:600}.pkget small{font-size:13px;margin-top:2px}.pkget em{font-size:13px;font-style:normal;font-weight:600;margin-top:5px}
+.pkrow{display:flex;gap:10px;overflow-x:auto;padding:12px 16px 8px;margin:0 -16px;text-align:start;scrollbar-width:thin}
+.pkrow button{flex:none;width:92px;border:0;background:none;padding:0;text-align:start;font-size:13px;line-height:1.25}
+.pkrow button>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:600;margin-top:6px}
+@media(prefers-reduced-motion:no-preference){.pkpick .pkcov{animation:pkup .7s cubic-bezier(.2,1.2,.4,1)}.pkpick>:not(.pkcov){animation:pkin .5s .25s both}@keyframes pkup{0%{transform:scale(.5) rotate(-5deg);opacity:0}}@keyframes pkin{0%{opacity:0;transform:translateY(10px)}}}
+.pickgo{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:17px;margin:4px 0 14px}
+.btn.main.pickgo{color:#1b1c2e;font-weight:800}
+/* after finishing a book: stays until it is used or closed */
+#nextup{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 14px 16px;z-index:6;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#nextup>div{display:flex;align-items:center;gap:4px}#nextup p{margin:0;flex:1;font-weight:600}
+#nextup button{border:0;background:none;color:inherit;min-width:44px;min-height:44px;font-weight:600}#nextup button:last-child{font-size:22px;line-height:1}
+#nextup .pickgo{margin:4px 8px 0 0}
+/* admin: which picker is live */
+.pkopt{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px 14px;margin:8px 0}
+.pkopt.on{border-color:var(--acc)}
+.pkopt b,.pkopt small{display:block;line-height:1.35}.pkopt small{color:var(--soft);font-size:14px}.pkopt em{display:block;font-style:normal;font-weight:800;font-size:14px;color:light-dark(#b8321a,#ff9b86)}
+.pkopt .actions{flex:none;display:flex;flex-direction:column;gap:6px;margin:0}.pkopt .btn{font-size:14px;padding:8px 14px;justify-content:center;color:inherit}
 </style>
 </head>
 <body>
@@ -502,6 +543,14 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
     <div id="fbline" class="tidyline" hidden><a href="#admin" style="padding-right:14px"><span id="fbtxt"></span><b>Read ›</b></a></div>
     <div id="tidyline" class="tidyline" hidden><a href="#tidy"><span id="tidytxt"></span><b>Tidy up ›</b></a><button type="button" id="tidyhide" aria-label="Hide this reminder">×</button></div>
     <div id="list"></div>
+  </section>
+
+  <section id="v-pick">
+    <button type="button" class="back" id="pkback"></button>
+    <h2 id="pkttl"></h2><p id="pksub"></p>
+    <canvas id="pkcv" role="img"></canvas>
+    <div id="pkout" aria-live="polite" hidden></div>
+    <div id="pkfoot"><button type="button" class="btn main" id="pkgo"></button><button type="button" class="lnk" id="pksnd" aria-pressed="false">Turn on clicking sound</button><button type="button" class="lnk" id="pkskip" hidden>Skip to the pick</button></div>
   </section>
 
   <section id="v-add">
@@ -741,6 +790,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
   <a href="#admin" data-v="admin" id="admintab" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><b id="adminnew" hidden></b></span>Admin</a>
 </nav>
 
+<div id="nextup" role="region" aria-label="Finished a book" hidden><div><p id="nextmsg" aria-live="polite"></p><button type="button" id="nextundo">Undo</button><button type="button" id="nextx" aria-label="Close">×</button></div><a class="btn main pickgo" href="#pick">Suggest my next read</a></div>
 <div class="toast" id="toast" role="status"><span id="toastmsg"></span><button id="undo" type="button">Undo</button></div>
 
 <dialog id="whatsnew" aria-labelledby="newstitle"><div class="nhead"><h2 id="newstitle">What’s new</h2></div><div class="ledge"></div><div id="newslist" tabindex="0"></div><div class="nfoot"><button type="button" class="btn main" id="newsok">Got it</button><button type="button" class="btn quiet" id="newsall">See all changes</button></div></dialog>
@@ -869,7 +919,7 @@ async function pushAll(){
 /* say how many books are only on this device, so a problem does not go unnoticed */
 function syncFailed(){const n=Object.keys(pending).length;setSync(n?countBooks(n)+' not saved to your account yet':'Saved on this phone, will sync later')}
 /* an Undo on screen belongs to the change before this one, so take it away */
-function dropToast(){undoFn=null;$('toast').classList.remove('on')}
+function dropToast(){undoFn=null;$('toast').classList.remove('on');hideNext()}
 function saveBook(b){dropToast();books[b.id]=b;pending[b.id]='set';cache();render();push(b.id)}
 function removeBook(id){delete books[id];pending[id]='del';cache();render();push(id)}
 
@@ -878,13 +928,13 @@ const TIDY={dates:'Date my books',covers:'ISBNs and covers',genres:'Genres',sort
 let backTo=''; // the Tidy up job or wrap-up a book was opened from, so its page can lead back there
 function show(v){
   if(sb&&!signedIn)v=v==='welcome'||(v!=='login'&&!welSeen('device')&&!recovery&&!linkFailed)?'welcome':'login';else if(sb&&recovery)v='newpass';
-  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap','scan'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
+  if(!['shelf','add','years','book','dates','login','series','sortseries','tidy','covers','genres','wrap','welcome','feedback','admin','reread','account','features','changes','roadmap','scan','pick'].includes(v)&&!(v==='newpass'&&recovery))v='shelf';
   if(v==='scan'&&!adminHere())v='shelf';
   document.querySelector('nav').hidden=v==='login'||v==='newpass'||v==='welcome';
   document.body.classList.toggle('noshelf',v!=='shelf');document.body.classList.toggle('onlib',v==='years');document.body.classList.toggle('onform',v==='add'||v==='reread');document.body.classList.toggle('onsort',v==='sortseries');document.body.classList.toggle('onwrap',v==='wrap');document.body.classList.toggle('onwelcome',v==='welcome');
   for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='add'&&v==='scan')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||TIDY[v]))));
-  $('foot').hidden=!signedIn||['add','scan','sortseries','login','newpass','welcome','feedback','admin','account'].includes(v);
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',!!(a.dataset.v===v||(a.dataset.v==='years'&&v==='wrap')||(a.dataset.v==='add'&&v==='scan')||(a.dataset.v==='account'&&['features','changes','roadmap','feedback'].includes(v))||(a.dataset.v==='shelf'&&(v==='book'||v==='reread'||v==='series'||v==='tidy'||v==='pick'||TIDY[v]))));
+  $('foot').hidden=!signedIn||['add','scan','sortseries','login','newpass','welcome','feedback','admin','account','pick'].includes(v);
   $(v==='reread'?'raterr':'rateadd').append($('w-rate'));if(v==='reread')$('w-rate').hidden=false; // one set of stars, shared by both forms
   if(v==='add'){if(editing)drawStatus();else resetForm()}
   if(v==='account'){$('grbox').append($('grtool'));nameEdit=false;renderAccount()}
@@ -892,6 +942,7 @@ function show(v){
   if(v==='shelf'){renderList();renderShelf()} // the bookcase measures its width, so draw it once it is visible
   if(v==='years')renderLibrary();
   if(v==='scan')openScan();else stopCam();
+  if(v!=='shelf')hideNext();if(v!=='pick')picker.close(v);
   if(v==='dates')renderDates();else dateLast=null;
   if(v==='sortseries')renderSorter();
   if(v==='tidy')renderTidy();
@@ -920,6 +971,7 @@ function route(){
   if(h!=='add')editing=null;
   if(h==='reread'&&(!rr||!books[rr.id])){location.hash='shelf';return}
   if(wrapHash(h)){show('wrap');renderWrap();wrapReturn(h);return} // drawn once visible, because the bookcase measures its width
+  if(h==='pick'||h.startsWith('pick-')){show('pick');if($('v-pick').classList.contains('on'))picker.open(h.slice(5));return}
   show(h==='wrap'?'shelf':h||'shelf');
   if(!h||h==='shelf')shelfReturn();
 }
@@ -960,6 +1012,7 @@ $('weldone').addEventListener('click',()=>{const y=ysort([...new Set(allReads().
 /* ---------- what the app can do, what's new and the road map. These three lists are the only place to edit them. ---------- */
 /* Add a new entry at the top of CHANGES with every release. Readers see everything newer than the last one they saw. */
 const CHANGES=[
+  {v:38,date:'2026-12-30',title:'Pick my next read',items:['Can’t decide what to read next? Let the app pick a book from your Want to read list']},
   {v:36,date:'2026-12-29',title:'Celebrate finishing a book',items:['New animations when you finish a book or audiobook']},
   {v:34,date:'2026-12-27',title:'Walk around your library',items:['The Years tab is now the Library, with a bookcase for every year','Swipe or tap to bring a year to the front, then tap it to open that year','Your goals, wrap-up and year comparison are still there, below the bookcases']},
   {v:33,date:'2026-12-27',title:'Security update',items:[]},
@@ -983,7 +1036,7 @@ const LATEST=CHANGES[0].v;
 const FEATURES=[
   ['Add books','add','Add a book',[['Search','Find a book by title, author or ISBN and the form fills itself in'],['Choose a cover','Pick from different editions, or bring one in from Google'],['Read or listened','Mark a book as an audiobook, with the hours you listened'],['Edit or delete','Change any detail later, with Undo when you delete']]],
   ['Rate and remember','add','Add a book',[['Star ratings','Up to 5 stars, in quarter-star steps'],['Thoughts','Write as much as you like about each book'],['Keywords and trigger warnings','Use the ready-made ones or add your own'],['Genres','24 genres, each with its own color, plus your own']]],
-  ['Track your reading','shelf','Open your Shelf',[['Reading now','Books in progress, with the date you started'],['Want to read','A list for later, with a store link to find a copy'],['Finish a book','Rate it, say a few words, and watch it go on your shelf'],['Did not finish','Kept on your list, but not counted in the year'],['Read it again','Log a reread with its own dates, rating and thoughts'],['Yearly goal','Set a number of books and see if you’re on pace']]],
+  ['Track your reading','shelf','Open your Shelf',[['Reading now','Books in progress, with the date you started'],['Want to read','A list for later, with a store link to find a copy'],['Pick my next read','Let the app choose a book from your Want to read list'],['Finish a book','Rate it, say a few words, and watch it go on your shelf'],['Did not finish','Kept on your list, but not counted in the year'],['Read it again','Log a reread with its own dates, rating and thoughts'],['Yearly goal','Set a number of books and see if you’re on pace']]],
   ['See your bookcase','shelf','Open your Shelf',[['A bookcase for each year','Every finished book stands on the shelf, and the case grows as you read'],['Flip between years','Use the arrows to see any year'],['Spines like real books','Colors and art from each cover, or switch to colors by genre'],['Spines sized by pages','Long books are thicker than short ones'],['Series piles','Series lie together, with dashed outlines for missing books'],['Audiobook corner','Audiobooks stack up as CD cases beside the headphones, thicker for longer ones']]],
   ['Find a book','shelf','Open your Shelf',[['Search your shelf','By title, author, genre, keyword or your own thoughts'],['Cover grid','See a year’s books by their covers'],['Books with no date','Kept in their own list, out of the year counts']]],
   ['Follow a series','sortseries','Sort my series',[['See a series in order','With the numbers you are missing'],['Suggestions','The app looks up which series a book belongs to'],['Group books yourself','Pick several and number them together']]],
@@ -1700,7 +1753,7 @@ function renderList(){renderKey();renderTidyLine();renderNow();
   if(!shown.length&&found.html){$('list').innerHTML=found.html;return}
   if(!shown.length){$('list').innerHTML='<p class="note">'+(q?'No books match that search.':'No books logged for '+esc(shelfYear)+' yet.')+'</p>';return}
   const groups={};for(const b of shown)(groups[other?STATUS[statTab]:groupOf(b)]??=[]).push(b);
-  $('list').innerHTML=found.html+ysort(Object.keys(groups)).map(y=>{
+  $('list').innerHTML=(other&&statTab==='want'?'<a class="btn main pickgo" href="#pick">Pick my next read</a>':'')+found.html+ysort(Object.keys(groups)).map(y=>{
     const g=groups[y],rated=g.filter(b=>b.rating);
     const avg=rated.length?(rated.reduce((s,b)=>s+Number(b.rating),0)/rated.length).toFixed(1):null;
     return '<div class="yearhead"><h2>'+esc(y)+'</h2><span>'+g.length+' book'+(g.length>1?'s':'')+(avg?' · avg '+avg+'★':'')+'</span></div>'+
@@ -2321,7 +2374,7 @@ function finSave(){
   $('finhi').hidden=$('finform').hidden=true;$('finskip').hidden=false;finRun++;
   finPlay(f,b).catch(e=>console.error(e)).finally(()=>{
     for(const a of document.querySelectorAll('.arriving')){a.classList.remove('arriving');a.classList.add('landed')}
-    if(fin===f){$('fin').close();toast('On your '+f.date.slice(0,4)+' shelf',()=>saveBook({...old,updated:Date.now()}))}});
+    if(fin===f){$('fin').close();offerNext('On your '+f.date.slice(0,4)+' shelf',()=>saveBook({...old,updated:Date.now()}))}});
 }
 
 /* ----- drawing. Everything turns about an upright axis, so each thin upright strip only needs to be made taller or shorter ----- */
@@ -2539,6 +2592,7 @@ function render(){
   renderList();renderShelf();renderYears();
   const h=location.hash.slice(1);if(h.startsWith('book-')){if(books[h.slice(5)])renderBook(h.slice(5));else location.hash='shelf'}
   if(h==='dates')renderDates();
+  if(h==='pick'||h.startsWith('pick-'))picker.refresh();
   if(h==='account')renderAccount();
   if(h==='tidy')renderTidy();
   if(h==='welcome-import')renderWelcome();
@@ -3063,6 +3117,214 @@ $('grfile').addEventListener('change',async e=>{
   };
 });
 
+/* ---------- pick my next read: a random book from Want to read ---------- */
+/* Four ways to pick. An admin chooses which one is live for everyone, on the Admin page; it is kept in the app_settings table. */
+const PICKERS={'book-wheel':['Book wheel','A giant wheel with a book on each slice'],'genre-wheel':['Genre wheel','Lands on a genre, then the reader chooses a book from it'],'whole-list':['Whole list','Runs through every book, newest first, then slows down on one'],'genre-then-book':['Genre, then book','The genre wheel, then a run through that genre’s books']};
+const PICKKEY='rj-picker-v1';
+const livePicker=()=>{const k=lsGet(PICKKEY,'');return PICKERS[k]?k:'book-wheel'};
+async function pullPicker(){
+  if(!sb||!signedIn)return;
+  let r;try{r=await sb.from('app_settings').select('picker').maybeSingle()}catch(e){return}
+  if(r.error||!r.data||!PICKERS[r.data.picker]||r.data.picker===livePicker())return;
+  lsSet(PICKKEY,r.data.picker);picker.refresh();
+}
+let pickSaving=false;
+async function savePicker(k){
+  if(pickSaving||!PICKERS[k])return;pickSaving=true;let r;
+  try{r=await sb.from('app_settings').update({picker:k}).eq('id',true).select('picker')}catch(e){r={error:e}}
+  pickSaving=false;
+  if(r.error||!r.data?.length){toast('That was not saved. Check your connection and try again.');return}
+  lsSet(PICKKEY,k);toast(PICKERS[k][0]+' is now live for everyone');if(adStats)renderAdmin();
+}
+const pickerHTML=()=>{const on=livePicker();return '<h3>Pick my next read</h3><p class="note">The one you put live is what every reader gets. “Try it” opens one just for you, with your own list.</p>'+Object.entries(PICKERS).map(([k,[n,d]])=>'<div class="pkopt'+(k===on?' on':'')+'"><span><b>'+esc(n)+'</b><small>'+esc(d)+'</small>'+(k===on?'<em>Live now</em>':'')+'</span><div class="actions">'+(k===on?'':'<button type="button" class="btn" data-golive="'+k+'" aria-label="Put '+esc(n)+' live">Put live</button>')+'<a class="btn quiet linkbox" href="#pick-'+k+'" aria-label="Try '+esc(n)+'">Try it</a></div></div>').join('')};
+
+/* the offer after finishing a book */
+let nextUndo=null;
+const hideNext=()=>{nextUndo=null;$('nextup').hidden=true};
+function offerNext(msg,undo){
+  if(!Object.values(books).some(b=>b.status==='want')){toast(msg,undo);return}
+  $('toast').classList.remove('on');$('nextmsg').textContent=msg;$('nextup').hidden=false;nextUndo=undo;
+}
+$('nextundo').onclick=()=>{const f=nextUndo;hideNext();f?.()};
+$('nextx').onclick=hideNext;
+
+const picker=(()=>{
+const cv=$('pkcv'),cx=cv.getContext('2d'),TAU=Math.PI*2;
+const rnd=n=>Math.floor(Math.random()*n),mod=(a,n)=>((a%n)+n)%n,many=n=>countBooks(n);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const name=b=>cleanTitle(b.title)||b.title,ink2=h=>'#'+h;
+let list=[],G=[],ORDER=[],kind='book-wheel',trying=false,open=false,went=null,last='',shownKey=''; // list: Want to read, newest first. went: the pick whose own page was opened from here
+
+/* the day it went on the list. `created` is only when it reached the app, so a Goodreads import uses the day it was added there */
+const addedDay=b=>{if(addedOf(b))return String(addedOf(b));if(!b.created)return '';const d=new Date(b.created);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const when=d=>/^\d{4}-\d\d/.test(d)?new Date(+d.slice(0,4),d.slice(5,7)-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}):d.slice(0,4);
+const readList=()=>Object.values(books).filter(b=>b.status==='want').map(b=>[addedDay(b),b]).sort((x,y)=>y[0].localeCompare(x[0])||(y[1].created||0)-(x[1].created||0)).map(x=>x[1]);
+const genreOf=b=>hasGenre(b)?b.genre:'';
+const inGenre=g=>list.filter(b=>genreOf(b)===g),gName=g=>g||'Wild card',hexOf=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#6b6f86',gColor=g=>g?hexOf(genreColor(g)):'#f4f2ff';
+const hue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),M=Math.max(r,g,b),d=M-Math.min(r,g,b);return d?mod(M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d,6):-1};
+
+/* ---------- covers: only the ones that will be seen are loaded, a few at a time ---------- */
+const pics=new Map(),queue=[];let loading=0;
+const PLAIN=['1f3a5f','7a1f2b','1d5a50','4a3670','8c4a1f','2c5c70','6b2140','56602a'];
+const plainOf=b=>{let h=0;for(const c of String(b.id))h=(h*31+c.charCodeAt(0))|0;return PLAIN[Math.abs(h)%PLAIN.length]};
+const colOf=b=>pics.get(imgOf(b))?.col||plainOf(b);
+/* the cover's strongest color, dark enough for white words. A picture from a site that doesn't allow it to be read keeps the plain color */
+function strongest(im){try{const c=document.createElement('canvas');c.width=16;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,16,24);const d=x.getImageData(0,0,16,24).data,bins={};
+  for(let i=0;i<d.length;i+=4){const k=(d[i]>>5)+','+(d[i+1]>>5)+','+(d[i+2]>>5),b=bins[k]??={n:0,s:[0,0,0]};b.n++;b.s[0]+=d[i];b.s[1]+=d[i+1];b.s[2]+=d[i+2]}
+  let best=null,top=-1;for(const b of Object.values(bins)){const c=b.s.map(v=>v/b.n),M=Math.max(...c),s=b.n*(.15+(M?(M-Math.min(...c))/255:0));if(s>top){top=s;best=c}}
+  const l=(.3*best[0]+.59*best[1]+.11*best[2])/255,f=l>.38?.38/l:1,up=l<.1?34:0;return best.map(v=>Math.min(255,Math.round(v*f+up)).toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+const small=u=>u.replace(/^(https:\/\/covers\.openlibrary\.org\/b\/.*)-L\.jpg/,'$1-M.jpg');
+function pump(){while(loading<6&&queue.length){const [u,p]=queue.shift();loading++;let cors=true;const im=new Image();im.crossOrigin='anonymous';
+  const end=()=>{loading--;pump();if(open&&!run)draw()};
+  im.onload=()=>{if(im.naturalWidth>9){p.im=im;p.col=strongest(im)}end()};
+  im.onerror=()=>{if(cors){cors=false;im.removeAttribute('crossorigin');im.src=small(u)}else end()};im.src=small(u)}}
+const want=(l,first)=>{const n=[];for(const b of l){const u=imgOf(b);if(!u||pics.has(u))continue;const p={im:null,col:''};pics.set(u,p);n.push([u,p])}first?queue.unshift(...n):queue.push(...n);pump()};
+const around=(set,at,back,on)=>{const o=[];for(let k=on;k>=-back;k--)o.push(set[mod(at+k,set.length)]);return o.sort((a,b)=>Math.abs(set.indexOf(a)-at)-Math.abs(set.indexOf(b)-at))};
+function cover(c,b,x,y,w,h,blur){const p=pics.get(imgOf(b));if(p?.im){c.drawImage(p.im,x,y,w,h);return}
+  c.fillStyle=ink2(colOf(b));c.fillRect(x,y,w,h);if(blur)return;c.strokeStyle='rgba(255,236,190,.65)';c.lineWidth=1;const m=w*.06;c.strokeRect(x+m,y+m,w-m*2,h-m*2);if(w<44)return;
+  const a=c.textAlign,z=c.textBaseline,s=Math.max(9,w*.115);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font=font(700,s);lines(c,name(b),w-m*4,4).forEach((t,i)=>c.fillText(t,x+w/2,y+h*.24+i*s*1.2));c.textAlign=a;c.textBaseline=z}
+
+/* ---------- clicking sound, off until asked for ---------- */
+let ac=null,sound=false,lastTick=0;
+const tick=()=>{const t=performance.now();if(!sound||t-lastTick<28)return;lastTick=t;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=1500;g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.001,n+.035);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.04)};
+$('pksnd').onclick=()=>{sound=!sound;if(sound){ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}$('pksnd').textContent=sound?'Turn off clicking sound':'Turn on clicking sound';$('pksnd').setAttribute('aria-pressed',sound);tick()};
+
+/* ---------- motion: a speed curve is added up into a table, then scaled to land exactly on the target ---------- */
+const travel=(dist,secs,slow,shape)=>{const K=1500,a=[0],b=[0];for(let k=1;k<=K;k++){const x=(k-.5)/K;a.push(a[k-1]+slow(x)*secs/K);b.push(b[k-1]+shape(x)/K)}const f=(dist-a[K])/b[K];
+  return t=>{const x=Math.min(1,t/secs)*K,k=Math.min(K-1,Math.floor(x)),p=n=>a[n]+f*b[n];return p(k)+(p(k+1)-p(k))*(x-k)}};
+const wheelRun=(dist,secs)=>travel(dist,secs,()=>0,x=>x<.1?x/.1:((1-x)/.9)**2.6);
+let run=null;
+const spin=(secs,pos,step,done)=>{run={t0:performance.now(),secs,pos,step,done};$('pkgo').hidden=$('pksnd').hidden=true;$('pkskip').hidden=false;if(calm())finish();else requestAnimationFrame(frame)};
+const finish=()=>{if(!run)return;const r=run;run=null;r.step(r.pos(r.secs),0,r.secs);draw();$('pkskip').hidden=true;$('pksnd').hidden=false;r.done()};
+const frame=now=>{const r=run;if(!r)return;const t=Math.max(0,(now-r.t0)/1000);if(t>=r.secs)return finish();const p=r.pos(t);r.step(p,r.pos(t+.016)-p,t);draw();requestAnimationFrame(frame)};
+$('pkskip').onclick=finish;
+
+/* ---------- drawing ---------- */
+let W=360,H=360,stage='',S={};
+const size=()=>{W=cv.clientWidth||360;const room=Math.max(270,innerHeight-(cv.getBoundingClientRect().top+scrollY)-190);
+  H=stage==='wheel'?Math.min(W+14,room,500):stage==='line'?Math.max(290,Math.min(520,room)):Math.max(290,Math.min(480,room));
+  const d=Math.min(2.5,devicePixelRatio||1);cv.style.height=H+'px';cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);disc=null};
+const font=(w,s)=>w+' '+s+'px Figtree,system-ui,sans-serif';
+const wood=(c,x,y,w,h,vert)=>{const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,vert?'#7a4f2c':'#b07a45');g.addColorStop(.4,'#9b6a3d');g.addColorStop(1,'#6b4426');c.fillStyle=g;c.fillRect(x,y,w,h)};
+const brass=(c,x,y,r)=>{const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#fff3c4');g.addColorStop(.5,'#e3b94f');g.addColorStop(1,'#8a6420');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+const bright=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .3*v[0]+.59*v[1]+.11*v[2]};
+const cut=(c,s,w)=>{if(c.measureText(s).width<=w)return s;while(s&&c.measureText(s+'…').width>w)s=s.slice(0,-1);return s.trimEnd()+'…'};
+const lines=(c,s,w,max)=>{const o=[];let l='';for(const x of String(s).split(' ')){const n=l?l+' '+x:x;if(l&&c.measureText(n).width>w){o.push(l);l=x}else l=n}o.push(l);if(o.length>max){o[max-1]=o.slice(max-1).join(' ');o.length=max}return o.map(x=>cut(c,x,w))};
+/* the flapper: pushed over by each peg, then springs back */
+const flapper=(x,y,h,phase,fast)=>{const a=!S.v?0:fast?-.42+.14*Math.random():phase<.35?-.5*(phase/.35):phase<.5?-.5*(1-(phase-.35)/.15):0;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#ff5a3c';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(-13,0);cx.quadraticCurveTo(0,-12,13,0);cx.lineTo(0,h);cx.closePath();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=6;cx.fill();cx.shadowBlur=0;cx.stroke();cx.restore();brass(cx,x,y,5)};
+
+/* the genre wheel: every genre on the list, all slices the same size. Few genres go round more than once */
+let disc=null;
+function makeDisc(R){const d=Math.min(2.5,devicePixelRatio||1),SL=TAU/ORDER.length,o=document.createElement('canvas');o.width=o.height=Math.ceil(R*2*d);const c=o.getContext('2d');c.scale(d,d);c.translate(R,R);
+  c.fillStyle='#8a5a32';c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.strokeStyle='#5a381d';c.lineWidth=2;c.beginPath();c.arc(0,0,R-1,0,TAU);c.stroke();
+  const r=R-15,arc=SL*r*.72,fs=Math.max(10,Math.min(16,R*.075,arc*.8)),two=arc>fs*2.1?2:1;
+  ORDER.forEach((g,k)=>{const col=gColor(g),m=k*SL-Math.PI/2;c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.arc(0,0,r,m-SL/2,m+SL/2);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.stroke();
+    c.save();c.rotate(m);c.fillStyle=bright(col)>.52?'#1b1c2e':'#fff';c.textAlign='right';c.textBaseline='middle';c.font=font(700,fs);const L=lines(c,gName(g),r*.6,two);L.forEach((x,j)=>c.fillText(x,r-11,(j-(L.length-1)/2)*fs*1.08));c.restore();
+    const e=m+SL/2;brass(c,Math.cos(e)*(R-7.5),Math.sin(e)*(R-7.5),4.5)});
+  const s=c.createRadialGradient(0,0,r*.3,0,0,r);s.addColorStop(0,'rgba(255,255,255,.12)');s.addColorStop(.7,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=s;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();return o}
+function drawWheel(){const R=Math.min(W/2-8,(H-22)/2),x=W/2,y=20+R;disc??=makeDisc(R);
+  cx.save();cx.translate(x,y);cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.arc(0,7,R,0,TAU);cx.fill();cx.rotate(-S.a*TAU/ORDER.length);cx.drawImage(disc,-R,-R,R*2,R*2);cx.restore();
+  brass(cx,x,y,R*.15);cx.fillStyle='#5a381d';cx.font='400 '+R*.13+'px "DM Serif Display",Georgia,serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Spin',x,y+1);
+  flapper(x,12,27,mod(S.a+.5,1),S.v>.5)}
+
+/* covers go by, over a tiny bookcase that holds one spine for every book in S.set */
+const lifted=h=>'#'+[0,2,4].map(k=>Math.min(255,Math.round(parseInt(h.slice(k,k+2),16)*1.35+30)).toString(16).padStart(2,'0')).join('');
+const shelves=n=>n>200?4:n>100?3:n>40?2:1;
+function drawLine(){const set=S.set,n=set.length,rows=shelves(n),v=S.v||0,p=S.p,z=1/(1+Math.min(1.35,v*.95)),caseH=Math.min(168,H*.38)*(rows+.25)/4.25,top=H-caseH-34,big=(top-34)*z,cw=big*2/3,gap=cw+12*z,mid=W/2,cy=24+(top-34)/2;
+  const g=cx.createRadialGradient(mid,cy,10,mid,cy,W*.6);g.addColorStop(0,'rgba(120,125,230,.38)');g.addColorStop(1,'rgba(120,125,230,0)');cx.fillStyle=g;cx.fillRect(0,0,W,top);
+  const reach=Math.ceil(W/2/gap)+1+Math.ceil(v),smear=Math.min(gap*2,v*gap);
+  for(let k=Math.max(0,Math.floor(p)-reach);k<=Math.ceil(p)+reach;k++){const b=set[mod(k,n)],d=k-p,x=mid+d*gap,near=Math.max(0,1-Math.abs(d)),s=1+near*.07*z*(v<.4?1:0);
+    if(smear>6){cx.globalAlpha=.5;cover(cx,b,x-cw/2-smear/2,cy-big/2,cw+smear,big,1);cx.globalAlpha=.55}else cx.globalAlpha=.5+.5*Math.max(near,1-Math.min(1,Math.abs(d)/3));
+    cover(cx,b,x-cw/2*s,cy-big/2*s,cw*s,big*s,smear>6)}
+  cx.globalAlpha=1;for(const [x0,x1] of [[0,W*.16],[W,W*.84]]){const f=cx.createLinearGradient(x0,0,x1,0);f.addColorStop(0,'#1a1c3c');f.addColorStop(1,'rgba(26,28,60,0)');cx.fillStyle=f;cx.fillRect(Math.min(x0,x1),0,W*.16,top)}
+  cx.fillStyle='#ff5a3c';cx.beginPath();cx.moveTo(mid-11,2);cx.lineTo(mid+11,2);cx.lineTo(mid,16);cx.fill();
+  const at=mod(Math.round(p),n),lap=p>=n-.5,day=addedDay(set[at]),L=12;
+  cx.textBaseline='alphabetic';cx.fillStyle='#fff';cx.textAlign='left';cx.font=font(800,15);cx.fillText('Book '+(at+1)+' of '+n,L+2,H-caseH-10);if(day){cx.textAlign='right';cx.font=font(600,14);cx.fillStyle='#c9c8ec';cx.fillText('Added '+when(day),W-L-2,H-caseH-10)}
+  const y0=H-caseH,rh=(caseH-8)/rows,per=Math.ceil(n/rows),sw=Math.min(18,(W-L*2-20)/per),gapw=Math.min(1.5,sw*.2);
+  cx.fillStyle='#2b1b10';cx.fillRect(L,y0,W-L*2,caseH);
+  for(let q=0;q<n;q++){const r=Math.floor(q/per),b=set[q],h=(rh-13)*(.62+.38*(((Number(b.pages)||0)*7+q*13)%10)/10),lit=lap||q<=p;cx.globalAlpha=lit?1:.26;cx.fillStyle=!lit?'#9a9cb4':S.g===undefined?gColor(genreOf(b)):lifted(colOf(b));cx.fillRect(L+10+q%per*sw,y0+8+r*rh+rh-7-h,Math.max(1,sw-gapw),h)}
+  cx.globalAlpha=1;for(let r=1;r<=rows;r++)wood(cx,L,y0+8+r*rh-7,W-L*2,6);wood(cx,L-3,y0,W-L*2+6,8);wood(cx,L,y0,8,caseH,1);wood(cx,W-L-8,y0,8,caseH,1);
+  const r=Math.floor(at/per),x=L+10+at%per*sw+(sw-gapw)/2,y=y0+8+r*rh+2;cx.fillStyle='#fff';cx.fillRect(x-1.5,y-1,3.5,rh-8);cx.fillStyle='#ff5a3c';cx.beginPath();cx.arc(x,y-1,4.5,0,TAU);cx.fill()}
+
+/* only the top of a giant wheel shows, so books are changed out of sight and the whole list can come round */
+function drawBooks(){const step=TAU/20,R=Math.max(W*.86,H*.98),x=W/2,y=30+R,r=R-17,ch=Math.min(112,R*.28),cw=ch*2/3;
+  cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.clip();cx.translate(x,y);cx.fillStyle='#8a5a32';cx.beginPath();cx.arc(0,0,R,0,TAU);cx.fill();cx.strokeStyle='#5a381d';cx.lineWidth=2;cx.stroke();const c0=Math.round(S.p);
+  for(let k=c0-5;k<=c0+5;k++){const b=S.set[mod(k,S.set.length)],a=(k-S.p)*step;cx.save();cx.rotate(a);cx.fillStyle=ink2(colOf(b));cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,r,-Math.PI/2-step/2,-Math.PI/2+step/2);cx.closePath();cx.fill();cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1.5;cx.stroke();
+    cover(cx,b,-cw/2,-r+12,cw,ch);cx.save();cx.translate(0,-r+ch+22);cx.rotate(Math.PI/2);cx.fillStyle='#fff';cx.textAlign='left';cx.textBaseline='middle';cx.font=font(700,14);const L=lines(cx,name(b),R*.36,2);L.forEach((s,j)=>cx.fillText(s,0,(j-(L.length-1)/2)*16));cx.restore();
+    cx.rotate(step/2);brass(cx,0,-R+8.5,5.5);cx.restore()}
+  brass(cx,0,0,R*.2);cx.restore();
+  const f=cx.createLinearGradient(0,H-46,0,H);f.addColorStop(0,'rgba(26,28,60,0)');f.addColorStop(1,'#1a1c3c');cx.fillStyle=f;cx.fillRect(0,H-46,W,46);
+  if(W<innerWidth)for(const [a,b] of [[0,60],[W,W-60]]){const e=cx.createLinearGradient(a,0,b,0);e.addColorStop(0,'#1a1c3c');e.addColorStop(1,'rgba(26,28,60,0)');cx.fillStyle=e;cx.fillRect(Math.min(a,b),0,60,H)}
+  flapper(x,14,32,mod(S.p+.5,1),S.v>.4)}
+const draw=()=>{if(cv.hidden||!open)return;cx.clearRect(0,0,W,H);({wheel:drawWheel,line:drawLine,books:drawBooks})[stage]?.()};
+
+/* ---------- the four pickers ---------- */
+const say=(t,s)=>{$('pkttl').textContent=t;$('pksub').textContent=s};
+const button=(t,f)=>{$('pkgo').textContent=t;$('pkgo').hidden=false;$('pkgo').onclick=f};
+const show=(s,label)=>{stage=s;cv.hidden=false;$('pkout').hidden=true;$('pkout').innerHTML='';$('pkfoot').hidden=false;$('pksnd').hidden=false;cv.setAttribute('aria-label',label);size();draw()};
+let wait=0;const later=(ms,f)=>{clearTimeout(wait);wait=setTimeout(f,calm()?300:ms)};
+const roll=key=>{let at=Math.round(S[key]);return(p,v)=>{S[key]=p;S.v=v;const n=Math.round(p);if(n!==at){at=n;tick()}}};
+const chance=set=>{let k=rnd(set.length);if(set.length>1&&set[k].id===last)k=mod(k+1+rnd(set.length-1),set.length);return k}; // never the same book twice running
+const top=()=>scrollTo(0,0);
+
+const startWheel=()=>{list=readList();sortGenres();if(G.length<2)return kind==='genre-wheel'?startBooks():startLine(G[0]);S={a:0,v:0};
+  const two=kind==='genre-then-book';say(two?'First, spin for a genre':'What are you in the mood for?',two?'Then the app picks one of your books in that genre.':'Every genre on your list is on the wheel.');
+  show('wheel','A wheel with the '+G.length+' genres on your Want to read list');button('Spin the wheel',spinWheel);top()};
+const spinWheel=()=>{if(run||stage!=='wheel')return;clearTimeout(wait);$('pkout').hidden=true;const n=ORDER.length,k=rnd(n),g=ORDER[k],from=mod(S.a,n),to=n*Math.max(5,Math.round(85/n))+k+(Math.random()-.5)*.7;S.a=from;say('Round it goes…','');
+  const pos=wheelRun(to-from,6.5);want(inGenre(g).slice(0,8));spin(6.5,t=>from+pos(t),roll('a'),()=>{const set=inGenre(g),n=set.length;say(gName(g)+'!',g?many(n)+' on your list.':n===1?'The one book that has no genre yet.':'The '+n+' books that have no genre yet. Anything could turn up.');
+    if(kind==='genre-wheel'){button('Spin again',spinWheel);genreBooks(set)}else button(n>1?'Now pick a book':'See the book',()=>n>1?startLine(g):reveal(set[0],startWheel,'The only one in '+gName(g)+' on your list.'))})};
+const genreBooks=set=>{$('pkout').hidden=false;$('pkout').innerHTML='<div class="pkrow">'+set.slice(0,30).map(b=>'<button type="button" data-id="'+esc(b.id)+'">'+coverHTML(b)+'<b>'+esc(name(b))+'</b></button>').join('')+'</div>'+(set.length>30?'<p class="facts">The newest 30 of '+set.length+' are shown here.</p>':'');
+  $('pkout').onclick=e=>{const b=books[e.target.closest('[data-id]')?.dataset.id];if(b)reveal(b,startWheel,'You chose this one from '+gName(genreOf(b))+'.')}};
+
+/* g is the genre from the wheel; without it, the whole list */
+const startLine=g=>{list=readList();const set=g===undefined?list:inGenre(g),n=set.length;if(n<2)return set[0]?reveal(set[0],()=>api.start(),'The only one on your list.'):api.start();S={p:0,v:0,set,g};say(g===undefined?'Pick from my whole list':gName(g),'Newest first, then back through all '+n+'.');want(set.slice(0,12));show('line','Book covers going by above a small bookcase with a spine for every book');button('Pick a book for me',spinLine);top()};
+const spinLine=()=>{if(run||stage!=='line')return;const {set,g}=S,n=set.length,k=chance(set),secs=n>300?17:n>60?13:10,laps=Math.max(1,Math.ceil(30/n)),up=x=>x*x*(3-2*x),pos=travel(n*laps+k,secs,x=>x<.16?1.7:x<.32?1.7*(1-(x-.16)/.16):0,x=>x<.12?0:x<.34?up((x-.12)/.22)**1.3:x<.6?1:((1-x)/.4)**2.8);
+  want(around(set,k,12,3),true);want(Array.from({length:24},(_,i)=>set[Math.floor(i*n/24)]));S={p:0,v:0,set,g};const ttl=g===undefined?'Pick from my whole list':gName(g);
+  const st=roll('p');let msg='';spin(secs,pos,(p,v,t)=>{st(p,v);const m=t>=secs-1.6?'And your next read is…':p<Math.min(4,n-1)?'Newest first':p<n-1?'Going back through your list':t>secs*.6?'That was all '+n+'. Slowing down…':'That was all '+n+'. Round again…';if(m!==msg)say(ttl,msg=m)},()=>later(900,()=>g===undefined?reveal(set[k],()=>startLine(),'Picked from all '+n+' books on your list.'):reveal(set[k],startWheel,'From '+gName(g)+', '+many(n)+' on your list.',()=>startLine(g))))};
+
+const startBooks=()=>{list=readList();const set=[...list];if(set.length<2)return api.start();for(let i=set.length-1;i>0;i--){const j=rnd(i+1);[set[i],set[j]]=[set[j],set[i]]}
+  S={p:0,v:0,set};say('Spin for a book','Any of your '+set.length+' books can come up.');want(around(set,0,4,4));show('books','The top of a giant wheel with a book on each slice');button('Spin the wheel',spinBooks);top()};
+const spinBooks=()=>{if(run||stage!=='books')return;const set=S.set,n=set.length,from=S.p;let to=Math.round(from)+100+rnd(20);if(set[mod(to,n)].id===last)to++;const pos=wheelRun(to-from+(Math.random()-.5)*.6,7.5);want(around(set,mod(to,n),14,5),true);say('Round it goes…','');
+  spin(7.5,t=>from+pos(t),roll('p'),()=>{const b=set[mod(to,n)];say('It landed on…',name(b));later(1000,()=>reveal(b,startBooks,'Picked from all '+n+' books on your list.'))})};
+
+/* where to get the picked book: every place is grayed out until it can really be looked up */
+const PLACES=[['Local bookstores','Independent shops near you','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6'],['Big bookstores','Like Barnes & Noble','M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2'],['Local library','On the shelf near you','M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18'],['Libby or OverDrive','Library ebooks and audio','M7 2h10v20H7zM11 19h2']];
+const placesHTML='<div class="pkget"><h4>Where to get it</h4><ul>'+PLACES.map(([n,d,p])=>'<li><button type="button" data-soon="'+esc(n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><span><b>'+esc(n)+'</b><small>'+esc(d)+'</small><em>Coming soon</em></span></button></li>').join('')+'</ul></div>';
+let shownPick=null;
+const reveal=(b,again,why,same)=>{stage='pick';last=b.id;shownPick={b,again,why,same};cv.hidden=true;$('pkfoot').hidden=true;say('Your next read',why);const day=addedDay(b),n=Number(b.pages)||0;$('pkout').hidden=false;
+  $('pkout').innerHTML='<div class="pkpick"><a class="pkcov" href="#book-'+esc(b.id)+'" aria-label="Open '+esc(b.title)+'" data-see="1">'+coverHTML(b)+'</a><h3>'+esc(name(b))+'</h3><p style="font-size:18px">'+esc(b.author||'Unknown author')+'</p><p class="facts"><i class="dot" style="background:'+gColor(genreOf(b))+'"></i>'+esc(genreOf(b)||'No genre yet')+(isAudio(b)?', audiobook':n?', '+n.toLocaleString()+' pages':'')+'</p>'+(day?'<p class="facts">On your list since '+esc(when(day))+'</p>':'')+placesHTML+'<div class="pkbtns"><button type="button" class="btn main" data-pk="start">Start reading it</button>'+(list.length>1?'<button type="button" class="btn" data-pk="again">Pick again</button>':'')+(same?'<button type="button" class="lnk" data-pk="same">Another from '+esc(gName(genreOf(b)))+'</button>':'')+'</div></div>';
+  $('pkout').onclick=e=>{const t=e.target.closest('[data-pk],[data-soon],[data-see]');if(!t)return;const d=t.dataset;
+    if(d.soon)toast(d.soon+': coming soon');else if(d.see)went=shownPick;else if(d.pk==='again')again();else if(d.pk==='same')same();
+    else{if(books[b.id]?.status!=='want'){toast('That book is no longer on your Want to read list');api.start();return}shownPick=null;change(b.id,{status:'reading',started:today()},'Added to Reading now');location.hash='book-'+b.id}};top()};
+/* a cover that won't load, or a blank dot sent in place of one, leaves the plain cover underneath */
+$('pkout').addEventListener('error',e=>{if(e.target.matches?.('.wcov img'))e.target.remove()},true);
+$('pkout').addEventListener('load',e=>{if(e.target.matches?.('.wcov img')&&e.target.naturalWidth<10)e.target.remove()},true);
+
+/* the genres on the list, set out so that similar colors are not side by side */
+const sortGenres=()=>{G=[...new Set(list.map(genreOf))].sort((a,b)=>hue(gColor(a))-hue(gColor(b)));const h=Math.ceil(G.length/2),o=[];for(let i=0;i<h;i++){o.push(G[i]);if(i+h<G.length)o.push(G[i+h])}ORDER=[];if(o.length)do ORDER.push(...o);while(ORDER.length<8)};
+const stop=()=>{run=null;clearTimeout(wait);S={}};
+const START={'book-wheel':startBooks,'genre-wheel':startWheel,'whole-list':()=>startLine(),'genre-then-book':startWheel};
+cv.onclick=()=>{if(!run&&!$('pkgo').hidden)$('pkgo').click()};
+$('pkback').onclick=()=>{if(trying)location.hash='admin';else{statTab='want';$('q').value='';shelfAt=null;location.hash='shelf'}};
+let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth===ww)return;ww=innerWidth;if(open&&!cv.hidden){size();draw()}});
+document.fonts?.ready.then(()=>{disc=null;if(open&&!run)draw()});
+
+const api={
+  open(k){trying=!!PICKERS[k]&&adminHere();kind=trying?k:livePicker();open=true;$('pkback').textContent=trying?'← Back to Admin':'← Want to read';
+    const w=went;went=null;if(w&&books[w.b.id]?.status==='want'){stop();list=readList();reveal(books[w.b.id],w.again,w.why,w.same);return}api.start()},
+  start(){stop();list=readList();const n=list.length;$('pkskip').hidden=true;
+    if(n>1)return START[kind]();
+    if(n)return reveal(list[0],()=>api.start(),'The only one on your list.');
+    stage='empty';cv.hidden=true;$('pkfoot').hidden=true;say('Pick my next read','Your Want to read list is empty.');$('pkout').hidden=false;$('pkout').onclick=null;
+    $('pkout').innerHTML='<p class="facts">Add a few books you’d like to get to, and the app can pick one for you.</p><div class="pkbtns"><a class="btn main linkbox" style="justify-content:center" href="#add">Add a book</a></div>'},
+  /* the books or the live picker changed: start afresh, unless a pick is under way or on screen */
+  refresh(){if(!open||run||went)return;if(!trying&&kind!==livePicker()&&(stage==='empty'||!last)){kind=livePicker();return api.start()}
+    if(stage==='empty'&&readList().length)api.start()},
+  close(v){if(!open){if(v!=='book')went=null;return}open=false;stop();last='';if(v!=='book')went=null}
+};
+return api;
+})();
+
 /* ---------- feedback, and the admin page ---------- */
 /* The database decides who is an admin and refuses everyone else. `isAdmin` here only decides what to show. */
 const FBKIND={idea:'Idea',problem:'Problem',other:'Something else'};
@@ -3100,7 +3362,7 @@ function forgetAdmin(){isAdmin=null;fbNew=0;fbDone=adIdle=false;fbMax=adMax=50;f
 async function openAdmin(){
   if(!adStats)$('admin').innerHTML='<p>Loading. This page needs an internet connection.</p>';
   if(!sb||!signedIn)return;const me=uid;
-  await checkAdmin();if(uid!==me)return;
+  await checkAdmin();if(uid!==me)return;await pullPicker();if(uid!==me)return;
   if(!isAdmin){$('admin').innerHTML=isAdmin===false?'<p>This page is only for the person who runs Bookshelf.</p><div class="actions"><a class="btn linkbox" href="#shelf">Go to your Shelf</a></div>':'<p>This page could not load. Check your connection and try again.</p><div class="actions"><button type="button" class="btn" data-adretry="1">Try again</button></div>';return}
   loadAdmin();
 }
@@ -3123,7 +3385,7 @@ function renderAdmin(){
     '<h3>Feedback</h3><div class="chips yearbar" role="group" aria-label="Which feedback to show">'+tab(false,'New'+(fbNew?' '+n(fbNew):''))+tab(true,'Done')+'</div>'+
     (fbRows.length?fbRows.map(f=>{const mail=who[f.user_id];return '<div class="fbmsg"><small>'+(FBKIND[f.kind]||'')+' · '+dayOf(f.created_at)+'</small><p>'+esc(f.message)+'</p><small>From '+(mail?esc(mail):'a deleted account')+'</small><div class="actions">'+(mail?'<a class="btn quiet linkbox" href="mailto:'+esc(encodeURIComponent(mail))+'?subject='+encodeURIComponent('Your Bookshelf feedback')+'">Reply by email</a>':'')+'<button type="button" class="btn quiet" data-fbdone="'+f.id+'">'+(fbDone?'Move back to New':'Mark as done')+'</button></div></div>'}).join(''):'<p>'+(fbDone?'Nothing marked as done yet.':'No new feedback. Messages people send show up here.')+'</p>')+
     (fbTotal>fbRows.length?'<div class="actions"><button type="button" class="btn quiet" data-fbmore="1">Show more</button></div>':'')+
-    '<h3>Totals</h3><dl class="wlist">'+
+    pickerHTML()+'<h3>Totals</h3><dl class="wlist">'+
       row('Accounts',n(s.accounts),n(s.joined30)+' joined in the last 30 days')+
       row('Active in the last 7 days',n(s.active7),n(s.active30)+' in the last 30 days')+
       row('Accounts with books',n(s.withBooks),n(s.imported)+' used the Goodreads import')+
@@ -3173,6 +3435,7 @@ $('admin').addEventListener('click',e=>{
   else if(d.fbmore){fbMax+=50;loadAdmin()}
   else if(d.idle){adIdle=d.idle==='1';adMax=50;renderAdmin()}
   else if(d.delacct)askDelete(d.delacct)
+  else if(d.golive)savePicker(d.golive)
   else if(d.admore){adMax+=50;renderAdmin()}
   else if(d.fbdone){b.disabled=true;markFeedback(Number(d.fbdone),!fbDone).finally(()=>{b.disabled=false})}
 });
@@ -3233,7 +3496,7 @@ let pulling=null;
 function pull(){return pulling??=pullNow().finally(()=>{pulling=null})}
 async function pullNow(){
   if(!sb||!signedIn)return;
-  const me=uid,before={...books};markSeen();
+  const me=uid,before={...books};markSeen();pullPicker();
   const [b,p]=await Promise.all([allRows(),sb.from('profiles').select('tags,warnings,genres').eq('user_id',uid).maybeSingle()]);
   if(uid!==me)return;
   if(b.error){syncFailed();return}
