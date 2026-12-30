@@ -181,3 +181,19 @@ begin
 end $$;
 revoke execute on function public.admin_stats() from public, anon;
 grant execute on function public.admin_stats() to authenticated;
+
+-- v38: settings for the whole app, in a single row. Every signed-in reader can read them; only an admin can change them.
+-- `picker` is the version of "Pick my next read" that is live. The app uses the book wheel if this cannot be read.
+create table if not exists public.app_settings (
+  id boolean primary key default true check (id),
+  picker text not null default 'book-wheel' check (picker in ('book-wheel', 'genre-wheel', 'whole-list', 'genre-then-book'))
+);
+insert into public.app_settings (id) values (true) on conflict (id) do nothing;
+alter table public.app_settings enable row level security;
+revoke all on public.app_settings from anon, authenticated;
+grant select on public.app_settings to authenticated;
+grant update (picker) on public.app_settings to authenticated;
+create policy "readers see settings" on public.app_settings for select to authenticated using (true);
+create policy "admins change settings" on public.app_settings for update to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
